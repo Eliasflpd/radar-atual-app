@@ -581,7 +581,14 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       buriti: [...parte(ciliar, 1, 4), ...zonas(Math.round(90 * T3), 40, 1300, (z) => z.ciliar)],
       bromelias: beiraTrilha(Math.round(220 * T3), 1.6, 9),
       troncosBrom: [...jacT, ...jacG.slice(0, Math.round(300 * T3))],
-    })).then((r) => { window.__palm = r ? r.grupos.length : 'sem'; }).catch((e) => { console.warn('palmeiras', e); window.__palm = 'erro ' + e; }); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
+    })).then((r) => { window.__palm = r ? r.grupos.length : 'sem'; });
+    // PLANTAS DE FOLHA GRANDE: bananeira-brava na beira dos rios e nas bordas da mata, helicônias e costelas-de-adão na trilha, taiobas perto da água
+    import('/nexus/eden-tropicais.js?v=1').then((m) => m.criarTropicais(THREE, cena, { carregar, altura, rnd, toque, lixo, unif, SOL }, {
+      bananeira: [...parte(ciliar, 0, 3), ...beiraTrilha(Math.round(40 * T3), 4, 14), ...zonas(Math.round(500 * T3), 20, 1000, (z) => 0.4 * z.borda + 0.6 * z.ciliar)],
+      heliconia: [...beiraTrilha(Math.round(110 * T3), 2.5, 9), ...zonas(Math.round(700 * T3), 15, 900, (z) => z.borda)],
+      costela: [...beiraTrilha(Math.round(90 * T3), 2.5, 10), ...zonas(Math.round(900 * T3), 15, 900, (z) => z.nucleo)],
+      taioba: [...beiraRio(Math.round(260 * T3)), ...beiraTrilha(Math.round(60 * T3), 2, 6)],
+    })).then((r) => { window.__trop = r ? r.length : 'sem'; }).catch((e) => { console.warn('tropicais', e); window.__trop = 'erro ' + e; }).catch((e) => { console.warn('palmeiras', e); window.__palm = 'erro ' + e; }); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
     await Promise.all([
       ER.plantas('samambaia.glb', zonas(Math.round(2600 * T3), 10, 900, Z.baixa), 0.9, { raio: 55 }),
       ER.plantas('folhagem2.glb', zonas(Math.round(2200 * T3), 10, 700, Z.baixa), 0.8, { raio: 45 }), ER.plantas('folhagem3.glb', zonas(Math.round(1800 * T3), 10, 700, Z.heliconia), 1.0, { raio: 45 }),
