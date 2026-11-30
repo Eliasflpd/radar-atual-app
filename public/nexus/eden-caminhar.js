@@ -100,7 +100,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   <div class="ej-bts"><button type="button" class="ej-modo">👁 Primeira pessoa</button><button type="button" class="ej-voar">🕊 Voar</button><button type="button" class="ej-som">🔈 Som</button><button type="button" class="ej-sair">↩ Voltar</button></div>
   <div class="ej-card"></div><div class="ej-joy"><b></b></div>
   <div class="ej-cred">${MW.credito}</div>
-  <div class="ej-dica">${toque ? 'Joystick para andar · arraste para olhar · toque duplo no chão para ir até lá' : 'W A S D ou setas para andar · Shift corre · arraste para olhar · duplo clique no chão para ir até lá'}</div>`;
+  <div class="ej-dica">${toque ? 'Joystick para andar · arraste para olhar · toque duplo no chão para ir até lá' : 'W A S D ou setas para andar (de lado sem virar) · Q/E ou arrastar para virar · Shift corre · duplo clique no chão para ir até lá'}</div>`;
   host.appendChild(raiz);
   const canvas = raiz.querySelector('canvas'), card = raiz.querySelector('.ej-card');
   const carga = (t) => { const el = raiz.querySelector('.ej-carga'); if (!el) return; if (t) el.textContent = t; el.classList.toggle('on', !!t); };
@@ -996,7 +996,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   let yaw = Math.atan2(TD.x, TD.z), pitch = -0.05, voando = chegada; const eu = VT(2.5 * Math.sin(I / 13), I); const vel = new THREE.Vector3();
   if (/[?&]depurar/.test(location.search)) window.__edenDbg = { CQ, CQO, altura, hBase, cena, camera, ir: (x, z, ya, pi, alt = 0) => { eu.set(x, 0, z); yaw = ya; pitch = pi; subida = alt; voando = false; } };   // só para conferir a cena (câmera em ponto fixo)
   const teclas = new Set(), joy = { x: 0, y: 0 }; let indo = null, olhar = null, ultimoToque = 0;
-  const kd = (e) => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { teclas.add(k); indo = null; if (voando) pularChegada(); e.preventDefault(); } if (k === 'escape') fechar(); };
+  const kd = (e) => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { teclas.add(k); indo = null; if (voando) pularChegada(); e.preventDefault(); } if (k === 'escape') fechar(); };
   const ku = (e) => teclas.delete(e.key.toLowerCase());
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1105,8 +1105,8 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       if (q >= 1) pularChegada(); }
     else {
       // andar
-      let fx = 0, fz = 0; if (teclas.has('w') || teclas.has('arrowup')) fz += 1; if (teclas.has('s') || teclas.has('arrowdown')) fz -= 1; if (teclas.has('a')) fx -= 1; if (teclas.has('d')) fx += 1;
-      if (teclas.has('arrowleft')) yaw += dt * 1.6; if (teclas.has('arrowright')) yaw -= dt * 1.6;
+      let fx = 0, fz = 0; if (teclas.has('w') || teclas.has('arrowup')) fz += 1; if (teclas.has('s') || teclas.has('arrowdown')) fz -= 1; if (teclas.has('a') || teclas.has('arrowleft')) fx -= 1; if (teclas.has('d') || teclas.has('arrowright')) fx += 1;
+      if (teclas.has('q')) yaw += dt * 1.6; if (teclas.has('e')) yaw -= dt * 1.6;
       fx += joy.x; fz += -joy.y;
       if (indo && !(modo === 'terceira' && avatar)) { const dx = indo.x - eu.x, dz = indo.z - eu.z, d = Math.hypot(dx, dz); if (d < 1.2) indo = null; else { const alvoYaw = Math.atan2(-dx, -dz); let dy = alvoYaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 3); fz = Math.min(1, d / 4); } }
       const terceira = modo === 'terceira' && avatar;
