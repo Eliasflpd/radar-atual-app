@@ -554,16 +554,34 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
     const trilhaPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 5) return 0; const tt = W2T(x, z); if (tt.s < 4 || tt.s > 176) return 0; const d = Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)); return d < 2.4 ? 0 : d < 20 ? 1 : d < 32 ? (32 - d) / 12 : 0; };
   const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
     await folga(); const alta = zonas(Math.round(26000 * T3), 32, 1500, Z.alta); await folga(); const fruto = zonas(Math.round(1500 * T3), 30, 1400, Z.fruto); await folga();
+    const jacG = zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), jacT = beiraTrilha(Math.round(170 * T3), 6.5, 18);
     await Promise.all([
       ER.arvores('jac', [{ x: 0, z: 0, s: 1 }], 30),   // a árvore da vida, no meio do jardim (aparência ilustrativa: o texto não a descreve)
-      ER.arvores('jac', zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
+      ER.arvores('jac', jacG, 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
       ER.arvores('arv1', [...parte(alta, 0, 4), ...parte(fruto, 0, 2), ...moldura.filter((_, i) => i % 2 === 0)], 13), ER.arvores('arv2', [...parte(alta, 1, 4), ...parte(fruto, 1, 2), ...moldura.filter((_, i) => i % 2 === 1)], 10),
       ...(CQR ? [ER.arvores('arv2', CQR.encosta(rnd, Math.round(700 * T3)), 9), ER.arvores('arv4', CQR.encosta(rnd, Math.round(500 * T3)), 13), ER.arvores('arv3', [...CQR.encosta(rnd, Math.round(600 * T3)), ...CQR.bordaQueda(rnd, 40)], 6)] : []),
       // na trilha: troncos altos com a copa lá em cima (como na foto da entrada), e não galhos baixos na altura dos olhos
-      ER.arvores('jac', beiraTrilha(Math.round(170 * T3), 6.5, 18), 29), ER.arvores('arv4', beiraTrilha(Math.round(170 * T3), 6, 22), 20),
+      ER.arvores('jac', jacT, 29), ER.arvores('arv4', beiraTrilha(Math.round(170 * T3), 6, 22), 20),
       ER.arvores('arv1', beiraTrilha(Math.round(110 * T3), 9, 24), 17),
       ER.arvores('arv4', [...parte(alta, 2, 4), ...zonas(Math.round(4500 * T3), 26, 1400, Z.acai), ...parte(ciliar, 0, 2)], 15), ER.arvores('arv3', [...parte(alta, 3, 4), ...parte(ciliar, 1, 2)], 7),
-    ]); ER.montarArvores(); ER.cipos(); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
+    ]); ER.montarArvores(); ER.cipos();
+    // SAPOPEMAS: as raízes em forma de tábua na base das árvores gigantes, como as sumaúmas da Amazônia
+    try { const tc = await carregar('real/casca-cor.jpg'), tn = await carregar('real/casca-nor.jpg');
+      if (tc) { tc.wrapS = tc.wrapT = THREE.RepeatWrapping; tc.repeat.set(0.45, 0.45); if (tn) { tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(0.45, 0.45); tn.colorSpace = THREE.NoColorSpace; }
+        const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(3.2, 0); fs.bezierCurveTo(1.6, 0.05, 0.7, 0.35, 0.35, 1.0); fs.quadraticCurveTo(0.15, 1.45, 0.05, 1.8); fs.lineTo(0, 1.8); fs.lineTo(0, 0);
+        const gS = new THREE.ExtrudeGeometry(fs, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1, curveSegments: 8 }); gS.translate(0, 0, -0.11);
+        const mS = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn || null, roughness: 0.95, color: 0x9a8a74 }); const arvs = [...jacG, ...jacT, { x: 0, z: 0, s: 1.25 }];
+        const NS_ = arvs.length * 6, imS = new THREE.InstancedMesh(gS, mS, NS_), Mx = new THREE.Matrix4(), Qx = new THREE.Quaternion(), Sx = new THREE.Vector3(), Px = new THREE.Vector3(), Yx = new THREE.Vector3(0, 1, 0); let k = 0;
+        for (const o of arvs) { const sc = (o.s || 1) * 1.1, a0 = rnd() * 6.283; for (let f = 0; f < 6; f++) { const a = a0 + f * 1.047 + (rnd() - 0.5) * 0.5, r0 = 0.3 * sc;
+          Qx.setFromAxisAngle(Yx, -a); Sx.set(sc * (0.6 + rnd() * 0.6), sc * (0.5 + rnd() * 0.45), 1); Px.set(o.x + Math.cos(a) * r0, altura(o.x, o.z) - 0.25, o.z + Math.sin(a) * r0); Mx.compose(Px, Qx, Sx); imS.setMatrixAt(k++, Mx); } }
+        imS.receiveShadow = true; imS.castShadow = !toque; cena.add(imS); lixo.push(gS, mS, tc); if (tn) lixo.push(tn); } } catch (e) { console.warn('sapopemas', e); }
+    // PALMEIRAS DA AMAZÔNIA (açaí nas beiras de rio e da trilha, buriti nas várzeas) e BROMÉLIAS no chão e nos troncos
+    import('/nexus/eden-palmeiras.js?v=2').then((m) => m.criarPalmeiras(THREE, cena, { carregar, altura, rnd, toque, lixo, unif }, {
+      acai: [...parte(ciliar, 0, 2), ...beiraTrilha(Math.round(130 * T3), 5, 16), ...zonas(Math.round(900 * T3), 30, 1200, Z.acai)],
+      buriti: [...parte(ciliar, 1, 3), ...zonas(Math.round(220 * T3), 40, 1300, (z) => z.ciliar)],
+      bromelias: beiraTrilha(Math.round(220 * T3), 1.6, 9),
+      troncosBrom: [...jacT, ...jacG.slice(0, Math.round(300 * T3))],
+    })).then((r) => { window.__palm = r ? r.grupos.length : 'sem'; }).catch((e) => { console.warn('palmeiras', e); window.__palm = 'erro ' + e; }); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
     await Promise.all([
       ER.plantas('samambaia.glb', zonas(Math.round(2600 * T3), 10, 900, Z.baixa), 0.9, { raio: 55 }),
       ER.plantas('folhagem2.glb', zonas(Math.round(2200 * T3), 10, 700, Z.baixa), 0.8, { raio: 45 }), ER.plantas('folhagem3.glb', zonas(Math.round(1800 * T3), 10, 700, Z.heliconia), 1.0, { raio: 45 }),
