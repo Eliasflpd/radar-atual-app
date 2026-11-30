@@ -111,7 +111,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   cena.fog = new THREE.FogExp2(NEVOA, DENS); cena.background = NEVOA;
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 9000);
   const SOL = (J ? new THREE.Vector3(0.62, 0.58, 0.5) : E ? new THREE.Vector3(-0.55, 0.42, -0.72) : G ? new THREE.Vector3(-0.188, 0.656, -0.731) : new THREE.Vector3(0.78, 0.32, -0.3)).normalize();   // sol no Éden; lua cheia no Getsêmani
-  cena.add(J ? new THREE.HemisphereLight(0xdfe9ff, 0xb9a98a, 1.35) : !N ? new THREE.HemisphereLight(0xfff4dc, 0x5a5530, 1.25) : new THREE.HemisphereLight(0x8fa6d6, 0x15180e, 0.55)); const sol = J ? new THREE.DirectionalLight(0xfff3e0, 2.6) : !N ? new THREE.DirectionalLight(0xffe2b0, 2.4) : new THREE.DirectionalLight(0xc9d8ff, 1.15); sol.position.copy(SOL).multiplyScalar(500); cena.add(sol);
+  const ceuLuz = J ? new THREE.HemisphereLight(0xdfe9ff, 0xb9a98a, 1.35) : !N ? new THREE.HemisphereLight(0xfff4dc, 0x5a5530, 1.25) : new THREE.HemisphereLight(0x8fa6d6, 0x15180e, 0.55); cena.add(ceuLuz); const ceuLuz0 = ceuLuz.intensity; let sombraMata = 0; const sol = J ? new THREE.DirectionalLight(0xfff3e0, 2.6) : !N ? new THREE.DirectionalLight(0xffe2b0, 2.4) : new THREE.DirectionalLight(0xc9d8ff, 1.15); sol.position.copy(SOL).multiplyScalar(500); cena.add(sol);
   // a imagem é decodificada FORA da tarefa principal (createImageBitmap): o globo segue girando liso enquanto as peças chegam
   const carregar = (n) => fetch(base + n).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
     .then((bm) => { const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; })
@@ -216,7 +216,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   function altura(x, z) { const fx = (x + T / 2) / passo, fz = (z + T / 2) / passo, ix = Math.max(0, Math.min(NS - 1, Math.floor(fx))), iz = Math.max(0, Math.min(NS - 1, Math.floor(fz))), ax = fx - ix, az = fz - iz, n = NS + 1;
     const a = alturas[iz * n + ix], b = alturas[iz * n + ix + 1], c = alturas[(iz + 1) * n + ix], d = alturas[(iz + 1) * n + ix + 1]; return (a * (1 - ax) + b * ax) * (1 - az) + (c * (1 - ax) + d * ax) * az; }
   // O ÉDEN DE VERDADE (eden-real.js): árvores, plantas, flores, pedras e chão de fotogrametria (CC0) no lugar dos recortes desenhados
-  const obstR = [], ER = E ? await import('/nexus/eden-real.js?v=4').then((m) => m.criarEdenReal(THREE, cena, { base: '/nexus/eden/real/', altura, unif, toque, lixo, SOL, rnd, obst: obstR, renderer })).catch((e) => { console.warn('eden-real', e); return null; }) : null;
+  const obstR = [], ER = E ? await import('/nexus/eden-real.js?v=5').then((m) => m.criarEdenReal(THREE, cena, { base: '/nexus/eden/real/', altura, unif, toque, lixo, SOL, rnd, obst: obstR, renderer })).catch((e) => { console.warn('eden-real', e); return null; }) : null;
   if (ER) (async () => { await folga(); const ss = THREE.MathUtils.smoothstep, nrm = geoT.attributes.normal, pA = new Float32Array(pos.count * 4), pB = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) { if (i % 4000 === 0) await folga(); const x = pos.getX(i), z = pos.getZ(i), r = Math.hypot(x, z), ny = nrm.getY(i), rr = relRio[i];
       const n1 = 0.5 + 0.5 * (0.6 * Math.sin(x * 0.021 + 1.7) * Math.cos(z * 0.017 - 0.4) + 0.4 * Math.sin((x - z) * 0.047)), F = manchaMata(x, z);
@@ -224,7 +224,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       let rocha = 1 - ss(ny, 0.72, 0.86); if (CQ && Math.hypot(x - CQ.x, z - CQ.z) < 900) rocha *= 0.6;   /* a escarpa da cachoeira é coberta de mata: só manchas de rocha */ rocha = Math.max(rocha, ss(alturas[i], 70, 140) * ss(r, 1300, 1600));
       if (CQ && Math.hypot(x - CQ.x, z - CQ.z) < 60 && CQM.chaoRocha(CQ, x, z)) rocha = 1;
       const dr = dRiacho(x, z), clr = dr < 30 ? 1 - ss(dr, 18, 30) : 0;
-      let campo = (1 - mata * 0.92) * (1 - clr), musgo = mata * 0.5 + clr * 0.7, grama = campo * (0.35 + 0.65 * n1), terra = campo * (0.65 - 0.65 * n1) * 0.55 + clr * 0.2 + mata * 0.45;   // chão da mata: musgo e folhas, quase sem grama
+      let campo = (1 - mata * 0.92) * (1 - clr), musgo = mata * 0.28 + clr * 0.6, grama = campo * (0.35 + 0.65 * n1), terra = campo * (0.65 - 0.65 * n1) * 0.22 + clr * 0.25 + mata * 1.05;   // chão da mata: musgo e folhas, quase sem grama
       const resto = (1 - rocha) * (1 - margem * 0.9); grama *= resto; terra *= resto; musgo *= resto; const lm = lama * (1 - rocha), cs = margem * (1 - rocha);
       const sum = grama + terra + musgo + cs + lm + rocha + 1e-5; pA.set([grama / sum, terra / sum, musgo / sum, cs / sum], i * 4); pB.set([lm / sum, rocha / sum], i * 2); }
     if (!(await ER.chao(terreno, pA, pB))) console.warn('chão real não carregou'); })();
@@ -554,10 +554,10 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
     const trilhaPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 5) return 0; const tt = W2T(x, z); if (tt.s < 4 || tt.s > 176) return 0; const d = Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)); return d < 2.4 ? 0 : d < 20 ? 1 : d < 32 ? (32 - d) / 12 : 0; };
   const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
     await folga(); const alta = zonas(Math.round(26000 * T3), 32, 1500, Z.alta); await folga(); const fruto = zonas(Math.round(1500 * T3), 30, 1400, Z.fruto); await folga();
-    const jacG = zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), jacT = beiraTrilha(Math.round(170 * T3), 6.5, 18);
+    const emerg = zonas(Math.round(260 * T3), 60, 1500, Z.gigante, 0.52), jacG = zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), jacT = beiraTrilha(Math.round(170 * T3), 6.5, 18);
     await Promise.all([
       ER.arvores('jac', [{ x: 0, z: 0, s: 1 }], 30),   // a árvore da vida, no meio do jardim (aparência ilustrativa: o texto não a descreve)
-      ER.arvores('jac', jacG, 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
+      ER.arvores('jac', jacG, 26), ER.arvores('jac', emerg, 50), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
       ER.arvores('arv1', [...parte(alta, 0, 4), ...parte(fruto, 0, 2), ...moldura.filter((_, i) => i % 2 === 0)], 13), ER.arvores('arv2', [...parte(alta, 1, 4), ...parte(fruto, 1, 2), ...moldura.filter((_, i) => i % 2 === 1)], 10),
       ...(CQR ? [ER.arvores('arv2', CQR.encosta(rnd, Math.round(700 * T3)), 9), ER.arvores('arv4', CQR.encosta(rnd, Math.round(500 * T3)), 13), ER.arvores('arv3', [...CQR.encosta(rnd, Math.round(600 * T3)), ...CQR.bordaQueda(rnd, 40)], 6)] : []),
       // na trilha: troncos altos com a copa lá em cima (como na foto da entrada), e não galhos baixos na altura dos olhos
@@ -570,15 +570,15 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       if (tc) { tc.wrapS = tc.wrapT = THREE.RepeatWrapping; tc.repeat.set(0.45, 0.45); if (tn) { tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(0.45, 0.45); tn.colorSpace = THREE.NoColorSpace; }
         const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(3.2, 0); fs.bezierCurveTo(1.6, 0.05, 0.7, 0.35, 0.35, 1.0); fs.quadraticCurveTo(0.15, 1.45, 0.05, 1.8); fs.lineTo(0, 1.8); fs.lineTo(0, 0);
         const gS = new THREE.ExtrudeGeometry(fs, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1, curveSegments: 8 }); gS.translate(0, 0, -0.11);
-        const mS = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn || null, roughness: 0.95, color: 0x9a8a74 }); const arvs = [...jacG, ...jacT, { x: 0, z: 0, s: 1.25 }];
+        const mS = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn || null, roughness: 0.95, color: 0x9a8a74 }); const arvs = [...jacG, ...jacT, ...emerg.map((o) => ({ ...o, s: (o.s || 1) * 1.9 })), { x: 0, z: 0, s: 1.25 }];
         const NS_ = arvs.length * 6, imS = new THREE.InstancedMesh(gS, mS, NS_), Mx = new THREE.Matrix4(), Qx = new THREE.Quaternion(), Sx = new THREE.Vector3(), Px = new THREE.Vector3(), Yx = new THREE.Vector3(0, 1, 0); let k = 0;
         for (const o of arvs) { const sc = (o.s || 1) * 1.1, a0 = rnd() * 6.283; for (let f = 0; f < 6; f++) { const a = a0 + f * 1.047 + (rnd() - 0.5) * 0.5, r0 = 0.3 * sc;
           Qx.setFromAxisAngle(Yx, -a); Sx.set(sc * (0.6 + rnd() * 0.6), sc * (0.5 + rnd() * 0.45), 1); Px.set(o.x + Math.cos(a) * r0, altura(o.x, o.z) - 0.25, o.z + Math.sin(a) * r0); Mx.compose(Px, Qx, Sx); imS.setMatrixAt(k++, Mx); } }
         imS.receiveShadow = true; imS.castShadow = !toque; cena.add(imS); lixo.push(gS, mS, tc); if (tn) lixo.push(tn); } } catch (e) { console.warn('sapopemas', e); }
     // PALMEIRAS DA AMAZÔNIA (açaí nas beiras de rio e da trilha, buriti nas várzeas) e BROMÉLIAS no chão e nos troncos
-    import('/nexus/eden-palmeiras.js?v=2').then((m) => m.criarPalmeiras(THREE, cena, { carregar, altura, rnd, toque, lixo, unif }, {
+    import('/nexus/eden-palmeiras.js?v=3').then((m) => m.criarPalmeiras(THREE, cena, { carregar, altura, rnd, toque, lixo, unif }, {
       acai: [...parte(ciliar, 0, 2), ...beiraTrilha(Math.round(130 * T3), 5, 16), ...zonas(Math.round(900 * T3), 30, 1200, Z.acai)],
-      buriti: [...parte(ciliar, 1, 3), ...zonas(Math.round(220 * T3), 40, 1300, (z) => z.ciliar)],
+      buriti: [...parte(ciliar, 1, 4), ...zonas(Math.round(90 * T3), 40, 1300, (z) => z.ciliar)],
       bromelias: beiraTrilha(Math.round(220 * T3), 1.6, 9),
       troncosBrom: [...jacT, ...jacG.slice(0, Math.round(300 * T3))],
     })).then((r) => { window.__palm = r ? r.grupos.length : 'sem'; }).catch((e) => { console.warn('palmeiras', e); window.__palm = 'erro ' + e; }); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
@@ -609,13 +609,13 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   // FEIXES DE SOL atravessando a copa (raios de luz no ar úmido), sempre em volta de quem anda
   const NF = E ? (toque ? 34 : 64) : (toque ? 18 : 30), gF = new THREE.InstancedBufferGeometry(), qF = new THREE.PlaneGeometry(1, 1); qF.translate(0, 0.5, 0); gF.index = qF.index; gF.attributes.position = qF.attributes.position; gF.attributes.uv = qF.attributes.uv; gF.instanceCount = NF;
   const iF = new Float32Array(NF * 4); for (let i = 0; i < NF; i++) iF.set([(rnd() * 2 - 1) * 45, (rnd() * 2 - 1) * 45, 1.5 + rnd() * 3.5, rnd() * 100], i * 4); gF.setAttribute('iF', new THREE.InstancedBufferAttribute(iF, 4));
-  const matF = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...unif, sol: { value: SOL }, centro: { value: new THREE.Vector3() } },
+  const matF = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...unif, sol: { value: SOL }, centro: { value: new THREE.Vector3() }, forca: { value: 1 } },
     vertexShader: `uniform vec3 sol, centro; uniform float t; attribute vec4 iF; varying vec2 vUv; varying float vA;
       void main(){ vUv = uv; vec3 base = vec3(mod(iF.x - centro.x + 45., 90.) - 45. + centro.x, centro.y - 1., mod(iF.y - centro.z + 45., 90.) - 45. + centro.z);
         vec3 ax = normalize(sol); vec3 vd = normalize(cameraPosition - base); vec3 lado = normalize(cross(ax, vd)); float L = 38.;
         vec3 w = base + ax * position.y * L + lado * position.x * iF.z; vec4 mv = viewMatrix * vec4(w, 1.); float d = -mv.z;
         vA = smoothstep(3., 14., d) * smoothstep(80., 40., d) * (.6 + .4 * sin(t * .35 + iF.w)); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec2 vUv; varying float vA; void main(){ float x = 1. - abs(vUv.x * 2. - 1.); float a = x * x * smoothstep(0., .25, vUv.y) * smoothstep(1., .45, vUv.y) * vA * ${!N ? (L ? '.06' : E ? '.2' : '.11') : '.05'}; gl_FragColor = vec4(${!N ? 'vec3(1.6, 1.3, .8)' : 'vec3(.6, .72, 1.1)'} * a, a); }` });
+    fragmentShader: `uniform float forca; varying vec2 vUv; varying float vA; void main(){ float x = 1. - abs(vUv.x * 2. - 1.); float a = forca * x * x * smoothstep(0., .25, vUv.y) * smoothstep(1., .45, vUv.y) * vA * ${!N ? (L ? '.06' : E ? '.2' : '.11') : '.05'}; gl_FragColor = vec4(${!N ? 'vec3(1.6, 1.3, .8)' : 'vec3(.6, .72, 1.1)'} * a, a); }` });
   const feixes = new THREE.Mesh(gF, matF); feixes.frustumCulled = false; cena.add(feixes); lixo.push(gF, qF, matF);
 
   // ANIMAIS que andam devagar pelo jardim (o leão descansa)
@@ -1099,7 +1099,10 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       if (q >= 1) { const f = rota.fim; rota = null; f(); } renderer.setRenderTarget(rt); renderer.render(cena, camera); renderer.setRenderTarget(null); renderer.render(posCena, posCam); requestAnimationFrame(quadro); return; }
     if (indoLonge) { const q = Math.min(1, (agora - indoLonge.t0) / indoLonge.dur), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; camera.position.lerpVectors(indoLonge.de, indoLonge.para, e); camera.position.y += Math.sin(q * Math.PI) * 25; camera.lookAt(indoLonge.olhar);
       if (q >= 1) { const f = indoLonge.fim; indoLonge = null; f(); } renderer.setRenderTarget(rt); renderer.render(cena, camera); renderer.setRenderTarget(null); renderer.render(posCena, posCam); requestAnimationFrame(quadro); return; }
-    { const hc = camera.position.y - altura(camera.position.x, camera.position.z), kN = 1 - 0.7 * THREE.MathUtils.smoothstep(hc, 25, 260); cena.fog.density = DENS * kN; unif.dens.value = DENS * kN; }   // do alto (drone) a névoa abre: o jardim aparece inteiro, sem a tela clara
+    { const hc = camera.position.y - altura(camera.position.x, camera.position.z), kN = 1 - 0.7 * THREE.MathUtils.smoothstep(hc, 25, 260); cena.fog.density = DENS * kN; unif.dens.value = DENS * kN; }
+    if (E && !voando) { const zz = zona(eu.x, eu.z), tt = W2T(eu.x, eu.z), naTrilha = tt.s > 4 && tt.s < 176 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 22 ? 1 : 0;
+      const alvoM = Math.min(1, Math.max(zz.nucleo, 0.8 * zz.borda, 0.85 * naTrilha) * (zz.clareira ?? 1)); sombraMata += (alvoM - sombraMata) * Math.min(1, dt * 0.8);
+      ceuLuz.intensity = ceuLuz0 * (1 - 0.45 * sombraMata); ceuLuz.groundColor.setRGB(0.35 - 0.12 * sombraMata, 0.33 - 0.06 * sombraMata, 0.19 - 0.05 * sombraMata); matF.uniforms.forca.value = 1 + 1.4 * sombraMata; }   // do alto (drone) a névoa abre: o jardim aparece inteiro, sem a tela clara
     if (voando) { const q = Math.min(1, (agora - t0) / DUR), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; const p = voo.getPointAt(e); const hc = altura(p.x, p.z); camera.position.set(p.x, Math.max(hc + 1.7, hc + p.y + 1.7), p.z);
       const olhaPara = new THREE.Vector3(0, 10 * (1 - e) + 6 * e, 0); camera.lookAt(olhaPara); const fw = new THREE.Vector3(); camera.getWorldDirection(fw); yaw = Math.atan2(-fw.x, -fw.z); pitch = Math.asin(fw.y); if (modo === 'primeira' || !avatar) eu.set(p.x, 0, p.z); else { eu.copy(VT(2.5 * Math.sin(I / 13), I)); rumo = Math.atan2(-TD.x, -TD.z); } camPos.copy(camera.position); camIni = true;
       if (q >= 1) pularChegada(); }

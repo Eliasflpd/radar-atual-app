@@ -31,9 +31,9 @@ export async function criarPalmeiras(THREE, cena, { carregar, altura, rnd, toque
   // BURITI: tronco grosso e reto, copa de folhas em leque abertas para cima e para os lados
   if (buriti.length && tBuriti) {
     const gL = new THREE.PlaneGeometry(1, 1, 4, 4); { const p = gL.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -(x * x) * 0.35 - Math.max(0, y) * 0.15); } gL.translate(0, 0.5, 0); gL.computeVertexNormals(); }
-    const NL = toque ? 12 : 16, imT = new THREE.InstancedMesh(gT, mTronco, buriti.length), imL = new THREE.InstancedMesh(gL, mFolha(tBuriti, 0.12), buriti.length * NL);
+    const NL = toque ? 16 : 24, imT = new THREE.InstancedMesh(gT, mTronco, buriti.length), imL = new THREE.InstancedMesh(gL, mFolha(tBuriti, 0.12), buriti.length * NL);
     buriti.forEach((o, i) => { const h = (14 + rnd() * 8) * (o.s || 1), y0 = altura(o.x, o.z) - 0.2; dummy.position.set(o.x, y0, o.z); dummy.rotation.set(0, rnd() * 6.283, 0); dummy.scale.set(0.32, h, 0.32); M(imT, i);
-      for (let f = 0; f < NL; f++) { const L = 4.2 + rnd() * 1.8, inc = -0.2 - rnd() * 1.1; dummy.position.set(o.x, y0 + h - 0.3, o.z); dummy.rotation.set(inc, f / NL * 6.283 + rnd() * 0.2, 0, 'YXZ'); dummy.scale.set(L, L, L); M(imL, i * NL + f); } });
+      for (let f = 0; f < NL; f++) { const anel = f / NL, L = 3.6 + rnd() * 2.2, inc = -0.15 - anel * 1.9 - rnd() * 0.35; dummy.position.set(o.x, y0 + h - 0.3 - anel * 1.2, o.z); dummy.rotation.set(inc, f * 2.39996 + rnd() * 0.3, (rnd() - 0.5) * 0.5, 'YXZ'); dummy.scale.set(L, L, L); M(imL, i * NL + f); } });
     add(imT); add(imL);
   }
   // BROMÉLIAS: no chão (rosetas baixas) e presas nos troncos das árvores grandes, como na mata amazônica
