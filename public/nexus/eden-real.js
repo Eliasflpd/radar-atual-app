@@ -35,8 +35,16 @@ export async function criarEdenReal(THREE, cena, { base, altura, unif, toque, li
       float hV = max(transformed.y, 0.); float kV = hV * hV * ${forca.toFixed(4)};
       float onV = sin(uT * 1.1 + ipV.x * .05 + ipV.z * .04) * .6 + sin(uT * 2.3 + ipV.x * .17) * .25;
       transformed.x += onV * kV; transformed.z += onV * kV * .45;
-      ${folha ? 'transformed += normal * sin(uT * 7. + position.x * 23. + position.z * 17. + ipV.x) * .012 * min(hV, 1.);' : ''}`); };
-    m.customProgramCacheKey = () => 'vento' + forca + folha; };
+      ${folha ? 'transformed += normal * sin(uT * 7. + position.x * 23. + position.z * 17. + ipV.x) * .012 * min(hV, 1.);' : ''}
+      vIpF = ipV;`).replace('void main() {', 'varying vec3 vIpF;\nvoid main() {');
+    if (folha) { sh.uniforms.uSol = { value: SOL }; sh.fragmentShader = 'uniform vec3 uSol; varying vec3 vIpF;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        { float hF = fract(sin(dot(floor(vIpF.xz * .5), vec2(12.9898, 78.233))) * 43758.5453), h2 = fract(hF * 7.31);
+          diffuseColor.rgb *= mix(vec3(.72, .86, .66), vec3(1.16, 1.1, .78), hF) * (.88 + .24 * h2); }`)
+      .replace('#include <opaque_fragment>', `{ vec3 sV = normalize((viewMatrix * vec4(uSol, 0.)).xyz); vec3 vV = normalize(vViewPosition);
+          float tr = pow(max(dot(-vV, sV), 0.), 3.) * .85 + .12; outgoingLight += diffuseColor.rgb * vec3(.95, 1.2, .45) * tr * .55; }
+        #include <opaque_fragment>`); } };
+    m.customProgramCacheKey = () => 'vento2' + forca + folha; };
   const padrao = (m) => { if (!m.isMeshPhysicalMaterial) return m; const n = new THREE.MeshStandardMaterial(); for (const k of ['name', 'map', 'normalMap', 'normalScale', 'roughnessMap', 'metalnessMap', 'aoMap', 'roughness', 'metalness', 'alphaTest', 'side', 'transparent', 'vertexColors']) if (m[k] !== undefined) n[k] = m[k]; n.color.copy(m.color); n.alphaMode = m.alphaMode; m.dispose(); return n; };   // mais leve e sem os efeitos de vidro/verniz que não servem a folha
   const ajustar = (m0, forca) => { const m = padrao(m0); const folha = /leaves|leaf|twig|petal|flower|fern|grass|plant|weed|nettle|shrub|calathea|anthurium|gazania|heliophila|periwinkle|dandelion/i.test(m.name || '');
     if (m.transparent || m.alphaMode === 'BLEND') { m.transparent = false; m.depthWrite = true; }
