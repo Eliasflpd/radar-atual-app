@@ -224,7 +224,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       let rocha = 1 - ss(ny, 0.72, 0.86); if (CQ && Math.hypot(x - CQ.x, z - CQ.z) < 900) rocha *= 0.6;   /* a escarpa da cachoeira é coberta de mata: só manchas de rocha */ rocha = Math.max(rocha, ss(alturas[i], 70, 140) * ss(r, 1300, 1600));
       if (CQ && Math.hypot(x - CQ.x, z - CQ.z) < 60 && CQM.chaoRocha(CQ, x, z)) rocha = 1;
       const dr = dRiacho(x, z), clr = dr < 30 ? 1 - ss(dr, 18, 30) : 0;
-      let campo = (1 - mata * 0.92) * (1 - clr), musgo = mata * 0.5 + clr * 0.7, grama = campo * (0.35 + 0.65 * n1), terra = campo * (0.65 - 0.65 * n1) * 0.55 + clr * 0.2 + mata * 0.45;   // chão da mata: musgo e folhas, quase sem grama
+      let campo = (1 - mata * 0.92) * (1 - clr), musgo = mata * 0.28 + clr * 0.6, grama = campo * (0.35 + 0.65 * n1), terra = campo * (0.65 - 0.65 * n1) * 0.22 + clr * 0.25 + mata * 1.05;   // chão da mata: musgo e folhas, quase sem grama
       const resto = (1 - rocha) * (1 - margem * 0.9); grama *= resto; terra *= resto; musgo *= resto; const lm = lama * (1 - rocha), cs = margem * (1 - rocha);
       const sum = grama + terra + musgo + cs + lm + rocha + 1e-5; pA.set([grama / sum, terra / sum, musgo / sum, cs / sum], i * 4); pB.set([lm / sum, rocha / sum], i * 2); }
     if (!(await ER.chao(terreno, pA, pB))) console.warn('chão real não carregou'); })();
@@ -554,10 +554,10 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
     const trilhaPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 5) return 0; const tt = W2T(x, z); if (tt.s < 4 || tt.s > 176) return 0; const d = Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)); return d < 2.4 ? 0 : d < 20 ? 1 : d < 32 ? (32 - d) / 12 : 0; };
   const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
     await folga(); const alta = zonas(Math.round(26000 * T3), 32, 1500, Z.alta); await folga(); const fruto = zonas(Math.round(1500 * T3), 30, 1400, Z.fruto); await folga();
-    const jacG = zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), jacT = beiraTrilha(Math.round(170 * T3), 6.5, 18);
+    const emerg = zonas(Math.round(260 * T3), 60, 1500, Z.gigante, 0.52), jacG = zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), jacT = beiraTrilha(Math.round(170 * T3), 6.5, 18);
     await Promise.all([
       ER.arvores('jac', [{ x: 0, z: 0, s: 1 }], 30),   // a árvore da vida, no meio do jardim (aparência ilustrativa: o texto não a descreve)
-      ER.arvores('jac', jacG, 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
+      ER.arvores('jac', jacG, 26), ER.arvores('jac', emerg, 50), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
       ER.arvores('arv1', [...parte(alta, 0, 4), ...parte(fruto, 0, 2), ...moldura.filter((_, i) => i % 2 === 0)], 13), ER.arvores('arv2', [...parte(alta, 1, 4), ...parte(fruto, 1, 2), ...moldura.filter((_, i) => i % 2 === 1)], 10),
       ...(CQR ? [ER.arvores('arv2', CQR.encosta(rnd, Math.round(700 * T3)), 9), ER.arvores('arv4', CQR.encosta(rnd, Math.round(500 * T3)), 13), ER.arvores('arv3', [...CQR.encosta(rnd, Math.round(600 * T3)), ...CQR.bordaQueda(rnd, 40)], 6)] : []),
       // na trilha: troncos altos com a copa lá em cima (como na foto da entrada), e não galhos baixos na altura dos olhos
@@ -570,7 +570,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       if (tc) { tc.wrapS = tc.wrapT = THREE.RepeatWrapping; tc.repeat.set(0.45, 0.45); if (tn) { tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(0.45, 0.45); tn.colorSpace = THREE.NoColorSpace; }
         const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(3.2, 0); fs.bezierCurveTo(1.6, 0.05, 0.7, 0.35, 0.35, 1.0); fs.quadraticCurveTo(0.15, 1.45, 0.05, 1.8); fs.lineTo(0, 1.8); fs.lineTo(0, 0);
         const gS = new THREE.ExtrudeGeometry(fs, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1, curveSegments: 8 }); gS.translate(0, 0, -0.11);
-        const mS = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn || null, roughness: 0.95, color: 0x9a8a74 }); const arvs = [...jacG, ...jacT, { x: 0, z: 0, s: 1.25 }];
+        const mS = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn || null, roughness: 0.95, color: 0x9a8a74 }); const arvs = [...jacG, ...jacT, ...emerg.map((o) => ({ ...o, s: (o.s || 1) * 1.9 })), { x: 0, z: 0, s: 1.25 }];
         const NS_ = arvs.length * 6, imS = new THREE.InstancedMesh(gS, mS, NS_), Mx = new THREE.Matrix4(), Qx = new THREE.Quaternion(), Sx = new THREE.Vector3(), Px = new THREE.Vector3(), Yx = new THREE.Vector3(0, 1, 0); let k = 0;
         for (const o of arvs) { const sc = (o.s || 1) * 1.1, a0 = rnd() * 6.283; for (let f = 0; f < 6; f++) { const a = a0 + f * 1.047 + (rnd() - 0.5) * 0.5, r0 = 0.3 * sc;
           Qx.setFromAxisAngle(Yx, -a); Sx.set(sc * (0.6 + rnd() * 0.6), sc * (0.5 + rnd() * 0.45), 1); Px.set(o.x + Math.cos(a) * r0, altura(o.x, o.z) - 0.25, o.z + Math.sin(a) * r0); Mx.compose(Px, Qx, Sx); imS.setMatrixAt(k++, Mx); } }
