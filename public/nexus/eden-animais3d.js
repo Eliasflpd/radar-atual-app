@@ -13,6 +13,7 @@ const ESPECIES = [
   { id: 'leoa', h: 1.0, q: 2, v: 1.6, andar: 'Lioness_WalkFast_F', parado: ['Lioness_Idle', 'Lioness_Breathing'] },
   { id: 'girafa', h: 5.2, q: 3, v: 1.3, andar: 'loopWalk', parado: ['loopIdle01', 'loopEating', 'loopIdle01'] },
   { id: 'sucuri', h: 0.45, q: 2, v: 0.35, andar: 'walk', parado: ['idle'], rio: true, comprimento: 6 },
+  { id: 'onca', h: 0.8, q: 2, v: 0.8, andar: 'Andar', parado: ['Lamber', 'Espreguicar', 'Lamber'], cortes: { Andar: [0.5, 5.5], Espreguicar: [6, 10.5], Lamber: [12, 14.6] } },
   { id: 'arara', h: 0.6, q: 8, comprimento: 1.1, voa: true, andar: 'Fly01', parado: ['Fly01'] },
 ];
 const ss = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -43,6 +44,7 @@ export async function criarAnimais3D(THREE, cena, { base, altura, naAgua, distRi
     const caixa = new THREE.Box3().setFromObject(modelo), tam = caixa.getSize(new THREE.Vector3());
     const alturaModelo = e.voa ? Math.max(tam.y, 0.0001) : Math.max(tam.y, 0.0001), esc = (e.comprimento ? e.comprimento / Math.max(tam.x, tam.z) : e.h / alturaModelo);
     const clips = Object.fromEntries(gltf.animations.map((c) => [c.name.split('|').pop(), c]));
+    if (e.cortes && gltf.animations[0]) for (const [nm, [a, b]] of Object.entries(e.cortes)) clips[nm] = THREE.AnimationUtils.subclip(gltf.animations[0], nm, Math.round(a * 30), Math.round(b * 30), 30);
     for (let k = 0; k < quantos(e.q); k++) {
       const obj = SU.clone(modelo); obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.side = THREE.FrontSide; } } });
       const raiz = new THREE.Group(); obj.scale.setScalar(esc); obj.position.y = -caixa.min.y * esc; if (e.giro !== undefined) obj.rotation.y = e.giro; else if (!e.voa && tam.x > tam.z * 1.25) obj.rotation.y = -Math.PI / 2; raiz.add(obj); cena.add(raiz);
