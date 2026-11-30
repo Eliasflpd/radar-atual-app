@@ -20,6 +20,7 @@ export async function criarEdenReal(THREE, cena, { base, altura, unif, toque, li
     ceu.add(new THREE.Mesh(g, m)); const pm = new THREE.PMREMGenerator(renderer); const rt = pm.fromScene(ceu, 0.02); cena.environment = rt.texture; cena.environmentIntensity = 0.55; pm.dispose(); g.dispose(); m.dispose(); lixo.push(rt); }
   const { GLTFLoader } = await import(CDN + 'loaders/GLTFLoader.js'); const BGU = await import(CDN + 'utils/BufferGeometryUtils.js');
   const loader = new GLTFLoader();
+  const tMusgo = new THREE.TextureLoader().load(base + 'musgo-tronco.jpg'); tMusgo.wrapS = tMusgo.wrapT = THREE.RepeatWrapping; tMusgo.colorSpace = THREE.SRGBColorSpace; lixo.push(tMusgo);
   const pega = (n) => loader.loadAsync(base + n).then((g) => g.scene).catch((e) => { console.warn('eden-real', n, e); return null; });
   const tex = (n, srgb = true) => new THREE.TextureLoader().loadAsync(base + n).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; lixo.push(t); return t; }).catch(() => null);
   const DP = toque ? 14 : 24, DM = toque ? 48 : 72;   // limites perto / médio (m) para uma árvore de 12 m; as grandes mudam mais longe
@@ -36,7 +37,18 @@ export async function criarEdenReal(THREE, cena, { base, altura, unif, toque, li
       float onV = sin(uT * 1.1 + ipV.x * .05 + ipV.z * .04) * .6 + sin(uT * 2.3 + ipV.x * .17) * .25;
       transformed.x += onV * kV; transformed.z += onV * kV * .45;
       ${folha ? 'transformed += normal * sin(uT * 7. + position.x * 23. + position.z * 17. + ipV.x) * .012 * min(hV, 1.);' : ''}
-      vIpF = ipV;`).replace('void main() {', 'varying vec3 vIpF;\nvoid main() {');
+      vIpF = ipV;
+      #ifdef USE_INSTANCING
+      vWpM = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vNM = normalize(mat3(modelMatrix * instanceMatrix) * objectNormal);
+      #else
+      vWpM = (modelMatrix * vec4(transformed, 1.)).xyz; vNM = normalize(mat3(modelMatrix) * objectNormal);
+      #endif`).replace('void main() {', 'varying vec3 vIpF, vWpM, vNM;\nvoid main() {');
+    if (!folha) { sh.uniforms.tMusgo = { value: tMusgo }; sh.fragmentShader = 'uniform sampler2D tMusgo; varying vec3 vWpM, vNM, vIpF;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 bw = abs(vNM); bw = pow(bw, vec3(3.)); bw /= dot(bw, vec3(1.)); float e = .55;
+          vec3 mz = texture2D(tMusgo, vWpM.zy * e).rgb * bw.x + texture2D(tMusgo, vWpM.xz * e).rgb * bw.y + texture2D(tMusgo, vWpM.xy * e).rgb * bw.z;
+          float hgt = vWpM.y - vIpF.y, umido = .55 + .45 * dot(normalize(vNM.xz + 1e-4), vec2(.6, .8));
+          float k = smoothstep(9., 1., hgt) * umido * (.55 + .45 * smoothstep(.35, .7, dot(mz, vec3(.2, .7, .1)))) ;
+          diffuseColor.rgb = mix(diffuseColor.rgb, mz * 1.05, clamp(k, 0., .85)); }`); }
     if (folha) { sh.uniforms.uSol = { value: SOL }; sh.fragmentShader = 'uniform vec3 uSol; varying vec3 vIpF;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
         { float hF = fract(sin(dot(floor(vIpF.xz * .5), vec2(12.9898, 78.233))) * 43758.5453), h2 = fract(hF * 7.31);
@@ -44,7 +56,7 @@ export async function criarEdenReal(THREE, cena, { base, altura, unif, toque, li
       .replace('#include <opaque_fragment>', `{ vec3 sV = normalize((viewMatrix * vec4(uSol, 0.)).xyz); vec3 vV = normalize(vViewPosition);
           float tr = pow(max(dot(-vV, sV), 0.), 3.) * .85 + .12; outgoingLight += diffuseColor.rgb * vec3(.95, 1.2, .45) * tr * .55; }
         #include <opaque_fragment>`); } };
-    m.customProgramCacheKey = () => 'vento2' + forca + folha; };
+    m.customProgramCacheKey = () => 'vento5' + forca + folha; };
   const padrao = (m) => { if (!m.isMeshPhysicalMaterial) return m; const n = new THREE.MeshStandardMaterial(); for (const k of ['name', 'map', 'normalMap', 'normalScale', 'roughnessMap', 'metalnessMap', 'aoMap', 'roughness', 'metalness', 'alphaTest', 'side', 'transparent', 'vertexColors']) if (m[k] !== undefined) n[k] = m[k]; n.color.copy(m.color); n.alphaMode = m.alphaMode; m.dispose(); return n; };   // mais leve e sem os efeitos de vidro/verniz que não servem a folha
   const ajustar = (m0, forca) => { const m = padrao(m0); const folha = /leaves|leaf|twig|petal|flower|fern|grass|plant|weed|nettle|shrub|calathea|anthurium|gazania|heliophila|periwinkle|dandelion/i.test(m.name || '');
     if (m.transparent || m.alphaMode === 'BLEND') { m.transparent = false; m.depthWrite = true; }
