@@ -174,12 +174,12 @@ export async function criarEdenReal(THREE, cena, { base, altura, unif, toque, li
     m.customProgramCacheKey = () => 'chaoReal'; terreno.material.dispose(); terreno.material = m; terreno.receiveShadow = true; lixo.push(m); return true; }
 
   // CIPÓS pendurados das copas (geometria própria, uma malha só para todos)
-  function cipos(maxR = 700, max = toque ? 1200 : 3200) { if (parado) return; const P = [], C = [], I = []; let n = 0;
+  function cipos(maxR = 800, max = toque ? 1800 : 5200) { if (parado) return; const P = [], C = [], I = []; let n = 0;
     const lista = Object.values(especies).filter((e) => e.id !== 'arv3').flatMap((e) => e.lista).filter((o) => Math.hypot(o.x, o.z) < maxR && o.h > 8);
-    for (const o of lista) { if (n >= max) break; if (rnd() > 0.45) continue; const k = 1 + Math.floor(rnd() * 3);
+    for (const o of lista) { if (n >= max) break; if (rnd() > 0.7) continue; const k = 1 + Math.floor(rnd() * 4);
       for (let j = 0; j < k && n < max; j++, n++) { const a = rnd() * 6.283, r0 = o.h * (0.12 + rnd() * 0.15), y0 = o.y + o.h * (0.62 + rnd() * 0.25), x0 = o.x + Math.cos(a) * r0, z0 = o.z + Math.sin(a) * r0;
         const solto = rnd() < 0.55, a2 = a + (rnd() - 0.5) * 1.2, r1 = r0 + (solto ? rnd() * 1.5 : o.h * (0.15 + rnd() * 0.3)), x1 = o.x + Math.cos(a2) * r1, z1 = o.z + Math.sin(a2) * r1;
-        const y1 = solto ? y0 - o.h * (0.25 + rnd() * 0.45) : altura(x1, z1) - 0.2, sag = solto ? 0 : o.h * (0.05 + rnd() * 0.1), esp = 0.025 + rnd() * 0.035, cor = [0.10 + rnd() * 0.05, 0.11 + rnd() * 0.06, 0.05];
+        const y1 = solto ? y0 - o.h * (0.25 + rnd() * 0.45) : altura(x1, z1) - 0.2, sag = solto ? 0 : o.h * (0.05 + rnd() * 0.18), grosso = !solto && rnd() < 0.4, esp = grosso ? 0.07 + rnd() * 0.08 : 0.025 + rnd() * 0.035, cor = [0.10 + rnd() * 0.05, 0.11 + rnd() * 0.06, 0.05];
         const SEG = 10, base = P.length / 3;
         for (let s2 = 0; s2 <= SEG; s2++) { const t = s2 / SEG, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t - sag * 4 * t * (1 - t) + Math.sin(t * 9 + a) * 0.08;
           for (let q = 0; q < 3; q++) { const ang = q * 2.094; P.push(x + Math.cos(ang) * esp, y, z + Math.sin(ang) * esp); const f = 0.8 + 0.4 * ((q + s2) % 2); C.push(cor[0] * f, cor[1] * f, cor[2] * f); } }
