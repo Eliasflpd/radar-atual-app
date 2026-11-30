@@ -100,7 +100,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   <div class="ej-bts"><button type="button" class="ej-modo">👁 Primeira pessoa</button><button type="button" class="ej-voar">🕊 Voar</button><button type="button" class="ej-som">🔈 Som</button><button type="button" class="ej-sair">↩ Voltar</button></div>
   <div class="ej-card"></div><div class="ej-joy"><b></b></div>
   <div class="ej-cred">${MW.credito}</div>
-  <div class="ej-dica">${toque ? 'Joystick para andar · arraste para olhar · toque duplo no chão para ir até lá' : 'W A S D ou setas para andar · Shift corre · arraste para olhar · duplo clique no chão para ir até lá'}</div>`;
+  <div class="ej-dica">${toque ? 'Joystick para andar · arraste para olhar · toque duplo no chão para ir até lá' : 'W A S D ou setas para andar (de lado sem virar) · Q/E ou arrastar para virar · Shift corre · duplo clique no chão para ir até lá'}</div>`;
   host.appendChild(raiz);
   const canvas = raiz.querySelector('canvas'), card = raiz.querySelector('.ej-card');
   const carga = (t) => { const el = raiz.querySelector('.ej-carga'); if (!el) return; if (t) el.textContent = t; el.classList.toggle('on', !!t); };
@@ -554,16 +554,34 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
     const trilhaPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 5) return 0; const tt = W2T(x, z); if (tt.s < 4 || tt.s > 176) return 0; const d = Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)); return d < 2.4 ? 0 : d < 20 ? 1 : d < 32 ? (32 - d) / 12 : 0; };
   const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
     await folga(); const alta = zonas(Math.round(26000 * T3), 32, 1500, Z.alta); await folga(); const fruto = zonas(Math.round(1500 * T3), 30, 1400, Z.fruto); await folga();
+    const jacG = zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), jacT = beiraTrilha(Math.round(170 * T3), 6.5, 18);
     await Promise.all([
       ER.arvores('jac', [{ x: 0, z: 0, s: 1 }], 30),   // a árvore da vida, no meio do jardim (aparência ilustrativa: o texto não a descreve)
-      ER.arvores('jac', zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
+      ER.arvores('jac', jacG, 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
       ER.arvores('arv1', [...parte(alta, 0, 4), ...parte(fruto, 0, 2), ...moldura.filter((_, i) => i % 2 === 0)], 13), ER.arvores('arv2', [...parte(alta, 1, 4), ...parte(fruto, 1, 2), ...moldura.filter((_, i) => i % 2 === 1)], 10),
       ...(CQR ? [ER.arvores('arv2', CQR.encosta(rnd, Math.round(700 * T3)), 9), ER.arvores('arv4', CQR.encosta(rnd, Math.round(500 * T3)), 13), ER.arvores('arv3', [...CQR.encosta(rnd, Math.round(600 * T3)), ...CQR.bordaQueda(rnd, 40)], 6)] : []),
       // na trilha: troncos altos com a copa lá em cima (como na foto da entrada), e não galhos baixos na altura dos olhos
-      ER.arvores('jac', beiraTrilha(Math.round(170 * T3), 6.5, 18), 29), ER.arvores('arv4', beiraTrilha(Math.round(170 * T3), 6, 22), 20),
+      ER.arvores('jac', jacT, 29), ER.arvores('arv4', beiraTrilha(Math.round(170 * T3), 6, 22), 20),
       ER.arvores('arv1', beiraTrilha(Math.round(110 * T3), 9, 24), 17),
       ER.arvores('arv4', [...parte(alta, 2, 4), ...zonas(Math.round(4500 * T3), 26, 1400, Z.acai), ...parte(ciliar, 0, 2)], 15), ER.arvores('arv3', [...parte(alta, 3, 4), ...parte(ciliar, 1, 2)], 7),
-    ]); ER.montarArvores(); ER.cipos(); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
+    ]); ER.montarArvores(); ER.cipos();
+    // SAPOPEMAS: as raízes em forma de tábua na base das árvores gigantes, como as sumaúmas da Amazônia
+    try { const tc = await carregar('real/casca-cor.jpg'), tn = await carregar('real/casca-nor.jpg');
+      if (tc) { tc.wrapS = tc.wrapT = THREE.RepeatWrapping; tc.repeat.set(0.45, 0.45); if (tn) { tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(0.45, 0.45); tn.colorSpace = THREE.NoColorSpace; }
+        const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(3.2, 0); fs.bezierCurveTo(1.6, 0.05, 0.7, 0.35, 0.35, 1.0); fs.quadraticCurveTo(0.15, 1.45, 0.05, 1.8); fs.lineTo(0, 1.8); fs.lineTo(0, 0);
+        const gS = new THREE.ExtrudeGeometry(fs, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1, curveSegments: 8 }); gS.translate(0, 0, -0.11);
+        const mS = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn || null, roughness: 0.95, color: 0x9a8a74 }); const arvs = [...jacG, ...jacT, { x: 0, z: 0, s: 1.25 }];
+        const NS_ = arvs.length * 6, imS = new THREE.InstancedMesh(gS, mS, NS_), Mx = new THREE.Matrix4(), Qx = new THREE.Quaternion(), Sx = new THREE.Vector3(), Px = new THREE.Vector3(), Yx = new THREE.Vector3(0, 1, 0); let k = 0;
+        for (const o of arvs) { const sc = (o.s || 1) * 1.1, a0 = rnd() * 6.283; for (let f = 0; f < 6; f++) { const a = a0 + f * 1.047 + (rnd() - 0.5) * 0.5, r0 = 0.3 * sc;
+          Qx.setFromAxisAngle(Yx, -a); Sx.set(sc * (0.6 + rnd() * 0.6), sc * (0.5 + rnd() * 0.45), 1); Px.set(o.x + Math.cos(a) * r0, altura(o.x, o.z) - 0.25, o.z + Math.sin(a) * r0); Mx.compose(Px, Qx, Sx); imS.setMatrixAt(k++, Mx); } }
+        imS.receiveShadow = true; imS.castShadow = !toque; cena.add(imS); lixo.push(gS, mS, tc); if (tn) lixo.push(tn); } } catch (e) { console.warn('sapopemas', e); }
+    // PALMEIRAS DA AMAZÔNIA (açaí nas beiras de rio e da trilha, buriti nas várzeas) e BROMÉLIAS no chão e nos troncos
+    import('/nexus/eden-palmeiras.js?v=2').then((m) => m.criarPalmeiras(THREE, cena, { carregar, altura, rnd, toque, lixo, unif }, {
+      acai: [...parte(ciliar, 0, 2), ...beiraTrilha(Math.round(130 * T3), 5, 16), ...zonas(Math.round(900 * T3), 30, 1200, Z.acai)],
+      buriti: [...parte(ciliar, 1, 3), ...zonas(Math.round(220 * T3), 40, 1300, (z) => z.ciliar)],
+      bromelias: beiraTrilha(Math.round(220 * T3), 1.6, 9),
+      troncosBrom: [...jacT, ...jacG.slice(0, Math.round(300 * T3))],
+    })).then((r) => { window.__palm = r ? r.grupos.length : 'sem'; }).catch((e) => { console.warn('palmeiras', e); window.__palm = 'erro ' + e; }); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
     await Promise.all([
       ER.plantas('samambaia.glb', zonas(Math.round(2600 * T3), 10, 900, Z.baixa), 0.9, { raio: 55 }),
       ER.plantas('folhagem2.glb', zonas(Math.round(2200 * T3), 10, 700, Z.baixa), 0.8, { raio: 45 }), ER.plantas('folhagem3.glb', zonas(Math.round(1800 * T3), 10, 700, Z.heliconia), 1.0, { raio: 45 }),
@@ -978,7 +996,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   let yaw = Math.atan2(TD.x, TD.z), pitch = -0.05, voando = chegada; const eu = VT(2.5 * Math.sin(I / 13), I); const vel = new THREE.Vector3();
   if (/[?&]depurar/.test(location.search)) window.__edenDbg = { CQ, CQO, altura, hBase, cena, camera, ir: (x, z, ya, pi, alt = 0) => { eu.set(x, 0, z); yaw = ya; pitch = pi; subida = alt; voando = false; } };   // só para conferir a cena (câmera em ponto fixo)
   const teclas = new Set(), joy = { x: 0, y: 0 }; let indo = null, olhar = null, ultimoToque = 0;
-  const kd = (e) => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { teclas.add(k); indo = null; if (voando) pularChegada(); e.preventDefault(); } if (k === 'escape') fechar(); };
+  const kd = (e) => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { teclas.add(k); indo = null; if (voando) pularChegada(); e.preventDefault(); } if (k === 'escape') fechar(); };
   const ku = (e) => teclas.delete(e.key.toLowerCase());
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1044,13 +1062,19 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   window.NEXUS_MOMENTO = momento;
   function cartao(k) { if (cartaoAtual === k) return; cartaoAtual = k; if (!k) { card.classList.remove('v'); return; } if (!MW.versos[k]) { card.classList.remove('v'); return; } const [r, t] = MW.versos[k]; card.classList.remove('v'); setTimeout(() => { card.innerHTML = `<p>“${t}”</p><cite>${r} · Almeida</cite>${MW.notas[k] ? `<small>${MW.notas[k]}</small>` : ''}`; card.classList.add('v'); }, 350); }
 
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: toque ? 0 : 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: toque ? 0 : 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); const AO = E && !toque; if (AO) { rt.depthTexture = new THREE.DepthTexture(4, 4); rt.depthTexture.type = THREE.UnsignedIntType; }
   const posCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), posCena = new THREE.Scene();
-  const matPos = new THREE.ShaderMaterial({ toneMapped: false, depthTest: false, depthWrite: false, uniforms: { cena: { value: rt.texture }, solTela: { value: new THREE.Vector2(0.5, 0.8) }, solVis: { value: 0 }, asp: { value: 1 } },
+  const matPos = new THREE.ShaderMaterial({ toneMapped: false, depthTest: false, depthWrite: false, uniforms: { cena: { value: rt.texture }, prof: { value: rt.depthTexture || null }, perto: { value: camera.near }, longe: { value: camera.far }, px: { value: new THREE.Vector2(1, 1) }, solTela: { value: new THREE.Vector2(0.5, 0.8) }, solVis: { value: 0 }, asp: { value: 1 } }, defines: AO ? { AO: 1 } : {},
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform sampler2D cena; uniform vec2 solTela; uniform float solVis, asp; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D cena, prof; uniform vec2 solTela, px; uniform float solVis, asp, perto, longe; varying vec2 vUv;
+      float lin(vec2 u){ float d = texture(prof, u).r; return perto * longe / (longe - d * (longe - perto)); }
       vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
       void main(){ vec3 c = texture(cena, vUv).rgb;
+#ifdef AO
+        { float z0 = lin(vUv); if (z0 < longe * .5) { float occ = 0., r = clamp(28. / z0, 1.5, 22.); for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996 + fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5) * 6.283, rr = r * (.35 + .65 * fract(float(i) * .618));
+          float zs = lin(vUv + vec2(cos(a), sin(a)) * rr * px); float dz = z0 - zs; occ += step(.06 * z0 * .1 + .04, dz) * (1. - smoothstep(.5, 3.5, dz)); }
+          c *= 1. - .55 * occ / 12.; } }
+#endif
         vec3 b = textureLod(cena, vUv, 3.).rgb * .45 + textureLod(cena, vUv, 5.).rgb * .35 + textureLod(cena, vUv, 7.).rgb * .3; c += max(b - .85, 0.) * .55;
         vec2 d = (solTela - vUv) / 48.; vec2 uv = vUv; float dec = 1.; vec3 gr = vec3(0.);
         for (int i = 0; i < 48; i++) { uv += d; vec3 sm = textureLod(cena, clamp(uv, 0., 1.), 2.).rgb; float l = max(dot(sm, vec3(.3, .59, .11)) - 1.15, 0.); gr += min(sm * l, vec3(4.)) * dec; dec *= .965; }
@@ -1060,7 +1084,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
         vec2 q = vUv - .5; q.x *= asp; c *= 1. - .32 * smoothstep(.35, .95, length(q));
         gl_FragColor = vec4(pow(c, vec3(1. / 2.2)), 1.); }` });
   posCena.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matPos)); lixo.push(rt, matPos);
-  function ajustar() { const w = raiz.clientWidth, h = raiz.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const pr = renderer.getPixelRatio(); rt.setSize(Math.max(4, Math.floor(w * pr)), Math.max(4, Math.floor(h * pr))); reflRT.setSize(Math.max(4, Math.floor(w * pr / 2)), Math.max(4, Math.floor(h * pr / 2))); matPos.uniforms.asp.value = w / Math.max(1, h); }
+  function ajustar() { const w = raiz.clientWidth, h = raiz.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const pr = renderer.getPixelRatio(); rt.setSize(Math.max(4, Math.floor(w * pr)), Math.max(4, Math.floor(h * pr))); reflRT.setSize(Math.max(4, Math.floor(w * pr / 2)), Math.max(4, Math.floor(h * pr / 2))); matPos.uniforms.asp.value = w / Math.max(1, h); matPos.uniforms.px.value.set(1 / Math.max(4, Math.floor(w * pr)), 1 / Math.max(4, Math.floor(h * pr))); }
   const obs = new ResizeObserver(ajustar); obs.observe(raiz); ajustar();
 
   // CHEGADA DE DRONE: do alto, sobre o jardim, descendo em curva até pousar na trilha diante da árvore da vida
@@ -1081,8 +1105,8 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       if (q >= 1) pularChegada(); }
     else {
       // andar
-      let fx = 0, fz = 0; if (teclas.has('w') || teclas.has('arrowup')) fz += 1; if (teclas.has('s') || teclas.has('arrowdown')) fz -= 1; if (teclas.has('a')) fx -= 1; if (teclas.has('d')) fx += 1;
-      if (teclas.has('arrowleft')) yaw += dt * 1.6; if (teclas.has('arrowright')) yaw -= dt * 1.6;
+      let fx = 0, fz = 0; if (teclas.has('w') || teclas.has('arrowup')) fz += 1; if (teclas.has('s') || teclas.has('arrowdown')) fz -= 1; if (teclas.has('a') || teclas.has('arrowleft')) fx -= 1; if (teclas.has('d') || teclas.has('arrowright')) fx += 1;
+      if (teclas.has('q')) yaw += dt * 1.6; if (teclas.has('e')) yaw -= dt * 1.6;
       fx += joy.x; fz += -joy.y;
       if (indo && !(modo === 'terceira' && avatar)) { const dx = indo.x - eu.x, dz = indo.z - eu.z, d = Math.hypot(dx, dz); if (d < 1.2) indo = null; else { const alvoYaw = Math.atan2(-dx, -dz); let dy = alvoYaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 3); fz = Math.min(1, d / 4); } }
       const terceira = modo === 'terceira' && avatar;
