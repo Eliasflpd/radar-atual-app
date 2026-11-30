@@ -1025,6 +1025,23 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
         o.start(t0); o.stop(t0 + k * 0.13 + 0.1); }
       setTimeout(piar, 900 + Math.random() * 3800); }
     setTimeout(piar, 1500);
+    // SONS DA AMAZÔNIA (Éden), sintetizados no navegador: chiado contínuo de insetos, araras ao longe, guaribas roncando e sapos
+    if (E) { const pan = (v) => { const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (p) { p.pan.value = v; p.connect(ctx.destination); return p; } return ctx.destination; };
+      // cigarras e insetos: ruído agudo filtrado que pulsa devagar
+      const ins = ruido(), fI = ctx.createBiquadFilter(), gI = ctx.createGain(), lfo = ctx.createOscillator(), gL = ctx.createGain(); fI.type = 'bandpass'; fI.frequency.value = 5200; fI.Q.value = 6; gI.gain.value = 0.05;
+      lfo.frequency.value = 0.35; gL.gain.value = 0.03; lfo.connect(gL).connect(gI.gain); lfo.start(); ins.connect(fI).connect(gI).connect(ctx.destination);
+      function arara() { const t0 = ctx.currentTime, k = 1 + Math.floor(Math.random() * 3), saida = pan(Math.random() * 1.6 - 0.8);
+        for (let i = 0; i < k; i++) { const a = t0 + i * (0.35 + Math.random() * 0.2), o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'sawtooth';
+          o.frequency.setValueAtTime(900 + Math.random() * 300, a); o.frequency.linearRampToValueAtTime(1500 + Math.random() * 400, a + 0.08); o.frequency.exponentialRampToValueAtTime(700, a + 0.32);
+          f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 1.2; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.05, a + 0.03); g.gain.exponentialRampToValueAtTime(0.001, a + 0.34); o.connect(f).connect(g).connect(saida); o.start(a); o.stop(a + 0.36); } }
+      function guariba() { const t0 = ctx.currentTime, d = 3.5 + Math.random() * 2, saida = pan(Math.random() * 1.4 - 0.7), rr = ruido(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lf = ctx.createOscillator(), gl = ctx.createGain();
+        f.type = 'bandpass'; f.frequency.value = 320; f.Q.value = 3; lf.frequency.value = 2.2 + Math.random(); gl.gain.value = 180; lf.connect(gl).connect(f.frequency); lf.start(t0); lf.stop(t0 + d);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.16, t0 + 0.8); g.gain.setValueAtTime(0.16, t0 + d - 1); g.gain.linearRampToValueAtTime(0, t0 + d); rr.connect(f).connect(g).connect(saida); setTimeout(() => { try { rr.stop(); } catch (_) {} }, (d + 0.2) * 1000); }
+      function sapo() { const t0 = ctx.currentTime, k = 2 + Math.floor(Math.random() * 5), saida = pan(Math.random() * 1.6 - 0.8), f0 = 380 + Math.random() * 500;
+        for (let i = 0; i < k; i++) { const a = t0 + i * 0.22, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.setValueAtTime(f0, a); o.frequency.exponentialRampToValueAtTime(f0 * 0.7, a + 0.07);
+          g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.022, a + 0.01); g.gain.exponentialRampToValueAtTime(0.001, a + 0.09); o.connect(g).connect(saida); o.start(a); o.stop(a + 0.1); } }
+      const agenda = (fn, min, max) => { const vai = () => { if (!ativo) return; if (somLigado) fn(); setTimeout(vai, min + Math.random() * (max - min)); }; setTimeout(vai, min * 0.5 + Math.random() * min); };
+      agenda(arara, 5000, 16000); agenda(guariba, 25000, 70000); agenda(sapo, 3000, 9000); }
     function rugir() { const t0 = ctx.currentTime, d = 2.4; const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter();
       o.type = 'sawtooth'; o2.type = 'sawtooth'; o.frequency.setValueAtTime(70, t0); o.frequency.linearRampToValueAtTime(115, t0 + 0.5); o.frequency.exponentialRampToValueAtTime(48, t0 + d);
       o2.frequency.setValueAtTime(73, t0); o2.frequency.linearRampToValueAtTime(119, t0 + 0.5); o2.frequency.exponentialRampToValueAtTime(50, t0 + d);
