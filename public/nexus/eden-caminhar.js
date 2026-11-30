@@ -1044,13 +1044,19 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   window.NEXUS_MOMENTO = momento;
   function cartao(k) { if (cartaoAtual === k) return; cartaoAtual = k; if (!k) { card.classList.remove('v'); return; } if (!MW.versos[k]) { card.classList.remove('v'); return; } const [r, t] = MW.versos[k]; card.classList.remove('v'); setTimeout(() => { card.innerHTML = `<p>“${t}”</p><cite>${r} · Almeida</cite>${MW.notas[k] ? `<small>${MW.notas[k]}</small>` : ''}`; card.classList.add('v'); }, 350); }
 
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: toque ? 0 : 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: toque ? 0 : 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); const AO = E && !toque; if (AO) { rt.depthTexture = new THREE.DepthTexture(4, 4); rt.depthTexture.type = THREE.UnsignedIntType; }
   const posCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), posCena = new THREE.Scene();
-  const matPos = new THREE.ShaderMaterial({ toneMapped: false, depthTest: false, depthWrite: false, uniforms: { cena: { value: rt.texture }, solTela: { value: new THREE.Vector2(0.5, 0.8) }, solVis: { value: 0 }, asp: { value: 1 } },
+  const matPos = new THREE.ShaderMaterial({ toneMapped: false, depthTest: false, depthWrite: false, uniforms: { cena: { value: rt.texture }, prof: { value: rt.depthTexture || null }, perto: { value: camera.near }, longe: { value: camera.far }, px: { value: new THREE.Vector2(1, 1) }, solTela: { value: new THREE.Vector2(0.5, 0.8) }, solVis: { value: 0 }, asp: { value: 1 } }, defines: AO ? { AO: 1 } : {},
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform sampler2D cena; uniform vec2 solTela; uniform float solVis, asp; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D cena, prof; uniform vec2 solTela, px; uniform float solVis, asp, perto, longe; varying vec2 vUv;
+      float lin(vec2 u){ float d = texture(prof, u).r; return perto * longe / (longe - d * (longe - perto)); }
       vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
       void main(){ vec3 c = texture(cena, vUv).rgb;
+#ifdef AO
+        { float z0 = lin(vUv); if (z0 < longe * .5) { float occ = 0., r = clamp(28. / z0, 1.5, 22.); for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996 + fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5) * 6.283, rr = r * (.35 + .65 * fract(float(i) * .618));
+          float zs = lin(vUv + vec2(cos(a), sin(a)) * rr * px); float dz = z0 - zs; occ += step(.06 * z0 * .1 + .04, dz) * (1. - smoothstep(.5, 3.5, dz)); }
+          c *= 1. - .55 * occ / 12.; } }
+#endif
         vec3 b = textureLod(cena, vUv, 3.).rgb * .45 + textureLod(cena, vUv, 5.).rgb * .35 + textureLod(cena, vUv, 7.).rgb * .3; c += max(b - .85, 0.) * .55;
         vec2 d = (solTela - vUv) / 48.; vec2 uv = vUv; float dec = 1.; vec3 gr = vec3(0.);
         for (int i = 0; i < 48; i++) { uv += d; vec3 sm = textureLod(cena, clamp(uv, 0., 1.), 2.).rgb; float l = max(dot(sm, vec3(.3, .59, .11)) - 1.15, 0.); gr += min(sm * l, vec3(4.)) * dec; dec *= .965; }
@@ -1060,7 +1066,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
         vec2 q = vUv - .5; q.x *= asp; c *= 1. - .32 * smoothstep(.35, .95, length(q));
         gl_FragColor = vec4(pow(c, vec3(1. / 2.2)), 1.); }` });
   posCena.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matPos)); lixo.push(rt, matPos);
-  function ajustar() { const w = raiz.clientWidth, h = raiz.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const pr = renderer.getPixelRatio(); rt.setSize(Math.max(4, Math.floor(w * pr)), Math.max(4, Math.floor(h * pr))); reflRT.setSize(Math.max(4, Math.floor(w * pr / 2)), Math.max(4, Math.floor(h * pr / 2))); matPos.uniforms.asp.value = w / Math.max(1, h); }
+  function ajustar() { const w = raiz.clientWidth, h = raiz.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const pr = renderer.getPixelRatio(); rt.setSize(Math.max(4, Math.floor(w * pr)), Math.max(4, Math.floor(h * pr))); reflRT.setSize(Math.max(4, Math.floor(w * pr / 2)), Math.max(4, Math.floor(h * pr / 2))); matPos.uniforms.asp.value = w / Math.max(1, h); matPos.uniforms.px.value.set(1 / Math.max(4, Math.floor(w * pr)), 1 / Math.max(4, Math.floor(h * pr))); }
   const obs = new ResizeObserver(ajustar); obs.observe(raiz); ajustar();
 
   // CHEGADA DE DRONE: do alto, sobre o jardim, descendo em curva até pousar na trilha diante da árvore da vida
