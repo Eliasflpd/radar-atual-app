@@ -551,13 +551,17 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   // planta tudo POR TRÁS, em etapas: o jardim abre na hora com chão e grama; árvores, depois plantas, depois as árvores de perto
   if (ER) (async () => { carga('Carregando as árvores do jardim…'); await folga(); const T3 = toque ? 0.6 : 1, parte = (l, k, n) => l.filter((_, i) => i % n === k), naoAgua = (l) => l.filter((o) => !naAgua(o.x, o.z) && Math.hypot(o.x, o.z) > 22);
     const ciliar = naoAgua(rios.flatMap((c) => Array.from({ length: 70 }, (_, k) => { const u = (k + rnd()) / 70, p = c.getPointAt(u), tg = c.getTangentAt(u), sx = rnd() > 0.5 ? 1 : -1, d = LARG(rios.indexOf(c)) + 5 + rnd() * 12; return { x: p.x - tg.z * sx * d, z: p.z + tg.x * sx * d, s: 0.8 + rnd() * 0.45 }; })));
-    const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
+    const trilhaPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 5) return 0; const tt = W2T(x, z); if (tt.s < 4 || tt.s > 176) return 0; const d = Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)); return d < 2.4 ? 0 : d < 20 ? 1 : d < 32 ? (32 - d) / 12 : 0; };
+  const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
     await folga(); const alta = zonas(Math.round(26000 * T3), 32, 1500, Z.alta); await folga(); const fruto = zonas(Math.round(1500 * T3), 30, 1400, Z.fruto); await folga();
     await Promise.all([
       ER.arvores('jac', [{ x: 0, z: 0, s: 1 }], 30),   // a árvore da vida, no meio do jardim (aparência ilustrativa: o texto não a descreve)
       ER.arvores('jac', zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
       ER.arvores('arv1', [...parte(alta, 0, 4), ...parte(fruto, 0, 2), ...moldura.filter((_, i) => i % 2 === 0)], 13), ER.arvores('arv2', [...parte(alta, 1, 4), ...parte(fruto, 1, 2), ...moldura.filter((_, i) => i % 2 === 1)], 10),
       ...(CQR ? [ER.arvores('arv2', CQR.encosta(rnd, Math.round(700 * T3)), 9), ER.arvores('arv4', CQR.encosta(rnd, Math.round(500 * T3)), 13), ER.arvores('arv3', [...CQR.encosta(rnd, Math.round(600 * T3)), ...CQR.bordaQueda(rnd, 40)], 6)] : []),
+      // na trilha: troncos altos com a copa lá em cima (como na foto da entrada), e não galhos baixos na altura dos olhos
+      ER.arvores('jac', beiraTrilha(Math.round(170 * T3), 6.5, 18), 29), ER.arvores('arv4', beiraTrilha(Math.round(170 * T3), 6, 22), 20),
+      ER.arvores('arv1', beiraTrilha(Math.round(110 * T3), 9, 24), 17),
       ER.arvores('arv4', [...parte(alta, 2, 4), ...zonas(Math.round(4500 * T3), 26, 1400, Z.acai), ...parte(ciliar, 0, 2)], 15), ER.arvores('arv3', [...parte(alta, 3, 4), ...parte(ciliar, 1, 2)], 7),
     ]); ER.montarArvores(); ER.cipos(); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
     await Promise.all([
@@ -575,13 +579,17 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       ER.plantas('samambaia.glb', { dens: 0.35, peso: mataPeso }, 0.95, { raio: 45 }), ER.plantas('folhagem2.glb', { dens: 0.15, peso: mataPeso }, 0.9, { raio: 45 }),
       ER.plantas('folhagem1.glb', { dens: 0.04, peso: mataPeso }, 2.1, { raio: 55, sombra: true }), ER.plantas('folhagem3.glb', { dens: 0.06, peso: mataPeso }, 1.2, { raio: 45 }),
       ER.plantas('mato1.glb', { dens: 0.12, peso: mataPeso }, 0.7, { raio: 35 }),
+      // sub-bosque dos dois lados da trilha (o caminho em si fica livre)
+      ER.plantas('samambaia.glb', { dens: 0.55, peso: trilhaPeso }, 1.05, { raio: 45 }), ER.plantas('folhagem2.glb', { dens: 0.22, peso: trilhaPeso }, 0.95, { raio: 45 }),
+      ER.plantas('folhagem1.glb', { dens: 0.06, peso: trilhaPeso }, 2.2, { raio: 55, sombra: true }), ER.plantas('folhagem3.glb', { dens: 0.08, peso: trilhaPeso }, 1.3, { raio: 45 }),
+      ER.plantas('arbusto1.glb', { dens: 0.05, peso: trilhaPeso }, 2.0, { raio: 60, sombra: true }),
       ER.plantas('pedra2.glb', rios.flatMap((c, ci) => Array.from({ length: 40 }, () => { const u = rnd() * 0.75, p = c.getPointAt(u), tg = c.getTangentAt(u), sx = rnd() > 0.5 ? 1 : -1, d = LARG(ci) * (1.05 + rnd() * 0.5); return { x: p.x - tg.z * sx * d, z: p.z + tg.x * sx * d, s: 0.6 + rnd() * 0.8 }; })).filter((o) => Math.hypot(o.x, o.z) > 20), 1.1, { raio: 90, vento: 0, sombra: true, enterra: 0.25 }),
       ER.plantas('pedra1.glb', zonas(Math.round(260 * T3), 20, 900, (z) => 0.3 + 0.7 * z.borda), 1.6, { raio: 90, vento: 0, sombra: true, enterra: 0.3 }),
     ]);
     ER.refrescar(); carga(null); window.__ER = ER; const cr = raiz.querySelector('.ej-cred'); if (cr) cr.textContent = 'Reconstituição artística: árvores, plantas, flores, pedras e chão em 3D de fotogrametria de plantas reais (Poly Haven e ambientCG, CC0). O texto bíblico não descreve a aparência do jardim.';
     await ER.subirPerto(); })().catch((e) => { console.warn('plantio do Éden', e); carga(null); });
   // FEIXES DE SOL atravessando a copa (raios de luz no ar úmido), sempre em volta de quem anda
-  const NF = toque ? 18 : 30, gF = new THREE.InstancedBufferGeometry(), qF = new THREE.PlaneGeometry(1, 1); qF.translate(0, 0.5, 0); gF.index = qF.index; gF.attributes.position = qF.attributes.position; gF.attributes.uv = qF.attributes.uv; gF.instanceCount = NF;
+  const NF = E ? (toque ? 34 : 64) : (toque ? 18 : 30), gF = new THREE.InstancedBufferGeometry(), qF = new THREE.PlaneGeometry(1, 1); qF.translate(0, 0.5, 0); gF.index = qF.index; gF.attributes.position = qF.attributes.position; gF.attributes.uv = qF.attributes.uv; gF.instanceCount = NF;
   const iF = new Float32Array(NF * 4); for (let i = 0; i < NF; i++) iF.set([(rnd() * 2 - 1) * 45, (rnd() * 2 - 1) * 45, 1.5 + rnd() * 3.5, rnd() * 100], i * 4); gF.setAttribute('iF', new THREE.InstancedBufferAttribute(iF, 4));
   const matF = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...unif, sol: { value: SOL }, centro: { value: new THREE.Vector3() } },
     vertexShader: `uniform vec3 sol, centro; uniform float t; attribute vec4 iF; varying vec2 vUv; varying float vA;
@@ -589,7 +597,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
         vec3 ax = normalize(sol); vec3 vd = normalize(cameraPosition - base); vec3 lado = normalize(cross(ax, vd)); float L = 38.;
         vec3 w = base + ax * position.y * L + lado * position.x * iF.z; vec4 mv = viewMatrix * vec4(w, 1.); float d = -mv.z;
         vA = smoothstep(3., 14., d) * smoothstep(80., 40., d) * (.6 + .4 * sin(t * .35 + iF.w)); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec2 vUv; varying float vA; void main(){ float x = 1. - abs(vUv.x * 2. - 1.); float a = x * x * smoothstep(0., .25, vUv.y) * smoothstep(1., .45, vUv.y) * vA * ${!N ? (L ? '.06' : '.11') : '.05'}; gl_FragColor = vec4(${!N ? 'vec3(1.6, 1.3, .8)' : 'vec3(.6, .72, 1.1)'} * a, a); }` });
+    fragmentShader: `varying vec2 vUv; varying float vA; void main(){ float x = 1. - abs(vUv.x * 2. - 1.); float a = x * x * smoothstep(0., .25, vUv.y) * smoothstep(1., .45, vUv.y) * vA * ${!N ? (L ? '.06' : E ? '.2' : '.11') : '.05'}; gl_FragColor = vec4(${!N ? 'vec3(1.6, 1.3, .8)' : 'vec3(.6, .72, 1.1)'} * a, a); }` });
   const feixes = new THREE.Mesh(gF, matF); feixes.frustumCulled = false; cena.add(feixes); lixo.push(gF, qF, matF);
 
   // ANIMAIS que andam devagar pelo jardim (o leão descansa)
@@ -1127,7 +1135,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
     if (audio && somLigado) { const tg = bichos.find((b) => b.e.n === 'leao-anda'); if (tg && Math.hypot(tg.x - camera.position.x, tg.z - camera.position.z) < 16 && t - (window.__ultRugido || 0) > 25) { window.__ultRugido = t; audio.rugir(); } }
     if (ER) { ER.atualizar(camera.position, t); const fx = voando ? camera.position.x : eu.x, fz = voando ? camera.position.z : eu.z, px = Math.round(fx / 2) * 2, pz = Math.round(fz / 2) * 2, py = altura(px, pz); sol.target.position.set(px, py, pz); sol.position.set(px + SOL.x * 300, py + SOL.y * 300, pz + SOL.z * 300); sol.target.updateMatrixWorld(); }
     camera.updateMatrixWorld(); refletir(); renderer.setRenderTarget(rt); renderer.render(cena, camera); renderer.setRenderTarget(null); renderer.render(posCena, posCam); requestAnimationFrame(quadro); }
-  const iniciar = () => requestAnimationFrame((a) => { raiz.style.pointerEvents = ''; raiz.classList.add('on'); t0 = a; antes = a; if (!voando) cartao('chegada'); quadro(a); if (E && !/[?&]so3d/.test(location.search)) { let k = 0; const tenta = () => { if (!ativo || fotoViva) return; if (fvDisp.entrada) abrirFotoVivaEden('entrada', true); else if (k++ < 30) setTimeout(tenta, 500); }; setTimeout(tenta, 2500); } });   // o Éden abre na entrada em foto viva 360
+  const iniciar = () => requestAnimationFrame((a) => { raiz.style.pointerEvents = ''; raiz.classList.add('on'); t0 = a; antes = a; if (!voando) cartao('chegada'); quadro(a); if (E && /[?&]fotoviva/.test(location.search)) { let k = 0; const tenta = () => { if (!ativo || fotoViva) return; if (fvDisp.entrada) abrirFotoVivaEden('entrada', true); else if (k++ < 30) setTimeout(tenta, 500); }; setTimeout(tenta, 2500); } });   // o Éden abre na entrada em foto viva 360
   // aquecimento escondido: compila os shaders em paralelo e manda para a placa de vídeo uma peça por quadro (o globo segue liso durante o voo)
   async function aquecer() { try { const p0 = voo.getPointAt(0); camera.position.set(p0.x, altura(p0.x, p0.z) + p0.y + 1.7, p0.z); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
       if (renderer.compileAsync) await renderer.compileAsync(cena, camera); const rtP = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType }); const objs = cena.children.slice(), vis = objs.map((o) => o.visible), cul = objs.map((o) => o.frustumCulled);
