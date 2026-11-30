@@ -551,13 +551,17 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
   // planta tudo POR TRÁS, em etapas: o jardim abre na hora com chão e grama; árvores, depois plantas, depois as árvores de perto
   if (ER) (async () => { carga('Carregando as árvores do jardim…'); await folga(); const T3 = toque ? 0.6 : 1, parte = (l, k, n) => l.filter((_, i) => i % n === k), naoAgua = (l) => l.filter((o) => !naAgua(o.x, o.z) && Math.hypot(o.x, o.z) > 22);
     const ciliar = naoAgua(rios.flatMap((c) => Array.from({ length: 70 }, (_, k) => { const u = (k + rnd()) / 70, p = c.getPointAt(u), tg = c.getTangentAt(u), sx = rnd() > 0.5 ? 1 : -1, d = LARG(rios.indexOf(c)) + 5 + rnd() * 12; return { x: p.x - tg.z * sx * d, z: p.z + tg.x * sx * d, s: 0.8 + rnd() * 0.45 }; })));
-    const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
+    const trilhaPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 5) return 0; const tt = W2T(x, z); if (tt.s < 4 || tt.s > 176) return 0; const d = Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)); return d < 2.4 ? 0 : d < 20 ? 1 : d < 32 ? (32 - d) / 12 : 0; };
+  const mataPeso = (x, z) => { if (naAgua(x, z) || dRiacho(x, z) < 6) return 0; const tt = W2T(x, z); if (tt.s > 8 && tt.s < 172 && Math.abs(tt.lado - 2.5 * Math.sin(tt.s / 13)) < 2.6) return 0; const zz = zona(x, z); return Math.max(zz.nucleo, 0.75 * zz.borda, 0.6 * zz.ciliar) * zz.clareira; };
     await folga(); const alta = zonas(Math.round(26000 * T3), 32, 1500, Z.alta); await folga(); const fruto = zonas(Math.round(1500 * T3), 30, 1400, Z.fruto); await folga();
     await Promise.all([
       ER.arvores('jac', [{ x: 0, z: 0, s: 1 }], 30),   // a árvore da vida, no meio do jardim (aparência ilustrativa: o texto não a descreve)
       ER.arvores('jac', zonas(Math.round(1600 * T3), 90, 1500, Z.gigante, 0.5), 26), ER.arvores('jac', zonas(Math.round(160 * T3), 30, 1200, Z.florida), 15),
       ER.arvores('arv1', [...parte(alta, 0, 4), ...parte(fruto, 0, 2), ...moldura.filter((_, i) => i % 2 === 0)], 13), ER.arvores('arv2', [...parte(alta, 1, 4), ...parte(fruto, 1, 2), ...moldura.filter((_, i) => i % 2 === 1)], 10),
       ...(CQR ? [ER.arvores('arv2', CQR.encosta(rnd, Math.round(700 * T3)), 9), ER.arvores('arv4', CQR.encosta(rnd, Math.round(500 * T3)), 13), ER.arvores('arv3', [...CQR.encosta(rnd, Math.round(600 * T3)), ...CQR.bordaQueda(rnd, 40)], 6)] : []),
+      // na trilha: troncos altos com a copa lá em cima (como na foto da entrada), e não galhos baixos na altura dos olhos
+      ER.arvores('jac', beiraTrilha(Math.round(170 * T3), 6.5, 18), 29), ER.arvores('arv4', beiraTrilha(Math.round(170 * T3), 6, 22), 20),
+      ER.arvores('arv1', beiraTrilha(Math.round(110 * T3), 9, 24), 17),
       ER.arvores('arv4', [...parte(alta, 2, 4), ...zonas(Math.round(4500 * T3), 26, 1400, Z.acai), ...parte(ciliar, 0, 2)], 15), ER.arvores('arv3', [...parte(alta, 3, 4), ...parte(ciliar, 1, 2)], 7),
     ]); ER.montarArvores(); ER.cipos(); ER.refrescar(); carga('Carregando plantas e flores…'); await folga();
     await Promise.all([
@@ -575,6 +579,10 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
       ER.plantas('samambaia.glb', { dens: 0.35, peso: mataPeso }, 0.95, { raio: 45 }), ER.plantas('folhagem2.glb', { dens: 0.15, peso: mataPeso }, 0.9, { raio: 45 }),
       ER.plantas('folhagem1.glb', { dens: 0.04, peso: mataPeso }, 2.1, { raio: 55, sombra: true }), ER.plantas('folhagem3.glb', { dens: 0.06, peso: mataPeso }, 1.2, { raio: 45 }),
       ER.plantas('mato1.glb', { dens: 0.12, peso: mataPeso }, 0.7, { raio: 35 }),
+      // sub-bosque dos dois lados da trilha (o caminho em si fica livre)
+      ER.plantas('samambaia.glb', { dens: 0.55, peso: trilhaPeso }, 1.05, { raio: 45 }), ER.plantas('folhagem2.glb', { dens: 0.22, peso: trilhaPeso }, 0.95, { raio: 45 }),
+      ER.plantas('folhagem1.glb', { dens: 0.06, peso: trilhaPeso }, 2.2, { raio: 55, sombra: true }), ER.plantas('folhagem3.glb', { dens: 0.08, peso: trilhaPeso }, 1.3, { raio: 45 }),
+      ER.plantas('arbusto1.glb', { dens: 0.05, peso: trilhaPeso }, 2.0, { raio: 60, sombra: true }),
       ER.plantas('pedra2.glb', rios.flatMap((c, ci) => Array.from({ length: 40 }, () => { const u = rnd() * 0.75, p = c.getPointAt(u), tg = c.getTangentAt(u), sx = rnd() > 0.5 ? 1 : -1, d = LARG(ci) * (1.05 + rnd() * 0.5); return { x: p.x - tg.z * sx * d, z: p.z + tg.x * sx * d, s: 0.6 + rnd() * 0.8 }; })).filter((o) => Math.hypot(o.x, o.z) > 20), 1.1, { raio: 90, vento: 0, sombra: true, enterra: 0.25 }),
       ER.plantas('pedra1.glb', zonas(Math.round(260 * T3), 20, 900, (z) => 0.3 + 0.7 * z.borda), 1.6, { raio: 90, vento: 0, sombra: true, enterra: 0.3 }),
     ]);
