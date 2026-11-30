@@ -589,7 +589,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
     ER.refrescar(); carga(null); window.__ER = ER; const cr = raiz.querySelector('.ej-cred'); if (cr) cr.textContent = 'Reconstituição artística: árvores, plantas, flores, pedras e chão em 3D de fotogrametria de plantas reais (Poly Haven e ambientCG, CC0). O texto bíblico não descreve a aparência do jardim.';
     await ER.subirPerto(); })().catch((e) => { console.warn('plantio do Éden', e); carga(null); });
   // FEIXES DE SOL atravessando a copa (raios de luz no ar úmido), sempre em volta de quem anda
-  const NF = toque ? 18 : 30, gF = new THREE.InstancedBufferGeometry(), qF = new THREE.PlaneGeometry(1, 1); qF.translate(0, 0.5, 0); gF.index = qF.index; gF.attributes.position = qF.attributes.position; gF.attributes.uv = qF.attributes.uv; gF.instanceCount = NF;
+  const NF = E ? (toque ? 34 : 64) : (toque ? 18 : 30), gF = new THREE.InstancedBufferGeometry(), qF = new THREE.PlaneGeometry(1, 1); qF.translate(0, 0.5, 0); gF.index = qF.index; gF.attributes.position = qF.attributes.position; gF.attributes.uv = qF.attributes.uv; gF.instanceCount = NF;
   const iF = new Float32Array(NF * 4); for (let i = 0; i < NF; i++) iF.set([(rnd() * 2 - 1) * 45, (rnd() * 2 - 1) * 45, 1.5 + rnd() * 3.5, rnd() * 100], i * 4); gF.setAttribute('iF', new THREE.InstancedBufferAttribute(iF, 4));
   const matF = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...unif, sol: { value: SOL }, centro: { value: new THREE.Vector3() } },
     vertexShader: `uniform vec3 sol, centro; uniform float t; attribute vec4 iF; varying vec2 vUv; varying float vA;
@@ -597,7 +597,7 @@ export async function abrirJardim(THREE, host, { aoFechar, chegada = true, mundo
         vec3 ax = normalize(sol); vec3 vd = normalize(cameraPosition - base); vec3 lado = normalize(cross(ax, vd)); float L = 38.;
         vec3 w = base + ax * position.y * L + lado * position.x * iF.z; vec4 mv = viewMatrix * vec4(w, 1.); float d = -mv.z;
         vA = smoothstep(3., 14., d) * smoothstep(80., 40., d) * (.6 + .4 * sin(t * .35 + iF.w)); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec2 vUv; varying float vA; void main(){ float x = 1. - abs(vUv.x * 2. - 1.); float a = x * x * smoothstep(0., .25, vUv.y) * smoothstep(1., .45, vUv.y) * vA * ${!N ? (L ? '.06' : '.11') : '.05'}; gl_FragColor = vec4(${!N ? 'vec3(1.6, 1.3, .8)' : 'vec3(.6, .72, 1.1)'} * a, a); }` });
+    fragmentShader: `varying vec2 vUv; varying float vA; void main(){ float x = 1. - abs(vUv.x * 2. - 1.); float a = x * x * smoothstep(0., .25, vUv.y) * smoothstep(1., .45, vUv.y) * vA * ${!N ? (L ? '.06' : E ? '.2' : '.11') : '.05'}; gl_FragColor = vec4(${!N ? 'vec3(1.6, 1.3, .8)' : 'vec3(.6, .72, 1.1)'} * a, a); }` });
   const feixes = new THREE.Mesh(gF, matF); feixes.frustumCulled = false; cena.add(feixes); lixo.push(gF, qF, matF);
 
   // ANIMAIS que andam devagar pelo jardim (o leão descansa)
