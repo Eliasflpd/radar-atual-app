@@ -4,6 +4,7 @@ const MODS = [
   {id:'desafiomateus', nome:'Maratona de Marcos',  icon:'🏆', img:'icons/maratona.png', cor:'#C9A14A', desc:'Game bíblico — Marcos 1 a 5 · leia, ouça e jogue'},
   {id:'perolas', nome:'Descobrindo as Pérolas',   icon:'💎', img:'icons/perolas.png', cor:'#17a2a2', desc:'Análise bíblica de qualquer assunto'},
   {id:'devocional', nome:'Devocional Diário',     icon:'🕊️', img:'icons/devocional.png', cor:'#C9A14A', desc:'Palavra de hoje · versículo, reflexão e oração'},
+  {id:'detetive', nome:'Detetive das Escrituras',  icon:'🔎', cor:'#16294a', desc:'Descubra quem é pelas pistas · dá para jogar no telão'},
   {id:'jornal', nome:'Jornal de Jerusalém',        icon:'📰', cor:'#16294a', desc:'A Bíblia contada como notícia · com texto e fontes'},
   {id:'plano', nome:'Plano de Leitura',           icon:'📅', img:'icons/plano.png', cor:'#2563eb', desc:'Leia a Bíblia todo dia com progresso'},
   {id:'biblia',  nome:'Bíblia e Harpa Cristã',   icon:'📖', img:'icons/biblia.png', cor:'#C9A14A', desc:'Bíblia + 640 hinos'},
@@ -1711,11 +1712,19 @@ function abrirMod(id){
   }
   if(id==='devocional'){ abrirDevocional(); return; }
   if(id==='plano'){ abrirPlano(); return; }
+  if(id==='detetive'){
+    if(typeof abrirDetetive==='function'){ abrirDetetive(); return; }
+    if(window._detetiveCarregando) return; window._detetiveCarregando=true;
+    var sd=document.createElement('script'); sd.src='/assets/detetive.js?v=371';
+    sd.onload=function(){ abrirDetetive(); };
+    sd.onerror=function(){ window._detetiveCarregando=false; alert('Não consegui abrir o Detetive agora. Verifique a internet.'); voltarHome(); };
+    document.head.appendChild(sd); return;
+  }
   if(id==='jornal'){
     // o jornal mora em /assets/jornal.js e só carrega quando alguém abre
     if(typeof abrirJornal==='function'){ abrirJornal(); return; }
     if(window._jornalCarregando) return; window._jornalCarregando=true;
-    var sc=document.createElement('script'); sc.src='/assets/jornal.js?v=370';
+    var sc=document.createElement('script'); sc.src='/assets/jornal.js?v=371';
     sc.onload=function(){ abrirJornal(); };
     sc.onerror=function(){ alert('Não consegui abrir o Jornal agora. Verifique a internet.'); voltarHome(); };
     document.head.appendChild(sc); return;

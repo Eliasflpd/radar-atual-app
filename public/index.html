@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icon-radar-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/radar.css?v=370">
+<link rel="stylesheet" href="/assets/radar.css?v=371">
 <link rel="stylesheet" href="/assets/musicas.css?v=366">
-<link rel="preload" as="script" href="/assets/app.js?v=370">
+<link rel="preload" as="script" href="/assets/app.js?v=371">
 <script>
 /* ── A PELE DA HOME (bege ou azul) ──────────────────────────────────────────
    Isto roda AQUI NO <head>, antes de o navegador pintar qualquer coisa.
@@ -123,6 +123,7 @@
         <div class="nh-card" onclick="location.href='/biblioteca/escola-pregacao/'"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><div><b>Aprenda a pregar</b><span>Curso de pregação</span></div></div>
         <div class="nh-card" onclick="location.href='/biblioteca/sermoes/'"><svg viewBox="0 0 24 24"><path d="M12 2v3"/><path d="M4 9.5 12 5l8 4.5"/><path d="M5 9.5h14v2H5z"/><path d="M7 11.5V21h10v-9.5"/><path d="M12 13.5v5M10 15.5h4"/></svg><div><b>Sermões</b><span>Mensagens que inspiram</span></div></div>
         <div class="nh-card" onclick="abrirMod('desafiomateus')"><svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><div><b>Quiz bíblico</b><span>Desafie seu conhecimento</span></div></div>
+        <div class="nh-card" onclick="abrirMod('detetive')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v3l2 1"/></svg><div><b>Detetive das Escrituras</b><span>Quem sou eu? Pistas da Bíblia</span></div></div>
       </div>
 
       <h2 class="nh-sec">Descobrir</h2>
@@ -488,6 +489,14 @@
 
     <div class="pf-foot">RADAR ATUAL · App da igreja<br>Bíblia · Harpa · EBD · Devocionais e mais</div>
   </div>
+</div>
+
+<!-- DETETIVE DAS ESCRITURAS (conteúdo em /detetive/casos.json, código em /assets/detetive.js) -->
+<div class="tela" id="tela-detetive">
+  <div class="std-header"><button class="std-back" onclick="detetiveVoltar()">&lsaquo;</button>
+    <div class="std-hinfo"><div class="std-titulo">Detetive das Escrituras</div><div class="std-sub" id="dt-sub">Quem sou eu?</div></div>
+    <span style="font-size:24px;flex-shrink:0">🔎</span></div>
+  <div id="dt-corpo"></div>
 </div>
 
 <!-- JORNAL DE JERUSALÉM (conteúdo em /jornal/edicoes.json, código em /assets/jornal.js) -->
@@ -1232,7 +1241,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=370"></script>
+<script src="/assets/app.js?v=371"></script>
 
 <!-- REF SHEET -->
 <div id="ref-overlay" onclick="fecharRefSheet()" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45)"></div>
