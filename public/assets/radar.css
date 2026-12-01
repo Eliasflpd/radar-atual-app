@@ -1824,3 +1824,25 @@ html body #home.hr .nav-btn.on .nl{font-weight:700}
   html body #home.hr .nav-btn .ni svg{width:calc(var(--u)*42);height:calc(var(--u)*42)}
   html body #home.hr .nav-btn .nl{font-size:calc(var(--u)*25)}
 }
+
+/* ── Tela inicial em ÁREAS (01/12/2026) — painéis 2x2 compactos; no tablet cabe sem rolar ── */
+.nh-areas{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+.nh-area{background:var(--nh-card);border:1px solid var(--nh-borda);border-radius:12px;padding:10px 12px 12px}
+.nh-area h2{font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--nh-ouro);margin:0 0 8px}
+.nh-area-itens{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nh-item{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.035);
+  border:1px solid var(--nh-borda);color:var(--nh-txt);font-family:inherit;text-align:left;cursor:pointer}
+.nh-item:active{background:rgba(233,181,76,.12)}
+.nh-item svg{flex-shrink:0;width:24px;height:24px;color:var(--nh-ouro);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nh-item b{font-size:14px;font-weight:600;line-height:1.2}
+.nh-novo{position:absolute;top:-7px;right:6px;font-style:normal;font-size:9px;font-weight:800;color:#fff;background:#1f9d55;border-radius:999px;padding:2px 6px}
+@media (min-width:600px){
+  .nh-areas{grid-template-columns:1fr 1fr;gap:calc(var(--u)*16);margin-top:calc(var(--u)*24)}
+  .nh-area{border-radius:calc(var(--u)*14);padding:calc(var(--u)*16) calc(var(--u)*18) calc(var(--u)*18)}
+  .nh-area h2{font-size:calc(var(--u)*25);margin:0 0 calc(var(--u)*12)}
+  .nh-area-itens{gap:calc(var(--u)*10)}
+  .nh-item{min-height:calc(var(--u)*66);gap:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*14);border-radius:calc(var(--u)*10)}
+  .nh-item svg{width:calc(var(--u)*32);height:calc(var(--u)*32)}
+  .nh-item b{font-size:calc(var(--u)*21)}
+  .nh-novo{font-size:calc(var(--u)*13);top:calc(var(--u)*-10)}
+}
