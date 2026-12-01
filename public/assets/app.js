@@ -1715,7 +1715,7 @@ function abrirMod(id){
     // o jornal mora em /assets/jornal.js e só carrega quando alguém abre
     if(typeof abrirJornal==='function'){ abrirJornal(); return; }
     if(window._jornalCarregando) return; window._jornalCarregando=true;
-    var sc=document.createElement('script'); sc.src='/assets/jornal.js?v=369';
+    var sc=document.createElement('script'); sc.src='/assets/jornal.js?v=370';
     sc.onload=function(){ abrirJornal(); };
     sc.onerror=function(){ alert('Não consegui abrir o Jornal agora. Verifique a internet.'); voltarHome(); };
     document.head.appendChild(sc); return;
