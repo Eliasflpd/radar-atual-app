@@ -1,0 +1,61 @@
+{
+  "aviso": "Cada pista é um resumo do que a Bíblia diz. Toque em \"ver o versículo\" para ler o texto da Almeida que sustenta a pista.",
+  "casos": [
+    {
+      "id": "ester",
+      "titulo": "A moça do palácio estrangeiro",
+      "resposta": "Ester",
+      "opcoes": ["Rute", "Ester", "Débora", "Mical"],
+      "pistas": [
+        {"txt": "Fui criada por um primo, porque não tinha pai nem mãe.", "lv": "et", "c": 2, "v": 7},
+        {"txt": "Fui coroada rainha no lugar de outra rainha, num império que não era o do meu povo.", "lv": "et", "c": 2, "v": 17},
+        {"txt": "Pedi que o meu povo jejuasse três dias por mim antes de eu entrar onde não podia entrar sem ser chamada.", "lv": "et", "c": 4, "v": 16},
+        {"txt": "Disse: se eu perecer, pereci.", "lv": "et", "c": 4, "v": 16},
+        {"txt": "Por causa da minha história, o meu povo celebra a festa de Purim. Meu outro nome era Hadassa.", "lv": "et", "c": 9, "v": 26}
+      ],
+      "fecho": {"lv": "et", "c": 4, "de": 14, "ate": 16}
+    },
+    {
+      "id": "jose",
+      "titulo": "O sonhador vendido",
+      "resposta": "José do Egito",
+      "opcoes": ["Daniel", "José do Egito", "Moisés", "Jacó"],
+      "pistas": [
+        {"txt": "Meus ossos foram enterrados em Siquém, num campo que meu pai tinha comprado.", "lv": "js", "c": 24, "v": 32},
+        {"txt": "Na prisão, disse que as interpretações de sonhos pertencem a Deus.", "lv": "gn", "c": 40, "v": 8},
+        {"txt": "Fui vendido por vinte siclos de prata.", "lv": "gn", "c": 37, "v": 28},
+        {"txt": "O Faraó me pôs sobre toda a terra do Egito.", "lv": "gn", "c": 41, "v": 41},
+        {"txt": "Meu pai me deu uma túnica de várias cores.", "lv": "gn", "c": 37, "v": 3}
+      ],
+      "fecho": {"lv": "gn", "c": 50, "de": 19, "ate": 21}
+    },
+    {
+      "id": "raabe",
+      "titulo": "A casa no muro",
+      "resposta": "Raabe",
+      "opcoes": ["Raabe", "Dalila", "Abigail", "Tamar"],
+      "pistas": [
+        {"txt": "Sou citada na carta aos Hebreus como exemplo de fé.", "lv": "hb", "c": 11, "v": 31},
+        {"txt": "Meu nome aparece na genealogia de Jesus, em Mateus.", "lv": "mt", "c": 1, "v": 5},
+        {"txt": "Escondi dois homens no telhado, entre as canas do linho.", "lv": "js", "c": 2, "v": 6},
+        {"txt": "Minha casa ficava sobre o muro da cidade; desci os homens por uma corda pela janela.", "lv": "js", "c": 2, "v": 15},
+        {"txt": "Um cordão de fio escarlate na minha janela salvou a minha família, em Jericó.", "lv": "js", "c": 2, "v": 18}
+      ],
+      "fecho": {"lv": "js", "c": 6, "de": 25, "ate": 25}
+    },
+    {
+      "id": "barnabe",
+      "titulo": "O homem que abria portas",
+      "resposta": "Barnabé",
+      "opcoes": ["Silas", "Timóteo", "Barnabé", "Apolo"],
+      "pistas": [
+        {"txt": "Discuti com um companheiro de viagem por causa de um jovem, e nos separamos. Eu fui para Chipre.", "lv": "atos", "c": 15, "v": 39},
+        {"txt": "A igreja de Jerusalém me enviou a Antioquia.", "lv": "atos", "c": 11, "v": 22},
+        {"txt": "Quando todos tinham medo do novo convertido, eu o levei aos apóstolos e contei a história dele.", "lv": "atos", "c": 9, "v": 27},
+        {"txt": "Vendi um campo e pus o dinheiro aos pés dos apóstolos.", "lv": "atos", "c": 4, "v": 37},
+        {"txt": "Sou levita, nascido em Chipre. Os apóstolos me deram um apelido que quer dizer filho de consolação.", "lv": "atos", "c": 4, "v": 36}
+      ],
+      "fecho": {"lv": "atos", "c": 11, "de": 23, "ate": 24}
+    }
+  ]
+}

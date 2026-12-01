@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icon-radar-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/radar.css?v=369">
+<link rel="stylesheet" href="/assets/radar.css?v=373">
 <link rel="stylesheet" href="/assets/musicas.css?v=366">
-<link rel="preload" as="script" href="/assets/app.js?v=369">
+<link rel="preload" as="script" href="/assets/app.js?v=373">
 <script>
 /* ── A PELE DA HOME (bege ou azul) ──────────────────────────────────────────
    Isto roda AQUI NO <head>, antes de o navegador pintar qualquer coisa.
@@ -100,21 +100,34 @@
         </div>
       </div>
 
-      <h2 class="nh-sec">Acesse rapidamente</h2>
-      <div class="nh-grade">
-        <div class="nh-card" onclick="ocultarTodas();document.getElementById('tela-bh-landing').classList.add('ativa');window.scrollTo(0,0)"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><div><b>Bíblia e Harpa</b><span>Palavra e louvores</span></div></div>
-        <div class="nh-card" onclick="abrirEbd()"><svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><div><b>EBD</b><span>Estudo da Bíblia por faixas etárias</span></div></div>
-        <div class="nh-card" onclick="abrirMod('manuais')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><path d="m16 6.6 3.4-.9 2.6 14.4-3.4.9z"/><path d="M3 7h5M9.5 9h5"/></svg><div><b>Biblioteca</b><span>Bíblias de estudo, concílios e mais</span></div></div>
-        <div class="nh-card" onclick="location.href='/biblioteca/curso-teologia/'"><svg viewBox="0 0 24 24"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg><div><b>Teologia</b><span>Estude a fé a fundo</span></div></div>
-        <div class="nh-card" onclick="location.href='/biblioteca/sermoes/'"><svg viewBox="0 0 24 24"><path d="M12 2v3"/><path d="M4 9.5 12 5l8 4.5"/><path d="M5 9.5h14v2H5z"/><path d="M7 11.5V21h10v-9.5"/><path d="M12 13.5v5M10 15.5h4"/></svg><div><b>Sermões</b><span>Mensagens que inspiram</span></div></div>
-        <div class="nh-card" onclick="abrirMod('desafiomateus')"><svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><div><b>Quiz bíblico</b><span>Desafie seu conhecimento</span></div></div>
-      </div>
-
-      <h2 class="nh-sec">Prepare sua mensagem</h2>
-      <div class="nh-linha nh-larga" onclick="location.href='/biblioteca/preparador/'"><svg viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg><i></i><b>Preparador de sermões</b><svg class="nh-seta" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
-      <div class="nh-dupla">
-        <div class="nh-linha" onclick="location.href='/biblioteca/escola-pregacao/'"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>Aprenda a pregar</b></div>
-        <div class="nh-linha" onclick="location.href='/biblioteca/estudo-doutrina/'"><svg viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><b>Estudo de doutrina</b></div>
+      <!-- TELA INICIAL ORGANIZADA EM ÁREAS (01/12/2026, pedido do Elias: "não pode ser um labirinto"
+           e "no tablet a tela não pode rolar"). Cada recurso mora em UMA área; as áreas são painéis 2x2
+           com itens compactos, para tudo caber na tela do tablet. Recurso novo entra na área dele. -->
+      <div class="nh-areas">
+        <section class="nh-area nh-area-ler"><div class="nh-area-cab"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><div><h2>Ler</h2><span>A Palavra todo dia</span></div></div><div class="nh-area-itens">
+          <button class="nh-item" onclick="ocultarTodas();document.getElementById('tela-bh-landing').classList.add('ativa');window.scrollTo(0,0)"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><b>Bíblia e Harpa</b></button>
+          <button class="nh-item" onclick="abrirMod('plano')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><b>Plano de leitura</b></button>
+          <button class="nh-item" onclick="abrirMod('devocional')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><b>Devocional diário</b></button>
+          <button class="nh-item" onclick="abrirCRM('crm_biblia','Anotações da Bíblia','📋','home')"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M8 13h8M8 17h5"/></svg><b>Minhas anotações</b></button>
+        </div></section>
+        <section class="nh-area nh-area-estudar"><div class="nh-area-cab"><svg viewBox="0 0 24 24"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg><div><h2>Estudar</h2><span>Aprofunde a fé</span></div></div><div class="nh-area-itens">
+          <button class="nh-item" onclick="abrirMod('manuais')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><path d="m16 6.6 3.4-.9 2.6 14.4-3.4.9z"/><path d="M3 7h5M9.5 9h5"/></svg><b>Biblioteca</b> <i class="nh-novo">NOVA</i></button>
+          <button class="nh-item" onclick="location.href='/biblioteca/curso-teologia/'"><svg viewBox="0 0 24 24"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg><b>Teologia</b></button>
+          <button class="nh-item" onclick="location.href='/biblioteca/estudo-doutrina/'"><svg viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><b>Estudo de doutrina</b></button>
+          <button class="nh-item" onclick="abrirMod('perolas')"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg><b>Descobrindo as Pérolas</b></button>
+        </div></section>
+        <section class="nh-area nh-area-ensinar"><div class="nh-area-cab"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><div><h2>Ensinar e pregar</h2><span>EBD, sermões e classe</span></div></div><div class="nh-area-itens">
+          <button class="nh-item" onclick="abrirEbd()"><svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><b>EBD</b></button>
+          <button class="nh-item" onclick="location.href='/biblioteca/preparador/'"><svg viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg><b>Preparador de sermões</b></button>
+          <button class="nh-item" onclick="location.href='/biblioteca/escola-pregacao/'"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>Aprenda a pregar</b></button>
+          <button class="nh-item" onclick="location.href='/biblioteca/sermoes/'"><svg viewBox="0 0 24 24"><path d="M12 2v3"/><path d="M4 9.5 12 5l8 4.5"/><path d="M5 9.5h14v2H5z"/><path d="M7 11.5V21h10v-9.5"/><path d="M12 13.5v5M10 15.5h4"/></svg><b>Sermões</b></button>
+          <button class="nh-item" onclick="abrirMod('desafiomateus')"><svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><b>Quiz bíblico</b></button>
+          <button class="nh-item" onclick="abrirMod('detetive')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v3l2 1"/></svg><b>Detetive das Escrituras</b></button>
+        </div></section>
+        <section class="nh-area nh-area-descobrir"><div class="nh-area-cab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg><div><h2>Descobrir</h2><span>A Bíblia de um jeito novo</span></div></div><div class="nh-area-itens">
+          <button class="nh-item" onclick="abrirMod('jornal')"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><b>Jornal de Jerusalém</b></button>
+          <button class="nh-item" onclick="abrirMod('paulo')"><svg viewBox="0 0 24 24"><path d="M14.1 6.2 9 3.6a2 2 0 0 0-1.8 0L3.6 5.4A1 1 0 0 0 3 6.3v13.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 6v15M9 3v15"/></svg><b>Seguindo Paulo</b></button>
+        </div></section>
       </div>
 
       <h2 class="nh-sec">Ouça e reflita</h2>
@@ -475,6 +488,22 @@
 
     <div class="pf-foot">RADAR ATUAL · App da igreja<br>Bíblia · Harpa · EBD · Devocionais e mais</div>
   </div>
+</div>
+
+<!-- SEGUINDO PAULO (dados em /paulo/, código em /assets/paulo.js) -->
+<div class="tela" id="tela-paulo">
+  <div class="std-header"><button class="std-back" onclick="voltarHome()">&lsaquo;</button>
+    <div class="std-hinfo"><div class="std-titulo">Seguindo Paulo</div><div class="std-sub" id="pa-sub">A viagem dia a dia</div></div>
+    <span style="font-size:24px;flex-shrink:0">🗺️</span></div>
+  <div id="pa-corpo"></div>
+</div>
+
+<!-- DETETIVE DAS ESCRITURAS (conteúdo em /detetive/casos.json, código em /assets/detetive.js) -->
+<div class="tela" id="tela-detetive">
+  <div class="std-header"><button class="std-back" onclick="detetiveVoltar()">&lsaquo;</button>
+    <div class="std-hinfo"><div class="std-titulo">Detetive das Escrituras</div><div class="std-sub" id="dt-sub">Quem sou eu?</div></div>
+    <span style="font-size:24px;flex-shrink:0">🔎</span></div>
+  <div id="dt-corpo"></div>
 </div>
 
 <!-- JORNAL DE JERUSALÉM (conteúdo em /jornal/edicoes.json, código em /assets/jornal.js) -->
@@ -1219,7 +1248,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=369"></script>
+<script src="/assets/app.js?v=373"></script>
 
 <!-- REF SHEET -->
 <div id="ref-overlay" onclick="fecharRefSheet()" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45)"></div>

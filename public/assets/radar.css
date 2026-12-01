@@ -1825,6 +1825,27 @@ html body #home.hr .nav-btn.on .nl{font-weight:700}
   html body #home.hr .nav-btn .nl{font-size:calc(var(--u)*25)}
 }
 
+/* ── Tela inicial em ÁREAS (01/12/2026) — painéis 2x2 compactos; no tablet cabe sem rolar ── */
+.nh-areas{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+.nh-area{background:var(--nh-card);border:1px solid var(--nh-borda);border-radius:12px;padding:10px 12px 12px}
+.nh-area h2{font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--nh-ouro);margin:0 0 8px}
+.nh-area-itens{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nh-item{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.035);
+  border:1px solid var(--nh-borda);color:var(--nh-txt);font-family:inherit;text-align:left;cursor:pointer}
+.nh-item:active{background:rgba(233,181,76,.12)}
+.nh-item svg{flex-shrink:0;width:24px;height:24px;color:var(--nh-ouro);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nh-item b{font-size:14px;font-weight:600;line-height:1.2}
+.nh-novo{position:absolute;top:-7px;right:6px;font-style:normal;font-size:9px;font-weight:800;color:#fff;background:#1f9d55;border-radius:999px;padding:2px 6px}
+@media (min-width:600px){
+  .nh-areas{grid-template-columns:1fr 1fr;gap:calc(var(--u)*16);margin-top:calc(var(--u)*24)}
+  .nh-area{border-radius:calc(var(--u)*14);padding:calc(var(--u)*16) calc(var(--u)*18) calc(var(--u)*18)}
+  .nh-area h2{font-size:calc(var(--u)*25);margin:0 0 calc(var(--u)*12)}
+  .nh-area-itens{gap:calc(var(--u)*10)}
+  .nh-item{min-height:calc(var(--u)*66);gap:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*14);border-radius:calc(var(--u)*10)}
+  .nh-item svg{width:calc(var(--u)*32);height:calc(var(--u)*32)}
+  .nh-item b{font-size:calc(var(--u)*21)}
+  .nh-novo{font-size:calc(var(--u)*13);top:calc(var(--u)*-10)}
+}
 /* ── Planos de leitura v2 (30/11/2026) ── */
 .bib-marc-btn{position:absolute;top:0;right:24px;background:none;border:none;font-size:16px;opacity:.22;cursor:pointer;padding:2px 4px;line-height:1;filter:grayscale(1);transition:opacity .15s}
 .bib-marc-btn.on{opacity:1;filter:none}
@@ -1873,3 +1894,22 @@ html body #home.hr .nav-btn.on .nl{font-weight:700}
 @media (min-width:700px){ #pl-conteudo{width:100%;max-width:760px;margin:0 auto;box-sizing:border-box} }
 .bib-capmark{flex-wrap:wrap;gap:8px}
 .cm-prox{background:#1b2436!important;color:#F5C842!important}
+
+/* ── Capricho nos blocos (01/12/2026): cabeçalho com ícone, cor de cada área ── */
+.nh-area{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),var(--nh-card)}
+.nh-area:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--area-cor,var(--nh-ouro))}
+.nh-area-ler{--area-cor:#E9B54C}.nh-area-estudar{--area-cor:#6FA8DC}.nh-area-ensinar{--area-cor:#5FBF8F}.nh-area-descobrir{--area-cor:#D98C6A}
+.nh-area-cab{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.nh-area-cab>svg{flex-shrink:0;width:30px;height:30px;padding:6px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--area-cor);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nh-area-cab h2{margin:0;font-size:15px;font-weight:700;color:var(--nh-txt)}
+.nh-area-cab span{display:block;font-size:11.5px;color:var(--nh-sub);margin-top:1px}
+.nh-area .nh-item svg{color:var(--area-cor)}
+.nh-item{transition:background .15s,border-color .15s}
+.nh-item:hover{border-color:var(--area-cor,var(--nh-ouro))}
+@media (min-width:600px){
+  .nh-area-cab{gap:calc(var(--u)*14);margin:calc(var(--u)*2) 0 calc(var(--u)*14)}
+  .nh-area-cab>svg{width:calc(var(--u)*44);height:calc(var(--u)*44);padding:calc(var(--u)*9);border-radius:calc(var(--u)*12)}
+  .nh-area-cab h2{font-size:calc(var(--u)*26)}
+  .nh-area-cab span{font-size:calc(var(--u)*17)}
+  .nh-area:before{height:calc(var(--u)*5)}
+}
