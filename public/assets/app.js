@@ -4565,8 +4565,6 @@ function nhAbrirProxima(){
   var p=nhProxima();
   try{ abrirEbdTurma(p.turma); if(p.idx>=0) abrirLicaoDetalhe(p.idx); }catch(e){ abrirEbd(); }
 }
-// NEXUS BÍBLICO (19/11/2026): o bloco da tela inicial abre o mapa de conhecimento (public/nexus/, motor em api/_lib/nexus.js)
-function nhNexus(){ location.href='/nexus/'; }
 function nhOuvir(){
   var f=document.createElement('div'); f.className='nh-folha';
   f.innerHTML='<div><button data-v="m">🎵 Músicas</button><button data-v="p">🎙️ Pregações</button><button class="x" data-v="x">Fechar</button></div>';
