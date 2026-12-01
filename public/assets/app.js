@@ -4,6 +4,7 @@ const MODS = [
   {id:'desafiomateus', nome:'Maratona de Marcos',  icon:'🏆', img:'icons/maratona.png', cor:'#C9A14A', desc:'Game bíblico — Marcos 1 a 5 · leia, ouça e jogue'},
   {id:'perolas', nome:'Descobrindo as Pérolas',   icon:'💎', img:'icons/perolas.png', cor:'#17a2a2', desc:'Análise bíblica de qualquer assunto'},
   {id:'devocional', nome:'Devocional Diário',     icon:'🕊️', img:'icons/devocional.png', cor:'#C9A14A', desc:'Palavra de hoje · versículo, reflexão e oração'},
+  {id:'jornal', nome:'Jornal de Jerusalém',        icon:'📰', cor:'#16294a', desc:'A Bíblia contada como notícia · com texto e fontes'},
   {id:'plano', nome:'Plano de Leitura',           icon:'📅', img:'icons/plano.png', cor:'#2563eb', desc:'Leia a Bíblia todo dia com progresso'},
   {id:'biblia',  nome:'Bíblia e Harpa Cristã',   icon:'📖', img:'icons/biblia.png', cor:'#C9A14A', desc:'Bíblia + 640 hinos'},
   {id:'ebd',     nome:'EBD',                      icon:'🏫', img:'icons/ebd.png', cor:'#34c77b', desc:'Lições adulto e jovem'},
@@ -2006,6 +2007,14 @@ function abrirMod(id){
   }
   if(id==='devocional'){ abrirDevocional(); return; }
   if(id==='plano'){ abrirPlano(); return; }
+  if(id==='jornal'){
+    // o jornal mora em /assets/jornal.js e só carrega quando alguém abre
+    if(typeof abrirJornal==='function'){ abrirJornal(); return; }
+    var sc=document.createElement('script'); sc.src='/assets/jornal.js?v=369';
+    sc.onload=function(){ abrirJornal(); };
+    sc.onerror=function(){ alert('Não consegui abrir o Jornal agora. Verifique a internet.'); voltarHome(); };
+    document.head.appendChild(sc); return;
+  }
   if(id==='biblia'){
     document.getElementById('tela-bh-landing').classList.add('ativa');
     atualizarContadoresEv();

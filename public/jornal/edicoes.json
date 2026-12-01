@@ -1,0 +1,145 @@
+{
+  "aviso": "Jornal de Jerusalém — os acontecimentos da Bíblia contados como notícia. O texto bíblico (Almeida) aparece sempre separado da reportagem e da ambientação histórica. A reportagem reconta o que o texto diz; ela não acrescenta falas. Cada dado histórico traz a fonte e o grau de certeza.",
+  "graus": {
+    "fato": "Bem estabelecido",
+    "consenso": "Aceito pela maioria",
+    "interpretacao": "Interpretação",
+    "hipotese": "Hipótese"
+  },
+  "edicoes": [
+    {
+      "id": "muralha-52-dias",
+      "numero": 1,
+      "epoca": "Mês de elul, cerca de 445 a.C.",
+      "local": "Jerusalém",
+      "secao": "Cidade",
+      "manchete": "Muralha de Jerusalém fica pronta em 52 dias",
+      "linhaFina": "Sob o comando de Neemias, o povo reconstrói os muros sob ameaça e zombaria dos vizinhos. Os adversários, dizem, perderam a pose.",
+      "reportagem": [
+        "Neemias era copeiro do rei da Pérsia, um cargo de confiança no palácio. No mês de nisã, ao servir o vinho ao rei Artaxerxes, apareceu triste pela primeira vez. Contou que a cidade dos seus pais estava em ruínas e saiu do palácio com cartas de autorização do próprio rei.",
+        "Em Jerusalém, as famílias se dividiram por trechos do muro, cada uma diante da sua casa. Os líderes da vizinhança, Sambalate e Tobias, começaram com deboche e passaram para ameaças. A resposta foi trabalhar com uma mão na obra e a outra pronta para a defesa, com sentinelas de dia e de noite.",
+        "Segundo o relato do próprio Neemias, o muro foi concluído no dia 25 de elul, depois de 52 dias de trabalho. Os povos ao redor, registra o texto, entenderam que a obra tinha sido feita com o auxílio de Deus."
+      ],
+      "biblico": [
+        {"lv": "ne", "c": 2, "de": 1, "ate": 1},
+        {"lv": "ne", "c": 6, "de": 15, "ate": 16}
+      ],
+      "ruas": [
+        {"quem": "Sambalate, diante do exército de Samaria", "lv": "ne", "c": 4, "v": 2},
+        {"quem": "Tobias, o amonita", "lv": "ne", "c": 4, "v": 3}
+      ],
+      "historia": [
+        {"grau": "consenso", "texto": "O vigésimo ano de Artaxerxes (Ne 2:1) costuma ser identificado com Artaxerxes I, que reinou de 465 a 424 a.C. Isso põe a viagem de Neemias por volta de 445 a.C.", "fonte": "Ne 2:1; cronologia persa padrão (ex.: Edwin Yamauchi, Persia and the Bible, 1990)"},
+        {"grau": "fato", "texto": "Um papiro judaico de Elefantina, no Egito, escrito por volta de 407 a.C., menciona os filhos de Sambalate, governador de Samaria. É uma confirmação fora da Bíblia de que Sambalate existiu e governava a região.", "fonte": "Papiros de Elefantina, carta a Bagoas (Cowley 30)"},
+        {"grau": "interpretacao", "texto": "Flávio Josefo diz que a muralha levou dois anos e quatro meses. Muitos estudiosos entendem que os 52 dias de Neemias se referem a fechar as brechas do muro, e que o acabamento completo pode ter levado mais tempo.", "fonte": "Josefo, Antiguidades Judaicas, livro 11, cap. 5; Ne 6:15"}
+      ],
+      "perguntas": [
+        "O que Neemias fez antes de pedir ajuda ao rei? (Ne 1:4)",
+        "Como o povo respondeu à zombaria sem parar a obra? (Ne 4:6, 4:17)",
+        "Qual é a \"muralha\" que Deus está chamando você para reconstruir?"
+      ]
+    },
+    {
+      "id": "cambistas-no-templo",
+      "numero": 2,
+      "epoca": "Véspera da Páscoa, cerca de 27–28 d.C.",
+      "local": "Templo de Jerusalém",
+      "secao": "Templo",
+      "manchete": "Profeta de Nazaré expulsa cambistas do Templo",
+      "linhaFina": "Com um chicote de cordas, Jesus derruba mesas e espalha moedas no pátio do Templo. Autoridades pedem um sinal; a resposta intriga a todos.",
+      "reportagem": [
+        "Com a Páscoa se aproximando, Jerusalém se encheu de peregrinos. No Templo, vendedores ofereciam bois, ovelhas e pombas para os sacrifícios, e cambistas trocavam dinheiro em mesas montadas ali mesmo.",
+        "Jesus, vindo da Galileia, fez um chicote de cordas e expulsou todos, com os animais. Espalhou as moedas e virou as mesas. Aos vendedores de pombas, mandou tirar aquilo dali, porque a casa do seu Pai não era lugar de negócio. Os discípulos se lembraram do salmo que fala do zelo pela casa de Deus.",
+        "As autoridades do Templo quiseram saber com que autoridade ele fazia aquilo. Jesus falou em destruir o santuário e levantá-lo em três dias. Os ouvintes pensaram no prédio. O evangelista explica que ele falava do próprio corpo, o que os discípulos só entenderam depois da ressurreição."
+      ],
+      "biblico": [
+        {"lv": "jo", "c": 2, "de": 13, "ate": 17},
+        {"lv": "jo", "c": 2, "de": 19, "ate": 22}
+      ],
+      "ruas": [
+        {"quem": "As autoridades judaicas, no Templo", "lv": "jo", "c": 2, "v": 18},
+        {"quem": "Os mesmos, depois da resposta de Jesus", "lv": "jo", "c": 2, "v": 20}
+      ],
+      "historia": [
+        {"grau": "fato", "texto": "Herodes, o Grande, começou a reforma e ampliação do Templo no 18º ano do seu reinado, por volta de 20–19 a.C. As obras continuaram por décadas.", "fonte": "Josefo, Antiguidades Judaicas, livro 15, cap. 11"},
+        {"grau": "hipotese", "texto": "Somando os \"quarenta e seis anos\" de Jo 2:20 ao início da obra de Herodes, chega-se a cerca de 27–28 d.C. É um cálculo muito usado, mas depende de como se conta o início e o fim da obra.", "fonte": "Jo 2:20; cálculo a partir de Josefo"},
+        {"grau": "consenso", "texto": "Todo homem israelita pagava ao Templo meio siclo por ano. A Mishná registra que as mesas dos cambistas eram montadas no Templo a partir de 25 de adar, um mês antes da Páscoa.", "fonte": "Êx 30:13; Mt 17:24; Mishná, tratado Sheqalim 1:3"},
+        {"grau": "interpretacao", "texto": "João conta este episódio no começo do ministério de Jesus; Mateus, Marcos e Lucas contam um parecido na última semana. Há estudiosos que veem dois episódios e outros que veem um só, colocado em lugares diferentes.", "fonte": "Jo 2:13-22; Mt 21:12-13; Mc 11:15-17; Lc 19:45-46"}
+      ],
+      "perguntas": [
+        "Por que Jesus chama o Templo de \"casa de meu Pai\"? (Jo 2:16)",
+        "Que salmo os discípulos lembraram? (Jo 2:17; Sl 69:9)",
+        "O que os discípulos entenderam só depois da ressurreição? (Jo 2:22)"
+      ]
+    },
+    {
+      "id": "entrada-em-jerusalem",
+      "numero": 3,
+      "epoca": "Dias antes da Páscoa, cerca de 30–33 d.C.",
+      "local": "Monte das Oliveiras e Jerusalém",
+      "secao": "Festa",
+      "manchete": "Multidão recebe Jesus com ramos e gritos de Hosana",
+      "linhaFina": "Montado num jumentinho, o profeta da Galileia entra na cidade em plena semana da Páscoa. A cidade inteira pergunta: quem é este?",
+      "reportagem": [
+        "Perto de Betfagé, no Monte das Oliveiras, Jesus mandou dois discípulos buscar uma jumenta e um jumentinho na aldeia em frente. Mateus registra que isso cumpria a profecia de Zacarias sobre o rei que chega humilde, montado num jumento.",
+        "A multidão estendeu mantos no caminho. Outros cortaram ramos, e João especifica que eram ramos de palmeira. Quem ia à frente e quem vinha atrás aclamava Jesus como Filho de Davi, com palavras do Salmo 118.",
+        "A entrada mexeu com Jerusalém. Uns perguntavam quem era aquele homem, e a multidão respondia que era o profeta Jesus, de Nazaré. Alguns fariseus pediram que ele repreendesse os discípulos. A resposta: se eles se calassem, as pedras clamariam."
+      ],
+      "biblico": [
+        {"lv": "mt", "c": 21, "de": 1, "ate": 9},
+        {"lv": "zc", "c": 9, "de": 9, "ate": 9},
+        {"lv": "lc", "c": 19, "de": 40, "ate": 40}
+      ],
+      "ruas": [
+        {"quem": "As multidões, no caminho", "lv": "mt", "c": 21, "v": 9},
+        {"quem": "A cidade agitada, e a resposta da multidão", "lv": "mt", "c": 21, "v": 10},
+        {"quem": "Alguns fariseus no meio da multidão", "lv": "lc", "c": 19, "v": 39}
+      ],
+      "historia": [
+        {"grau": "fato", "texto": "A Páscoa era uma das três festas em que os israelitas subiam a Jerusalém. A cidade recebia peregrinos de toda a Judeia, da Galileia e de fora do país.", "fonte": "Dt 16:16; Jo 12:12"},
+        {"grau": "interpretacao", "texto": "Josefo fala em mais de dois milhões e meio de pessoas numa Páscoa do século I. Os historiadores consideram esse número exagerado; a ideia segura é que a cidade ficava lotada.", "fonte": "Josefo, Guerra dos Judeus, livro 6, cap. 9"},
+        {"grau": "fato", "texto": "Hosana e \"bendito o que vem em nome do Senhor\" vêm do Salmo 118, que fazia parte dos salmos cantados nas festas (o Hallel, Salmos 113 a 118).", "fonte": "Sl 118:25-26; Mt 21:9"},
+        {"grau": "consenso", "texto": "O ano exato da morte de Jesus é debatido. As datas mais defendidas são 30 e 33 d.C.", "fonte": "Discussão cronológica padrão (ex.: Harold Hoehner, Chronological Aspects of the Life of Christ, 1977)"}
+      ],
+      "perguntas": [
+        "Por que Jesus entrou num jumentinho e não num cavalo? (Zc 9:9)",
+        "O que significa a pergunta da cidade: Quem é este? (Mt 21:10)",
+        "Como você responderia a essa pergunta hoje?"
+      ]
+    },
+    {
+      "id": "pentecostes",
+      "numero": 4,
+      "epoca": "Festa de Pentecostes, cerca de 30–33 d.C.",
+      "local": "Jerusalém",
+      "secao": "Festa",
+      "manchete": "Peregrinos de quinze regiões ouvem galileus na própria língua",
+      "linhaFina": "Ruído do céu, línguas como de fogo e uma multidão ouvindo as grandezas de Deus. No fim do dia, cerca de três mil são batizados.",
+      "reportagem": [
+        "Cinquenta dias depois da Páscoa, Jerusalém estava cheia de judeus piedosos vindos de muitas nações para a festa. Os seguidores de Jesus estavam reunidos num mesmo lugar.",
+        "De repente veio do céu um ruído, como de um vento forte, que encheu a casa. Apareceram línguas como de fogo, que pousaram sobre cada um, e todos ficaram cheios do Espírito Santo e começaram a falar em outras línguas.",
+        "O barulho juntou uma multidão. O espanto era que gente da Galileia falava na língua materna de partos, medos, egípcios, romanos, cretenses e árabes. Uns ficaram perplexos, outros zombaram. Pedro se levantou e pregou. Naquele dia, cerca de três mil pessoas foram batizadas."
+      ],
+      "biblico": [
+        {"lv": "atos", "c": 2, "de": 1, "ate": 6},
+        {"lv": "atos", "c": 2, "de": 41, "ate": 41}
+      ],
+      "ruas": [
+        {"quem": "Os peregrinos, espantados", "lv": "atos", "c": 2, "v": 7},
+        {"quem": "Os mesmos peregrinos", "lv": "atos", "c": 2, "v": 8},
+        {"quem": "Uns, perplexos", "lv": "atos", "c": 2, "v": 12},
+        {"quem": "Outros, zombando", "lv": "atos", "c": 2, "v": 13}
+      ],
+      "historia": [
+        {"grau": "fato", "texto": "Pentecostes (em grego, quinquagésimo) é a Festa das Semanas, celebrada cinquenta dias depois da oferta do primeiro molho da colheita, na época da Páscoa.", "fonte": "Lv 23:15-16; Dt 16:9-10"},
+        {"grau": "fato", "texto": "Era uma das três festas de peregrinação a Jerusalém, o que explica a presença de judeus e prosélitos de tantas regiões.", "fonte": "Dt 16:16; At 2:5, 2:9-11"},
+        {"grau": "fato", "texto": "A lista de Atos vai do Oriente (partos, medos, elamitas) até Roma, passando pela Ásia Menor, o Egito e a Líbia. Havia comunidades judaicas em todas essas regiões no século I.", "fonte": "At 2:9-11; Fílon, Embaixada a Gaio 281-282"}
+      ],
+      "perguntas": [
+        "Por que Deus escolheu uma festa de peregrinação para derramar o Espírito? (At 2:5)",
+        "Quais foram as duas reações da multidão? (At 2:12-13)",
+        "O que mudou na vida dos discípulos depois desse dia?"
+      ]
+    }
+  ]
+}

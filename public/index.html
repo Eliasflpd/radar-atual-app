@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icon-radar-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/radar.css?v=368">
+<link rel="stylesheet" href="/assets/radar.css?v=369">
 <link rel="stylesheet" href="/assets/musicas.css?v=366">
-<link rel="preload" as="script" href="/assets/app.js?v=368">
+<link rel="preload" as="script" href="/assets/app.js?v=369">
 <script>
 /* ── A PELE DA HOME (bege ou azul) ──────────────────────────────────────────
    Isto roda AQUI NO <head>, antes de o navegador pintar qualquer coisa.
@@ -475,6 +475,14 @@
 
     <div class="pf-foot">RADAR ATUAL · App da igreja<br>Bíblia · Harpa · EBD · Devocionais e mais</div>
   </div>
+</div>
+
+<!-- JORNAL DE JERUSALÉM (conteúdo em /jornal/edicoes.json, código em /assets/jornal.js) -->
+<div class="tela" id="tela-jornal">
+  <div class="std-header"><button class="std-back" onclick="jornalVoltar()">&lsaquo;</button>
+    <div class="std-hinfo"><div class="std-titulo">Jornal de Jerusalém</div><div class="std-sub" id="jn-sub">A Bíblia contada como notícia</div></div>
+    <span style="font-size:24px;flex-shrink:0">📰</span></div>
+  <div id="jn-corpo"></div>
 </div>
 
 <!-- PLANO DE LEITURA DA BÍBLIA -->
@@ -1211,7 +1219,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=368"></script>
+<script src="/assets/app.js?v=369"></script>
 
 <!-- REF SHEET -->
 <div id="ref-overlay" onclick="fecharRefSheet()" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45)"></div>
