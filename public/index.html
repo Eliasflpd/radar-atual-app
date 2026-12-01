@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icon-radar-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/radar.css?v=372">
+<link rel="stylesheet" href="/assets/radar.css?v=373">
 <link rel="stylesheet" href="/assets/musicas.css?v=366">
-<link rel="preload" as="script" href="/assets/app.js?v=372">
+<link rel="preload" as="script" href="/assets/app.js?v=373">
 <script>
 /* ── A PELE DA HOME (bege ou azul) ──────────────────────────────────────────
    Isto roda AQUI NO <head>, antes de o navegador pintar qualquer coisa.
@@ -126,6 +126,7 @@
         </div></section>
         <section class="nh-area nh-area-descobrir"><div class="nh-area-cab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg><div><h2>Descobrir</h2><span>A Bíblia de um jeito novo</span></div></div><div class="nh-area-itens">
           <button class="nh-item" onclick="abrirMod('jornal')"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><b>Jornal de Jerusalém</b></button>
+          <button class="nh-item" onclick="abrirMod('paulo')"><svg viewBox="0 0 24 24"><path d="M14.1 6.2 9 3.6a2 2 0 0 0-1.8 0L3.6 5.4A1 1 0 0 0 3 6.3v13.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 6v15M9 3v15"/></svg><b>Seguindo Paulo</b></button>
         </div></section>
       </div>
 
@@ -487,6 +488,14 @@
 
     <div class="pf-foot">RADAR ATUAL · App da igreja<br>Bíblia · Harpa · EBD · Devocionais e mais</div>
   </div>
+</div>
+
+<!-- SEGUINDO PAULO (dados em /paulo/, código em /assets/paulo.js) -->
+<div class="tela" id="tela-paulo">
+  <div class="std-header"><button class="std-back" onclick="voltarHome()">&lsaquo;</button>
+    <div class="std-hinfo"><div class="std-titulo">Seguindo Paulo</div><div class="std-sub" id="pa-sub">A viagem dia a dia</div></div>
+    <span style="font-size:24px;flex-shrink:0">🗺️</span></div>
+  <div id="pa-corpo"></div>
 </div>
 
 <!-- DETETIVE DAS ESCRITURAS (conteúdo em /detetive/casos.json, código em /assets/detetive.js) -->
@@ -1239,7 +1248,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=372"></script>
+<script src="/assets/app.js?v=373"></script>
 
 <!-- REF SHEET -->
 <div id="ref-overlay" onclick="fecharRefSheet()" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45)"></div>
