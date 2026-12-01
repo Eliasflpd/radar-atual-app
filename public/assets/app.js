@@ -778,19 +778,38 @@ function compartilharDevocional(idx){
   else { window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank'); }
 }
 
-// ══ PLANO DE LEITURA DA BÍBLIA — Bíblia inteira · progresso por usuário (DB) ══
+// ══ PLANOS DE LEITURA DA BÍBLIA (v2, 30/11/2026) ══════════════════════════════
+// Vários planos (90 dias, 6 meses, 1 ano, 2 anos, cronológico, NT, Salmos e
+// Provérbios) + PERSONALIZADO (a pessoa escolhe o tempo: dias, semanas, meses,
+// anos ou a data final). Tudo salvo no servidor (/api/leitura) pra continuar em
+// qualquer aparelho: capítulos lidos, o plano, onde parou e os marcadores.
+// INTELIGENTE: a meta de hoje é recalculada todo dia com o que falta e os dias
+// que sobram — atrasou, a meta sobe um pouco; adiantou, desce. E dá pra empurrar
+// a data final sem perder nada.
 const BIB_TOTAL_CAPS = 1189;
 // Ordem cronológica aproximada (nível livro; capítulos sequenciais dentro de cada livro).
-// Livros faltantes são anexados ao fim automaticamente (garante os 66 livros).
 const CHRON_LIVROS = ['gn','jó','ex','lv','nm','dt','js','jz','rt','1sm','2sm','1cr','sl','1rs','pv','ec','ct','2rs','2cr','jl','am','os','is','mq','na','sf','hc','jr','lm','ob','ez','dn','ag','zc','et','ed','ne','ml','jn',
   'mt','mc','lc','jo','atos','tg','gl','1ts','2ts','1co','2co','rm','ef','fp','cl','fm','1tm','tt','1pe','hb','2tm','2pe','jd','1jo','2jo','3jo','ap'];
-const PLANOS_META = { livre:1, ano:4, cronologico:3 };
-const PLANOS_INFO = {
-  livre:       {ico:'🕊️', tit:'Livre',       sub:'no seu ritmo'},
-  ano:         {ico:'📅', tit:'1 ano',       sub:'~4 caps/dia'},
-  cronologico: {ico:'⏳', tit:'Cronológico', sub:'ordem dos fatos'}
+const ESCOPOS_INFO = {
+  biblia:{tit:'Bíblia toda'}, at:{tit:'Antigo Testamento'}, nt:{tit:'Novo Testamento'},
+  evang:{tit:'Os 4 Evangelhos'}, slpv:{tit:'Salmos e Provérbios'}
 };
-const LEIT = { key:null, plano:'livre', meta:1, iniciado:null, set:new Set(), datas:new Set(), carregado:false, migrado:false };
+const PLANOS2 = [
+  {id:'livre', ico:'🕊️', tit:'No meu ritmo',   escopo:'biblia', ordem:'canonica',    dias:0},
+  {id:'90d',   ico:'⚡',  tit:'90 dias',        escopo:'biblia', ordem:'canonica',    dias:90},
+  {id:'6m',    ico:'🗓️', tit:'6 meses',        escopo:'biblia', ordem:'canonica',    dias:182},
+  {id:'1ano',  ico:'📅', tit:'1 ano',          escopo:'biblia', ordem:'canonica',    dias:365},
+  {id:'2anos', ico:'🌱', tit:'2 anos',         escopo:'biblia', ordem:'canonica',    dias:730},
+  {id:'crono', ico:'⏳', tit:'Cronológico',    escopo:'biblia', ordem:'cronologica', dias:365},
+  {id:'nt90',  ico:'✝️', tit:'Novo Testamento',escopo:'nt',     ordem:'canonica',    dias:90},
+  {id:'slpv',  ico:'🎵', tit:'Salmos e Provérbios', escopo:'slpv', ordem:'canonica', dias:60},
+  {id:'pers',  ico:'✏️', tit:'Personalizado',  pers:true}
+];
+function _planoDef(id){ for(var i=0;i<PLANOS2.length;i++) if(PLANOS2[i].id===id) return PLANOS2[i]; return null; }
+// app antigo: só 'livre' | 'ano' | 'cronologico' (mantido pro painel e pra tela velha)
+const PLANOS_META = { livre:1, ano:4, cronologico:3 };
+const LEIT = { key:null, plano:'livre', meta:1, iniciado:null, set:new Set(), datas:new Set(), quando:{}, cfg:null,
+               carregado:false, migrado:false, verPlanos:false, pers:null };
 
 // O CRACHA vai junto em toda chamada de /api/leitura — sem ele o servidor
 // recusa (a rota ficou sem trava ate 23/09/2026 e dava pra apagar o ano de
@@ -801,34 +820,44 @@ function _ck(abbrev,cap){ return abbrev.toLowerCase()+'|'+cap; }
 function leitLido(abbrev,cap){ return LEIT.set.has(_ck(abbrev,cap)); }
 function _fmtDia(dt){ var m=dt.getMonth()+1, d=dt.getDate(); return dt.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(d<10?'0'+d:d); }
 function _hojeStr(){ return _fmtDia(new Date()); }
+function _dia(s){ var p=(s||'').split('-'); return new Date(+p[0], (+p[1]||1)-1, +p[2]||1); }       // 'AAAA-MM-DD' → data local
+function _somaDias(s,n){ var d=_dia(s); d.setDate(d.getDate()+n); return _fmtDia(d); }
+function _entreDias(a,b){ return Math.round((_dia(b)-_dia(a))/86400000); }
+function _dataBR(s){ var d=_dia(s); var M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']; return d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear(); }
+function _cfgPadrao(){ return {v:2,id:'livre',escopo:'biblia',ordem:'canonica',dias:0,inicio:_hojeStr(),base:0,marcadores:[]}; }
+function _cfg(){ if(!LEIT.cfg) LEIT.cfg=_cfgPadrao(); if(!Array.isArray(LEIT.cfg.marcadores)) LEIT.cfg.marcadores=[]; return LEIT.cfg; }
 
 function _leitCache(){ try{ return 'radar_leitura_'+(LEIT.key||'x'); }catch(e){ return 'radar_leitura_x'; } }
 function _leitSalvarCache(){
-  try{ localStorage.setItem(_leitCache(), JSON.stringify({plano:LEIT.plano,meta:LEIT.meta,iniciado:LEIT.iniciado,set:[...LEIT.set],datas:[...LEIT.datas]})); }catch(e){}
+  try{ localStorage.setItem(_leitCache(), JSON.stringify({plano:LEIT.plano,meta:LEIT.meta,iniciado:LEIT.iniciado,set:[...LEIT.set],datas:[...LEIT.datas],quando:LEIT.quando,cfg:LEIT.cfg})); }catch(e){}
 }
 function _leitLerCache(){
-  try{ var o=JSON.parse(localStorage.getItem(_leitCache())||'null'); if(o){ LEIT.plano=o.plano||'livre'; LEIT.meta=o.meta||PLANOS_META[LEIT.plano]||1; LEIT.iniciado=o.iniciado||null; LEIT.set=new Set(o.set||[]); LEIT.datas=new Set(o.datas||[]); return true; } }catch(e){}
+  try{ var o=JSON.parse(localStorage.getItem(_leitCache())||'null'); if(o){ LEIT.plano=o.plano||'livre'; LEIT.meta=o.meta||PLANOS_META[LEIT.plano]||1; LEIT.iniciado=o.iniciado||null; LEIT.set=new Set(o.set||[]); LEIT.datas=new Set(o.datas||[]); LEIT.quando=o.quando||{}; LEIT.cfg=o.cfg||null; return true; } }catch(e){}
   return false;
+}
+function _leitAplicarConfig(config){
+  if(!config) return;
+  LEIT.plano = config.plano || 'livre';
+  LEIT.meta  = config.meta_dia || PLANOS_META[LEIT.plano] || 1;
+  LEIT.iniciado = config.iniciado_em || null;
+  if(config.plano2) LEIT.cfg = config.plano2;
 }
 
 function leitCarregar(cb){
   LEIT.key = leitKey();
   _leitLerCache(); // instantâneo (offline-friendly)
   fetch('/api/leitura?user='+encodeURIComponent(LEIT.key),{headers:_cab()}).then(function(r){return r.json();}).then(function(d){
-    if(d && d.ok){
-      LEIT.plano = (d.config && d.config.plano) || 'livre';
-      LEIT.meta  = (d.config && d.config.meta_dia) || PLANOS_META[LEIT.plano] || 1;
-      LEIT.iniciado = d.config && d.config.iniciado_em || null;
-      LEIT.set = new Set();
-      LEIT.datas = new Set();
+    if(d && d.ok && !d.precisa_chave){
+      _leitAplicarConfig(d.config);
+      LEIT.set = new Set(); LEIT.datas = new Set(); LEIT.quando = {};
       (d.progresso||[]).forEach(function(p){
-        LEIT.set.add(_ck(p.livro, p.capitulo));
-        if(p.lido_em){ try{ LEIT.datas.add(_fmtDia(new Date(p.lido_em))); }catch(e){} }
+        var k=_ck(p.livro, p.capitulo); LEIT.set.add(k);
+        if(p.lido_em){ try{ var dia=_fmtDia(new Date(p.lido_em)); LEIT.datas.add(dia); LEIT.quando[k]=dia; }catch(e){} }
       });
       LEIT.carregado = true;
       _leitSalvarCache();
       leitMigrarLocal();
-    }
+    }else{ LEIT.carregado = true; }
     if(cb) cb();
   }).catch(function(){ LEIT.carregado = _leitLerCache(); if(cb) cb(); });
 }
@@ -858,10 +887,22 @@ function leitMigrarLocal(){
 function leitMarcar(abbrev,cap,estado){
   abbrev=abbrev.toLowerCase();
   var k=_ck(abbrev,cap);
-  if(estado){ LEIT.set.add(k); LEIT.datas.add(_hojeStr()); }
-  else{ LEIT.set.delete(k); }
+  if(estado){ LEIT.set.add(k); LEIT.datas.add(_hojeStr()); LEIT.quando[k]=_hojeStr(); }
+  else{ LEIT.set.delete(k); delete LEIT.quando[k]; }
   _leitSalvarCache();
   fetch('/api/leitura',{method:'POST',headers:_cab({'Content-Type':'application/json'}),body:JSON.stringify({user:LEIT.key,acao:(estado?'marcar':'desmarcar'),livro:abbrev,capitulo:cap})}).catch(function(){});
+}
+
+// manda um pedaço da configuração (plano, posição, marcador) e guarda a resposta
+function _leitEnviarCfg(parte, meta){
+  if(!LEIT.key) LEIT.key=leitKey();
+  _leitSalvarCache();
+  return fetch('/api/leitura',{method:'POST',headers:_cab({'Content-Type':'application/json'}),
+    body:JSON.stringify({user:LEIT.key,acao:'cfg',cfg:parte,meta_dia:meta||undefined})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(d && d.ok && d.config && d.config.plano2){ _leitAplicarConfig(d.config); _leitSalvarCache(); }
+      return d;
+    }).catch(function(){});
 }
 
 function leitStreak(){
@@ -873,104 +914,359 @@ function leitStreak(){
   return s;
 }
 
-// sequência de leitura conforme o plano (lista de {li,ci,abbrev,cap,nome})
-function _seqPlano(){
-  var seq=[], vistos={};
-  function pushLivro(li){
-    if(li<0 || vistos[li]) return; vistos[li]=1;
-    var b=bibData[li];
-    for(var ci=0; ci<b.chapters.length; ci++) seq.push({li:li,ci:ci,abbrev:b.abbrev.toLowerCase(),cap:ci+1,nome:b.name});
+// ── a lista de capítulos de um plano ────────────────────────────────────────
+function _idxLivro(ab){ return bibData.findIndex(function(x){return x.abbrev.toLowerCase()===ab;}); }
+function _livrosEscopo(esc){
+  var out=[], i;
+  if(esc==='at'){ for(i=0;i<39;i++) out.push(i); }
+  else if(esc==='nt'){ for(i=39;i<bibData.length;i++) out.push(i); }
+  else if(esc==='evang'){ out=['mt','mc','lc','jo'].map(_idxLivro); }
+  else if(esc==='slpv'){ out=['sl','pv'].map(_idxLivro); }
+  else { for(i=0;i<bibData.length;i++) out.push(i); }
+  return out.filter(function(x){return x>=0;});
+}
+var _seqCache={k:'',seq:null};
+function _seqPlano(cfg){
+  cfg=cfg||_cfg();
+  var chave=(cfg.escopo||'biblia')+'|'+(cfg.ordem||'canonica');
+  if(_seqCache.k===chave && _seqCache.seq) return _seqCache.seq;
+  var livros=_livrosEscopo(cfg.escopo);
+  if(cfg.ordem==='cronologica' && livros.length>4){
+    var dentro={}; livros.forEach(function(li){dentro[li]=1;});
+    var ord=[]; CHRON_LIVROS.forEach(function(ab){ var li=_idxLivro(ab); if(li>=0 && dentro[li] && ord.indexOf(li)<0) ord.push(li); });
+    livros.forEach(function(li){ if(ord.indexOf(li)<0) ord.push(li); }); // garante todos
+    livros=ord;
   }
-  if(LEIT.plano==='cronologico'){
-    CHRON_LIVROS.forEach(function(ab){ pushLivro(bibData.findIndex(function(x){return x.abbrev.toLowerCase()===ab;})); });
-    for(var i=0;i<bibData.length;i++) pushLivro(i); // anexa faltantes
-  }else{
-    for(var j=0;j<bibData.length;j++) pushLivro(j); // canônica (livre e 1 ano)
-  }
+  var seq=[];
+  livros.forEach(function(li){ var b=bibData[li]; for(var ci=0;ci<b.chapters.length;ci++) seq.push({li:li,ci:ci,abbrev:b.abbrev.toLowerCase(),cap:ci+1,nome:b.name}); });
+  _seqCache={k:chave,seq:seq};
   return seq;
 }
+function _totalEscopo(esc){ return _seqPlano({escopo:esc,ordem:'canonica'}).length; }
+function _lidosNo(seq){ var n=0; for(var i=0;i<seq.length;i++) if(leitLido(seq[i].abbrev,seq[i].cap)) n++; return n; }
 function _proxNaoLidos(n){
   var seq=_seqPlano(), out=[];
   for(var i=0;i<seq.length && out.length<n;i++){ if(!leitLido(seq[i].abbrev,seq[i].cap)) out.push(seq[i]); }
   return out;
 }
 
+// ── a conta do dia (o "inteligente") ────────────────────────────────────────
+function _calcPlano(){
+  var cfg=_cfg(), seq=_seqPlano(), hoje=_hojeStr();
+  var total=seq.length, lidos=0, lidosHoje=0, listaHojeLidos=[];
+  seq.forEach(function(x){
+    var k=_ck(x.abbrev,x.cap);
+    if(LEIT.set.has(k)){ lidos++; if(LEIT.quando[k]===hoje){ lidosHoje++; listaHojeLidos.push(x); } }
+  });
+  var r={cfg:cfg,seq:seq,total:total,lidos:lidos,lidosHoje:lidosHoje,listaHojeLidos:listaHojeLidos,faltam:total-lidos,
+         temPrazo:cfg.dias>0, fimOk:(lidos>=total)};
+  if(!r.temPrazo){ r.metaHoje=Math.max(1, Math.min(LEIT.meta||1, r.faltam)); return r; }
+  var antes=lidos-lidosHoje;                       // o que estava lido quando o dia começou
+  var decorridos=Math.max(0,_entreDias(cfg.inicio||hoje, hoje));
+  r.diaN=decorridos+1;
+  r.fim=_somaDias(cfg.inicio||hoje, cfg.dias-1);
+  r.diasRest=cfg.dias-decorridos;                  // inclui hoje
+  var base=Math.min(cfg.base||0, total);
+  r.ritmo=(total-base)/cfg.dias;                   // ritmo original do plano
+  r.metaOriginal=Math.max(1, Math.ceil(r.ritmo));
+  if(r.diasRest>0){ r.metaHoje=Math.ceil((total-antes)/r.diasRest); }
+  else { r.metaHoje=total-antes; r.prazoAcabou=true; }
+  r.metaHoje=Math.max(0, r.metaHoje);
+  var idealOntem=base + r.ritmo*Math.min(decorridos, cfg.dias);
+  r.atraso=Math.max(0, Math.floor(idealOntem+1e-9) - antes);
+  var idealHoje=base + r.ritmo*Math.min(decorridos+1, cfg.dias);
+  r.adiantado=Math.max(0, lidos - Math.ceil(idealHoje-1e-9));
+  r.empurrar=r.atraso>0 ? Math.max(1, Math.ceil(r.atraso/Math.max(r.ritmo,0.01))) : 0;
+  if(r.prazoAcabou) r.empurrar=Math.max(1, Math.ceil(r.faltam/Math.max(r.ritmo,0.01)));
+  return r;
+}
+
+// ── telas ────────────────────────────────────────────────────────────────────
 function abrirPlano(){ mostrarTela('tela-plano'); var sc=document.getElementById('pl-conteudo'); if(sc) sc.scrollTop=0;
   document.getElementById('pl-conteudo').innerHTML='<div class="pl-intro">Carregando seu progresso…</div>';
-  var render=function(){ if(!bibData){ fetch('/biblia.json').then(function(r){return r.json();}).then(function(d){bibData=d;renderPlano();}).catch(function(){renderPlano();}); } else { leitMigrarLocal(); renderPlano(); } };
-  if(!LEIT.carregado) leitCarregar(render); else render();
+  var render=function(){ if(!bibData){ fetch('/biblia.json').then(function(r){return r.json();}).then(function(d){bibData=d;leitMigrarLocal();renderPlano();}).catch(function(){renderPlano();}); } else { leitMigrarLocal(); renderPlano(); } };
+  _leitFlushPos().then(function(){ leitCarregar(render); });   // sempre busca do servidor: pode ter lido em outro aparelho
+}
+
+function _ritmoTxt(esc,dias){
+  if(!dias) return 'sem prazo';
+  var n=_totalEscopo(esc)/dias;
+  if(n>=1) return '~'+Math.ceil(n)+' cap'+(Math.ceil(n)>1?'s':'')+'/dia';
+  return '~'+Math.max(1,Math.round(n*7))+' caps/semana';
+}
+function _descPlano(cfg){
+  var def=_planoDef(cfg.id);
+  var nome=(def && !def.pers) ? def.tit : 'Plano personalizado';
+  var oque=(ESCOPOS_INFO[cfg.escopo]||ESCOPOS_INFO.biblia).tit+(cfg.ordem==='cronologica'?' · ordem dos fatos':'');
+  var tempo=cfg.dias>0 ? _duracaoTxt(cfg.dias) : 'no seu ritmo';
+  return {nome:nome, sub:oque+' · '+tempo, ico:(def?def.ico:'📖')};
+}
+function _duracaoTxt(d){
+  if(d%365===0) return (d/365)+(d===365?' ano':' anos');
+  if(d===182 || d===183) return '6 meses';
+  if(d%30===0 && d>=60) return (d/30)+' meses';
+  if(d%7===0 && d>=14) return (d/7)+' semanas';
+  return d+(d===1?' dia':' dias');
 }
 
 function escolherPlano(id){
-  if(!PLANOS_INFO[id]) return;
-  LEIT.plano=id; LEIT.meta=PLANOS_META[id]||1; _leitSalvarCache();
-  fetch('/api/leitura',{method:'POST',headers:_cab({'Content-Type':'application/json'}),body:JSON.stringify({user:LEIT.key,acao:'plano',plano:id,meta_dia:LEIT.meta})}).catch(function(){});
+  var def=_planoDef(id); if(!def) return;
+  if(def.pers){ LEIT.pers=LEIT.pers||{escopo:'biblia',ordem:'canonica',n:8,un:'meses'}; renderPlano(); setTimeout(function(){var el=document.getElementById('pl-pers'); if(el) el.scrollIntoView({block:'start',behavior:'smooth'});},50); return; }
+  _comecarPlano({id:def.id,escopo:def.escopo,ordem:def.ordem,dias:def.dias});
+}
+function _comecarPlano(p){
+  var hoje=_hojeStr();
+  var seq=_seqPlano({escopo:p.escopo,ordem:p.ordem});
+  var cfg=_cfg();
+  cfg.id=p.id; cfg.escopo=p.escopo; cfg.ordem=p.ordem; cfg.dias=p.dias; cfg.inicio=hoje; cfg.base=_lidosNo(seq);
+  LEIT.verPlanos=false; LEIT.pers=null;
+  var meta=p.dias>0 ? Math.max(1,Math.min(20,Math.ceil((seq.length-cfg.base)/p.dias))) : 1;
+  LEIT.meta=meta; LEIT.plano=(p.ordem==='cronologica'?'cronologico':(p.dias>0?'ano':'livre'));
+  _leitEnviarCfg({id:cfg.id,escopo:cfg.escopo,ordem:cfg.ordem,dias:cfg.dias,inicio:cfg.inicio,base:cfg.base}, meta).then(function(){ renderPlano(); });
+  renderPlano();
+  var sc=document.getElementById('pl-conteudo'); if(sc) sc.scrollTop=0;
+}
+function leitVerPlanos(){ LEIT.verPlanos=!LEIT.verPlanos; LEIT.pers=null; renderPlano(); }
+
+// personalizado: o tempo que a pessoa quiser
+function _persDias(){
+  var p=LEIT.pers||{}; var n=Math.max(1, parseInt(p.n,10)||1);
+  if(p.un==='data' && p.data){ return Math.max(1, _entreDias(_hojeStr(), p.data)+1); }
+  return Math.min(3650, p.un==='semanas'? n*7 : p.un==='meses'? Math.round(n*30.4) : p.un==='anos'? n*365 : n);
+}
+function persSet(campo,valor){
+  LEIT.pers=LEIT.pers||{escopo:'biblia',ordem:'canonica',n:8,un:'meses'};
+  LEIT.pers[campo]=valor;
+  if(campo==='escopo' && valor!=='biblia' && valor!=='at' && valor!=='nt') LEIT.pers.ordem='canonica';
+  if(campo==='n' || campo==='un'){ _persPrevia(); if(campo==='un') renderPlano(); return; }
+  if(campo==='data'){ LEIT.pers.un='data'; _persPrevia(); return; }
+  renderPlano();
+}
+function _persPrevia(){
+  var el=document.getElementById('pl-pers-prev'); if(!el) return;
+  var p=LEIT.pers, dias=_persDias(), seq=_seqPlano({escopo:p.escopo,ordem:p.ordem});
+  var falta=seq.length-_lidosNo(seq);
+  var porDia=falta/dias;
+  var txt=porDia>=1 ? ('<b>'+Math.ceil(porDia)+' capítulo'+(Math.ceil(porDia)>1?'s':'')+' por dia</b>')
+                    : ('<b>'+Math.max(1,Math.round(porDia*7))+' capítulos por semana</b> (menos de 1 por dia)');
+  el.innerHTML='📖 '+falta+' capítulos em '+dias+' dia'+(dias>1?'s':'')+' → '+txt+'<br><span>Termina em '+_dataBR(_somaDias(_hojeStr(),dias-1))+'</span>';
+}
+function persComecar(){
+  var p=LEIT.pers; if(!p) return;
+  _comecarPlano({id:'pers',escopo:p.escopo,ordem:p.ordem,dias:_persDias()});
+}
+
+function leitEmpurrar(n){
+  var cfg=_cfg(); if(!(cfg.dias>0)) return;
+  cfg.dias=Math.min(3650, cfg.dias+n);
+  _leitEnviarCfg({dias:cfg.dias}).then(function(){ renderPlano(); });
+  renderPlano();
+}
+function leitRecomecarHoje(){
+  var cfg=_cfg();
+  if(!confirm('Recomeçar este plano a partir de hoje? Os capítulos que você já leu continuam marcados.')) return;
+  cfg.inicio=_hojeStr(); cfg.base=_lidosNo(_seqPlano());
+  _leitEnviarCfg({inicio:cfg.inicio, base:cfg.base}).then(function(){ renderPlano(); });
   renderPlano();
 }
 
 function leitContinuar(){
   var prox=_proxNaoLidos(1)[0];
-  if(!prox){ alert('🎉 Você já leu a Bíblia inteira! Glória a Deus.'); return; }
+  if(!prox){ alert('🎉 Você terminou este plano! Glória a Deus.'); return; }
   abrirBiblia();
   setTimeout(function(){ bibMostrarVers(prox.li, prox.ci); },60);
 }
+function leitAbrirRef(ab,cap,v){
+  if(!bibData) return;
+  var li=_idxLivro(ab); if(li<0 || !bibData[li].chapters[cap-1]) return;
+  abrirBiblia();
+  setTimeout(function(){
+    bibMostrarVers(li, cap-1);
+    if(v>0) setTimeout(function(){ var el=document.getElementById('bv_'+li+'_'+(cap-1)+'_'+(v-1)); if(el){ el.scrollIntoView({block:'center'}); el.classList.add('lig-flash'); setTimeout(function(){el.classList.remove('lig-flash');},1600); } },120);
+  },60);
+}
+
+// ── onde parou: guarda o capítulo aberto (no servidor, pra outro aparelho) ──
+var _posTimer=null, _posPendente=null;
+// manda já a posição que estava esperando (ex.: saiu da Bíblia e abriu o plano)
+function _leitFlushPos(){ if(!_posPendente) return Promise.resolve(); clearTimeout(_posTimer); var p=_posPendente; _posPendente=null; return _leitEnviarCfg({pos:p}); }
+function leitSalvarPos(li,ci){
+  if(!bibData || !bibData[li]) return;
+  var cfg=_cfg(); var ab=bibData[li].abbrev.toLowerCase();
+  cfg.pos={lv:ab,c:ci+1,em:new Date().toISOString()};
+  _leitSalvarCache();
+  clearTimeout(_posTimer);
+  _posPendente={lv:ab,c:ci+1};
+  _posTimer=setTimeout(_leitFlushPos, 2500);   // só depois de parar no capítulo
+}
+
+// ── marcadores ───────────────────────────────────────────────────────────────
+function _marcIdx(ab,c,v){ var m=_cfg().marcadores; for(var i=0;i<m.length;i++) if(m[i].lv===ab && m[i].c===c && (m[i].v||0)===(v||0)) return i; return -1; }
+function leitTemMarcador(li,ci,vi){ if(!bibData||!bibData[li]) return false; return _marcIdx(bibData[li].abbrev.toLowerCase(),ci+1,vi+1)>=0; }
+function leitMarcadorToggle(li,ci,vi,btn){
+  if(!LEIT.key) LEIT.key=leitKey();
+  var ab=bibData[li].abbrev.toLowerCase(), c=ci+1, v=vi+1, cfg=_cfg();
+  var i=_marcIdx(ab,c,v);
+  if(i>=0){
+    cfg.marcadores.splice(i,1);
+    if(btn) btn.classList.remove('on');
+    _leitEnviarCfg({marcador_del:{lv:ab,c:c,v:v}});
+  }else{
+    var t=((bibData[li].chapters[ci]||[])[vi]||'').slice(0,90);
+    cfg.marcadores.unshift({lv:ab,c:c,v:v,t:t,em:_hojeStr()});
+    if(btn) btn.classList.add('on');
+    _leitEnviarCfg({marcador_add:{lv:ab,c:c,v:v,t:t}});
+  }
+  _leitSalvarCache();
+}
+function leitTirarMarcador(ab,c,v){
+  var i=_marcIdx(ab,c,v); if(i<0) return;
+  _cfg().marcadores.splice(i,1); _leitSalvarCache();
+  _leitEnviarCfg({marcador_del:{lv:ab,c:c,v:v}});
+  renderPlano();
+}
+function _nomeLivro(ab){ var li=_idxLivro(ab); return li>=0 ? bibData[li].name : ab; }
+function _esc(s){ return (s||'').toString().replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];}); }
 
 function renderPlano(){
-  if(!bibData){ document.getElementById('pl-conteudo').innerHTML='<div class="pl-intro">Não consegui carregar a Bíblia agora. Tente de novo.</div>'; return; }
-  var lidos=LEIT.set.size; var pct=Math.round(lidos/BIB_TOTAL_CAPS*100);
+  var box=document.getElementById('pl-conteudo'); if(!box) return;
+  if(!bibData){ box.innerHTML='<div class="pl-intro">Não consegui carregar a Bíblia agora. Tente de novo.</div>'; return; }
+  var cfg=_cfg(), r=_calcPlano(), d=_descPlano(cfg);
+  var pct=r.total?Math.round(r.lidos/r.total*100):0;
   var streak=leitStreak();
-  var hoje=_proxNaoLidos(LEIT.plano==='livre'?1:LEIT.meta);
-  var prox=hoje[0];
-
   var html='';
-  // seletor de plano
-  html+='<div class="pl-planos">'+['livre','ano','cronologico'].map(function(id){
-    var info=PLANOS_INFO[id], on=(LEIT.plano===id);
-    return '<button class="pl-plano-btn'+(on?' on':'')+'" onclick="escolherPlano(\''+id+'\')">'
-      +'<span class="pl-pb-ico">'+info.ico+'</span><span class="pl-pb-tit">'+info.tit+'</span><span class="pl-pb-sub">'+info.sub+'</span></button>';
-  }).join('')+'</div>';
 
-  // cabeçalho de progresso
+  // ── 1) o plano atual ──
   html+='<div class="pl-head">'
-    +'<div class="pl-head-nome">📖 Bíblia inteira</div>'
-    +'<div class="pl-head-sub">'+(LEIT.plano==='ano'?'Plano de 1 ano':(LEIT.plano==='cronologico'?'Ordem cronológica':'No seu ritmo'))+'</div>'
-    +'<div class="pl-bar"><div class="pl-fill" style="width:'+pct+'%"></div></div>'
-    +'<div class="pl-bar-txt"><span class="pl-pct">'+pct+'%</span><span class="pl-conta">'+lidos+' de '+BIB_TOTAL_CAPS+' capítulos</span></div>'
-    +'<div class="pl-stats">'
-      +'<div class="pl-stat"><b>'+streak+'</b><span>'+(streak===1?'dia seguido':'dias seguidos')+'</span></div>'
-      +'<div class="pl-stat"><b>'+lidos+'</b><span>capítulos lidos</span></div>'
-      +'<div class="pl-stat"><b>'+(BIB_TOTAL_CAPS-lidos)+'</b><span>faltam</span></div>'
-    +'</div>';
-  if(prox){
-    html+='<div class="pl-proxima"><span style="font-size:20px">👉</span><div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--sub);font-weight:700">Hoje leia</div><b>'+hoje.map(function(x){return x.nome+' '+x.cap;}).join(' · ')+'</b></div></div>';
-    html+='<button class="pl-cont-btn" onclick="leitContinuar()">▶ Continuar — '+prox.nome+' '+prox.cap+'</button>';
-  }else{
-    html+='<div class="pl-parabens">🎉 <b>Parabéns!</b><br>Você leu a Bíblia inteira. Que a Palavra continue frutificando!</div>';
+    +'<div class="pl-plano-top"><div class="pl-plano-ico">'+d.ico+'</div><div style="flex:1;min-width:0">'
+    +'<div class="pl-head-nome">'+_esc(d.nome)+'</div><div class="pl-head-sub">'+_esc(d.sub)+'</div></div>'
+    +'<button class="pl-trocar" onclick="leitVerPlanos()">'+(LEIT.verPlanos?'Fechar':'Trocar plano')+'</button></div>';
+  if(r.temPrazo){
+    html+='<div class="pl-prazo">Dia <b>'+Math.min(r.diaN,cfg.dias)+'</b> de '+cfg.dias+' · termina em <b>'+_dataBR(r.fim)+'</b></div>';
   }
+  html+='<div class="pl-bar"><div class="pl-fill" style="width:'+pct+'%"></div></div>'
+    +'<div class="pl-bar-txt"><span class="pl-pct">'+pct+'%</span><span class="pl-conta">'+r.lidos+' de '+r.total+' capítulos</span></div>';
+
+  // ── 2) a situação (em dia / atrasado / adiantado) ──
+  if(r.temPrazo && !r.fimOk){
+    if(r.prazoAcabou){
+      html+='<div class="pl-status atras">⏰ O prazo terminou e faltam <b>'+r.faltam+'</b> capítulos. Sem problema: estenda o plano e continue.</div>'
+        +'<div class="pl-ajuste"><button onclick="leitEmpurrar('+r.empurrar+')">➕ Mais '+r.empurrar+' dias</button><button onclick="leitRecomecarHoje()">↺ Recomeçar hoje</button></div>';
+    }else if(r.atraso>0){
+      html+='<div class="pl-status atras">⚠️ Você está <b>'+r.atraso+' capítulo'+(r.atraso>1?'s':'')+'</b> atrás. Recalculei: para terminar em '+_dataBR(r.fim)+', leia <b>'+r.metaHoje+' por dia</b>'+(r.metaHoje!==r.metaOriginal?' (era '+r.metaOriginal+')':'')+'.</div>'
+        +'<div class="pl-ajuste"><button onclick="leitEmpurrar('+r.empurrar+')">📆 Empurrar o fim '+r.empurrar+' dia'+(r.empurrar>1?'s':'')+' (mantém '+r.metaOriginal+'/dia)</button></div>';
+    }else if(r.adiantado>0){
+      html+='<div class="pl-status adiant">🚀 Você está <b>'+r.adiantado+' capítulo'+(r.adiantado>1?'s':'')+'</b> adiantado. Muito bem!</div>';
+    }else{
+      html+='<div class="pl-status emdia">✓ Em dia com o plano</div>';
+    }
+  }
+
+  // ── 3) leitura de hoje ──
+  if(r.fimOk){
+    html+='<div class="pl-parabens">🎉 <b>Parabéns!</b><br>Você leu '+_esc((ESCOPOS_INFO[cfg.escopo]||ESCOPOS_INFO.biblia).tit)+' inteira. Que a Palavra continue frutificando!</div>';
+  }else{
+    var falta=Math.max(0, r.metaHoje - r.lidosHoje);
+    var lista=r.listaHojeLidos.slice(0);
+    if(r.temPrazo) lista=lista.concat(_proxNaoLidos(falta)); else lista=lista.concat(_proxNaoLidos(1));
+    html+='<div class="pl-sec" style="margin-top:16px">Leitura de hoje'+(r.temPrazo?' · '+Math.min(r.lidosHoje,r.metaHoje)+' de '+r.metaHoje:'')+'</div><div class="pl-hoje">';
+    lista.forEach(function(x){
+      var lido=leitLido(x.abbrev,x.cap);
+      html+='<button class="pl-hoje-cap'+(lido?' lido':'')+'" onclick="leitAbrirRef(\''+x.abbrev+'\','+x.cap+',0)">'+(lido?'✓ ':'')+_esc(x.nome)+' '+x.cap+'</button>';
+    });
+    html+='</div>';
+    if(r.temPrazo && falta===0 && r.lidosHoje>0) html+='<div class="pl-feito">✓ Leitura de hoje concluída! Se quiser, adiante amanhã.</div>';
+    var prox=_proxNaoLidos(1)[0];
+    if(prox) html+='<button class="pl-cont-btn" onclick="leitContinuar()">▶ Continuar — '+_esc(prox.nome)+' '+prox.cap+'</button>';
+  }
+  // onde parou (último capítulo aberto, em qualquer aparelho)
+  if(cfg.pos && cfg.pos.lv){
+    var p1=_proxNaoLidos(1)[0];
+    if(!p1 || p1.abbrev!==cfg.pos.lv || p1.cap!==cfg.pos.c){
+      html+='<button class="pl-parou" onclick="leitAbrirRef(\''+_esc(cfg.pos.lv)+'\','+cfg.pos.c+',0)">📍 Último capítulo aberto: <b>'+_esc(_nomeLivro(cfg.pos.lv))+' '+cfg.pos.c+'</b> <span>abrir ›</span></button>';
+    }
+  }
+  html+='<div class="pl-stats">'
+      +'<div class="pl-stat"><b>'+streak+'</b><span>'+(streak===1?'dia seguido':'dias seguidos')+'</span></div>'
+      +'<div class="pl-stat"><b>'+r.lidos+'</b><span>capítulos lidos</span></div>'
+      +'<div class="pl-stat"><b>'+r.faltam+'</b><span>faltam</span></div>'
+    +'</div>';
   html+='</div>';
 
-  // visão geral por livro
+  // ── 4) escolher outro plano ──
+  if(LEIT.verPlanos || LEIT.pers){
+    html+='<div class="pl-sec">Escolha um plano</div><div class="pl-planos2">'+PLANOS2.map(function(p){
+      var on=(cfg.id===p.id && !LEIT.pers) || (p.pers && LEIT.pers);
+      var sub=p.pers ? 'você escolhe o tempo' : (ESCOPOS_INFO[p.escopo].tit+(p.ordem==='cronologica'?' · cronológica':'')+' · '+_ritmoTxt(p.escopo,p.dias));
+      return '<button class="pl-plano-btn'+(on?' on':'')+'" onclick="escolherPlano(\''+p.id+'\')">'
+        +'<span class="pl-pb-ico">'+p.ico+'</span><span class="pl-pb-tit">'+p.tit+'</span><span class="pl-pb-sub">'+sub+'</span></button>';
+    }).join('')+'</div>'
+    +'<div class="pl-nota">Trocar de plano não apaga nada: os capítulos já lidos continuam marcados e contam no plano novo.</div>';
+  }
+  if(LEIT.pers){
+    var P=LEIT.pers;
+    var bt=function(campo,val,txt){ return '<button class="pl-op'+(P[campo]===val?' on':'')+'" onclick="persSet(\''+campo+'\',\''+val+'\')">'+txt+'</button>'; };
+    html+='<div class="pl-pers" id="pl-pers"><div class="pl-pers-tit">✏️ Monte o seu plano</div>'
+      +'<div class="pl-pers-lbl">O que ler</div><div class="pl-ops">'
+        +bt('escopo','biblia','Bíblia toda')+bt('escopo','at','Antigo Test.')+bt('escopo','nt','Novo Test.')+bt('escopo','evang','Evangelhos')+bt('escopo','slpv','Salmos e Provérbios')
+      +'</div>';
+    if(P.escopo==='biblia'||P.escopo==='at'||P.escopo==='nt'){
+      html+='<div class="pl-pers-lbl">Ordem</div><div class="pl-ops">'+bt('ordem','canonica','Como na Bíblia')+bt('ordem','cronologica','Ordem dos fatos')+'</div>';
+    }
+    html+='<div class="pl-pers-lbl">Em quanto tempo</div><div class="pl-tempo">'
+      +'<input type="number" min="1" max="3650" inputmode="numeric" value="'+(parseInt(P.n,10)||1)+'" oninput="persSet(\'n\',this.value)"'+(P.un==='data'?' disabled':'')+'>'
+      +'<select onchange="persSet(\'un\',this.value)">'
+        +['dias','semanas','meses','anos'].map(function(u){return '<option value="'+u+'"'+(P.un===u?' selected':'')+'>'+u+'</option>';}).join('')
+        +'<option value="data"'+(P.un==='data'?' selected':'')+'>até uma data</option>'
+      +'</select></div>';
+    if(P.un==='data'){
+      html+='<div class="pl-tempo"><input type="date" min="'+_somaDias(_hojeStr(),1)+'" value="'+(P.data||_somaDias(_hojeStr(),90))+'" onchange="persSet(\'data\',this.value)"></div>';
+      if(!P.data) P.data=_somaDias(_hojeStr(),90);
+    }
+    html+='<div class="pl-pers-prev" id="pl-pers-prev"></div>'
+      +'<button class="pl-cont-btn" onclick="persComecar()">Começar este plano</button></div>';
+  }
+
+  // ── 5) marcadores ──
+  var M=cfg.marcadores||[];
+  html+='<div class="pl-sec">🔖 Meus marcadores'+(M.length?' · '+M.length:'')+'</div>';
+  if(!M.length){
+    html+='<div class="pl-nota">Na Bíblia, toque no 🔖 ao lado de um versículo para guardar. Ele aparece aqui, em qualquer aparelho.</div>';
+  }else{
+    html+='<div class="pl-marcs">'+M.map(function(m){
+      return '<div class="pl-marc"><button class="pl-marc-ir" onclick="leitAbrirRef(\''+_esc(m.lv)+'\','+m.c+','+(m.v||0)+')">'
+        +'<b>'+_esc(_nomeLivro(m.lv))+' '+m.c+(m.v?':'+m.v:'')+'</b><span>'+_esc(m.t||'')+'</span></button>'
+        +'<button class="pl-marc-x" title="Tirar marcador" onclick="leitTirarMarcador(\''+_esc(m.lv)+'\','+m.c+','+(m.v||0)+')">✕</button></div>';
+    }).join('')+'</div>';
+  }
+
+  // ── 6) avanço por livro (só os livros do plano) ──
   html+='<div class="pl-sec">Avanço por livro</div><div class="pl-livros">';
-  bibData.forEach(function(b,li){
-    var ab=b.abbrev.toLowerCase(), tot=b.chapters.length, n=0;
+  var vistos={};
+  r.seq.forEach(function(x){ if(vistos[x.li]) return; vistos[x.li]=1;
+    var b=bibData[x.li], ab=x.abbrev, tot=b.chapters.length, n=0;
     for(var ci=1;ci<=tot;ci++){ if(leitLido(ab,ci)) n++; }
     var lp=Math.round(n/tot*100), full=(n===tot);
-    html+='<div class="pl-livro-row'+(full?' full':'')+'" onclick="planoAbrirLivro('+li+')">'
+    html+='<div class="pl-livro-row'+(full?' full':'')+'" onclick="planoAbrirLivro('+x.li+')">'
       +'<div class="pl-lr-nome">'+(full?'✓ ':'')+b.name+'</div>'
       +'<div class="pl-lr-bar"><div class="pl-lr-fill" style="width:'+lp+'%"></div></div>'
       +'<div class="pl-lr-cnt">'+n+'/'+tot+'</div></div>';
   });
   html+='</div>';
-  html+='<div class="pl-acts"><button class="pl-act" onclick="compartilharPlano()">📤 Compartilhar progresso</button></div>';
+  html+='<div class="pl-acts"><button class="pl-act" onclick="compartilharPlano()">📤 Compartilhar progresso</button>'
+    +(r.temPrazo?'<button class="pl-act" onclick="leitRecomecarHoje()">↺ Recomeçar hoje</button>':'')+'</div>';
 
-  document.getElementById('pl-conteudo').innerHTML=html;
+  box.innerHTML=html;
+  if(LEIT.pers) _persPrevia();
 }
 
 function planoAbrirLivro(li){ abrirBiblia(); setTimeout(function(){ bibMostrarCaps(li); },60); }
 
 function compartilharPlano(){
-  var lidos=LEIT.set.size, pct=Math.round(lidos/BIB_TOTAL_CAPS*100), streak=leitStreak();
-  var txt='📖 Meu plano de leitura da Bíblia (App RADAR)\n\n✅ '+lidos+' de '+BIB_TOTAL_CAPS+' capítulos ('+pct+'%)\n🔥 '+streak+' '+(streak===1?'dia seguido':'dias seguidos')+'\n\nLeia a Bíblia todo dia também:\nhttps://radar-atual.vercel.app';
+  var r=bibData?_calcPlano():{lidos:LEIT.set.size,total:BIB_TOTAL_CAPS};
+  var pct=r.total?Math.round(r.lidos/r.total*100):0, streak=leitStreak();
+  var nome=bibData?_descPlano(_cfg()).nome:'Plano de leitura';
+  var txt='📖 Meu plano de leitura da Bíblia (App RADAR)\n'+nome+'\n\n✅ '+r.lidos+' de '+r.total+' capítulos ('+pct+'%)\n🔥 '+streak+' '+(streak===1?'dia seguido':'dias seguidos')+'\n\nLeia a Bíblia todo dia também:\nhttps://radar-atual.vercel.app';
   if(navigator.share){ navigator.share({title:'Meu progresso na Bíblia',text:txt}).catch(function(){}); }
   else { try{ navigator.clipboard.writeText(txt); alert('Progresso copiado! 📋'); }catch(e){ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank'); } }
 }
@@ -1933,9 +2229,16 @@ function toggleCapLido(li,ci){
   if(typeof leitMarcar==='function') leitMarcar(ab,cap,novo);
   var box=document.getElementById('capmark_'+li+'_'+ci);
   if(box){ box.className='bib-capmark'+(novo?'':' nao'); box.querySelector('.cm-txt').textContent=novo?'✓ Capítulo marcado como lido':'Já leu este capítulo?'; box.querySelector('.cm-btn').textContent=novo?'Desmarcar':'Marcar como lido'; }
+  // plano de leitura: depois de marcar, oferece o próximo capítulo do plano
+  var velho=document.getElementById('cm-prox'); if(velho) velho.remove();
+  if(novo && box && typeof _proxNaoLidos==='function' && bibData){
+    var px=_proxNaoLidos(1)[0];
+    if(px){ var bt=document.createElement('button'); bt.id='cm-prox'; bt.className='cm-btn cm-prox'; bt.textContent='Próximo do plano: '+px.nome+' '+px.cap+' ›'; bt.onclick=function(){ bibMostrarVers(px.li,px.ci); }; box.appendChild(bt); }
+  }
 }
 function bibMostrarVers(livIdx,capIdx){
   bibLevel='vers'; bibLivroIdx=livIdx; bibCapIdx=capIdx; salvarPos();
+  if(typeof leitSalvarPos==='function') leitSalvarPos(livIdx,capIdx);
   bibMarcados[`${livIdx}_${capIdx}`]=true;
   localStorage.setItem('bib_marcados',JSON.stringify(bibMarcados));
   const liv=bibData[livIdx]; const cap=liv.chapters[capIdx];
@@ -1943,7 +2246,7 @@ function bibMostrarVers(livIdx,capIdx){
   let html=_capMarkHTML(livIdx,capIdx,liv.abbrev.toLowerCase())+'<div class="bib-vers-wrap">';
   cap.forEach((v,vi)=>{
     const mk=bibMarcados[`v_${livIdx}_${capIdx}_${vi}`];
-    html+=`<div class="bib-verso ${mk?'marcado':''}" id="bv_${livIdx}_${capIdx}_${vi}" onclick="toggleVers(${livIdx},${capIdx},${vi},this)"><span class="bib-vers-num">${vi+1}</span><span class="bib-vers-txt">${v}</span><button class="bib-link-btn" title="Versículos ligados" onclick="event.stopPropagation();verLigados(${livIdx},${capIdx},${vi})">🔗</button></div><div class="bib-lig" id="lig_${livIdx}_${capIdx}_${vi}"></div>`;
+    html+=`<div class="bib-verso ${mk?'marcado':''}" id="bv_${livIdx}_${capIdx}_${vi}" onclick="toggleVers(${livIdx},${capIdx},${vi},this)"><span class="bib-vers-num">${vi+1}</span><span class="bib-vers-txt">${v}</span><button class="bib-marc-btn${(typeof leitTemMarcador==='function'&&leitTemMarcador(livIdx,capIdx,vi))?' on':''}" title="Marcador" onclick="event.stopPropagation();leitMarcadorToggle(${livIdx},${capIdx},${vi},this)">🔖</button><button class="bib-link-btn" title="Versículos ligados" onclick="event.stopPropagation();verLigados(${livIdx},${capIdx},${vi})">🔗</button></div><div class="bib-lig" id="lig_${livIdx}_${capIdx}_${vi}"></div>`;
   });
   document.getElementById('bib-body').innerHTML=html+'</div>';
   document.getElementById('bib-body').scrollTop=0;
