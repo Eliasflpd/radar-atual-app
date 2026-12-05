@@ -83,7 +83,7 @@ h1 em{color:var(--ouro);font-style:italic}
   function $(s){return document.querySelector(s);}
   function h(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function feito(n){return st.feitos.indexOf(n)>=0;}
-  var app=$('#app'), falando=false;
+  var app=document.getElementById('app'), falando=false;
   function pararVoz(){try{speechSynthesis.cancel();}catch(e){} falando=false; var b=document.querySelector('.ouvir.on'); if(b){b.classList.remove('on');b.textContent='🔊 Ouvir';}}
 
   function inicio(){
@@ -127,15 +127,15 @@ h1 em{color:var(--ouro);font-style:italic}
       (feito(n)?'<div class="feito-msg">✓ Você já leu este dia.</div>':'<button class="btn-ouro" id="terminei">Terminei a leitura de hoje ✓</button>')+
       '<div class="nav2">'+(n>1?'<button data-dia="'+(n-1)+'">← Dia '+(n-1)+'</button>':'')+'<button id="todos">Todos os dias</button>'+(n<P.dias.length?'<button data-dia="'+(n+1)+'">Dia '+(n+1)+' →</button>':'')+'</div>';
     window.scrollTo(0,0);
-    var t=$('#terminei'); if(t) t.onclick=function(){
+    var t=document.getElementById('terminei'); if(t) t.onclick=function(){
       if(!feito(n)) st.feitos.push(n);
       if(n>=st.atual) st.atual=Math.min(n+1,P.dias.length);
       salva(); t.outerHTML='<div class="feito-msg">✓ Lido! Até amanhã. A história continua no dia '+Math.min(n+1,P.dias.length)+'.</div>';
     };
-    $('#ouvir').onclick=function(){
+    document.getElementById('ouvir').onclick=function(){
       var b=this; if(falando){pararVoz();return;}
       if(!('speechSynthesis' in window)){b.textContent='Sem voz neste aparelho';return;}
-      var u=new SpeechSynthesisUtterance(textoPuro($('#leitura'))); u.lang='pt-BR'; u.rate=0.95;
+      var u=new SpeechSynthesisUtterance(textoPuro(document.getElementById('leitura'))); u.lang='pt-BR'; u.rate=0.95;
       var vs=speechSynthesis.getVoices().filter(function(v){return /pt[-_]BR/i.test(v.lang);}); if(vs.length) u.voice=vs[0];
       u.onend=pararVoz; speechSynthesis.speak(u); falando=true; b.classList.add('on'); b.textContent='⏸ Parar';
     };
@@ -147,9 +147,9 @@ h1 em{color:var(--ouro);font-style:italic}
     if(e.target.id==='outros'){location.href='/?abrir=plano';}
   });
   window.addEventListener('popstate',function(){var m=/#dia-(\d+)/.exec(location.hash); if(m) dia(+m[1],false); else inicio();});
-  $('#voltar').onclick=function(){ if(/#dia-/.test(location.hash)){history.length>1?history.back():inicio();return;} if(history.length>1)history.back(); else location.href='/'; };
+  document.getElementById('voltar').onclick=function(){ if(/#dia-/.test(location.hash)){history.length>1?history.back():inicio();return;} if(history.length>1)history.back(); else location.href='/'; };
   function tam(dx){esc=Math.max(.85,Math.min(1.6,Math.round((esc+dx)*100)/100)); document.documentElement.style.setProperty('--esc',esc); try{localStorage.setItem('planoNA.esc',esc);}catch(e){}}
-  $('#menos').onclick=function(){tam(-.1);}; $('#mais').onclick=function(){tam(.1);};
+  document.getElementById('menos').onclick=function(){tam(-.1);}; document.getElementById('mais').onclick=function(){tam(.1);};
 
   Promise.all([fetch('plano.json',{cache:'no-cache'}).then(function(r){return r.json();}), fetch('/biblia.json').then(function(r){return r.json();})])
     .then(function(r){P=r[0]; BIB=r[1]; var m=/#dia-(\d+)/.exec(location.hash); if(m) dia(+m[1],false); else inicio();})
