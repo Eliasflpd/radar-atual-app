@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O Chamado Começa Antes — Mensagens para Pregar</title>
+<style>
+  :root{
+    --branco:#ffffff;
+    --texto:#1c2230;
+    --navy:#0f3d5c;
+    --teal:#0f6d78;
+    --dourado:#a9791c;
+    --vinho:#8a1c1c;
+  }
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  html{font-size:17px}
+  body{
+    margin:0 auto;max-width:820px;background:var(--branco);color:var(--texto);
+    font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.7;
+    padding:16px 13px calc(46px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .voltar{
+    display:inline-block;margin:0 0 14px;background:#1c2230;color:#fff;border:none;
+    border-radius:999px;padding:9px 17px;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;
+  }
+  .selo{text-align:center;color:var(--teal);font-size:.82rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
+  h1{
+    font-family:Georgia,'Times New Roman',serif;text-align:center;color:var(--navy);
+    font-size:2rem;line-height:1.2;font-weight:800;margin:2px 0 4px;
+  }
+  .ref{text-align:center;color:var(--dourado);font-weight:800;font-size:1.15rem;margin-bottom:16px}
+  .divisor{height:3px;width:64px;background:var(--dourado);border-radius:3px;margin:0 auto 22px}
+  .intro{
+    background:#f2f7f8;border:1px solid #d5e6e8;border-radius:14px;
+    padding:16px 16px;margin-bottom:22px;
+  }
+  .intro p{margin:0 0 12px}
+  .intro p:last-child{margin:0}
+  .amago{
+    background:var(--navy);color:#fff;border-radius:14px;padding:16px 16px;margin:0 0 26px;text-align:center;
+    font-family:Georgia,serif;font-size:1.2rem;line-height:1.45;font-weight:700;
+  }
+  .amago small{display:block;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:.75rem;letter-spacing:3px;color:#f0d9a0;margin-bottom:6px}
+  p{font-size:1.12rem;margin:0 0 16px;text-align:justify;text-justify:inter-word}
+  strong{color:var(--vinho);font-weight:800}
+  em{color:var(--navy);font-style:italic}
+  .gr{font-style:normal;font-weight:800;color:var(--teal)}
+  h2.sec{
+    font-family:Georgia,serif;text-align:center;color:var(--navy);
+    font-size:1.28rem;font-weight:800;line-height:1.35;
+    margin:30px 0 14px;padding-top:18px;border-top:1px solid #e8e8ee;
+  }
+  h2.sec .num{
+    display:inline-block;background:var(--navy);color:#fff;border-radius:50%;
+    width:1.7em;height:1.7em;line-height:1.7em;font-size:.85rem;margin-right:6px;font-family:inherit;
+  }
+  ul{list-style:none;margin:0 0 16px;padding:0}
+  ul li{position:relative;padding:0 0 0 22px;margin:0 0 10px;font-size:1.1rem;text-align:left}
+  ul li::before{content:"◆";color:var(--dourado);position:absolute;left:2px;top:0}
+  .final{
+    background:#fbf6ea;border:2px solid #ecd9ad;border-radius:16px;
+    padding:18px 16px;margin-top:24px;
+  }
+  .final h2.sec{margin-top:0;border-top:none;padding-top:0}
+  .notas{
+    background:#f6f6f9;border:1px solid #e2e2ea;border-radius:14px;padding:14px 16px;margin-top:24px;font-size:.98rem;
+  }
+  .notas h3{margin:0 0 8px;color:var(--navy);font-family:Georgia,serif;font-size:1.05rem}
+  .notas p,.notas li{font-size:.98rem;text-align:left}
+  .capa-wrap{position:relative;margin:0 -13px -38px;border-radius:18px 18px 0 0;overflow:hidden}
+  .capa-wrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.92) 80%,#fff 100%);pointer-events:none}
+  .capa-top{display:block;width:100%}
+  .capa-wrap + h1{position:relative;z-index:1}
+  .fonte{text-align:center;color:#6b7280;font-size:.82rem;margin-bottom:12px}
+  .assinatura{text-align:center;color:var(--teal);font-size:.9rem;font-weight:800;letter-spacing:2px;margin-top:26px}
+  .marca{font-size:.92rem;color:#8a6a1c;font-style:italic;font-weight:700;text-align:left;margin:4px 0 10px}
+  .resp{background:#fff;border:2px dashed #d9b968;border-radius:14px;padding:12px 14px;margin:0 0 16px}
+  .resp p{text-align:left;margin:0 0 10px}
+  .resp b{color:var(--teal)}
+</style>
+</head>
+<body>
+  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/biblioteca/mensagens/'}">← Mensagens para Pregar</button>
+  <div class="capa-wrap"><img class="capa-top" src="capas/o-chamado-comeca-antes-titulo.jpg?v=1" alt="O Chamado Começa Antes — Rute 4 · Mateus 1" onerror="this.parentNode.remove()"></div>
+  <h1>O Chamado Começa Antes</h1>
+  <div class="ref">Gênesis 19:29,36-37 · Deuteronômio 23:3 · Rute 4:13-22 · Mateus 1:5-6 · Efésios 1:4</div>
+  <div class="fonte">Mensagem curta · cerca de 20 minutos · tema de um recorte de “eversomcdr”</div>
+  <div class="divisor"></div>
+
+  <!-- TRECHO ORIGINAL (05/12/2026, pedido do Elias: ouvir o tom de voz do pregador do vídeo) -->
+  <div class="recorte" style="margin:14px 0 18px;padding:12px 14px;border:1px solid rgba(201,150,46,.55);border-radius:12px;background:rgba(201,150,46,.08)">
+    <div style="font:800 13px/1.3 system-ui,sans-serif;letter-spacing:.4px;margin-bottom:8px">🎙️ OUÇA O TRECHO ORIGINAL <span style="font-weight:600;opacity:.8">· eversomcdr</span></div>
+    <audio controls preload="none" src="audio/o-chamado-comeca-antes.mp3" style="width:100%;height:40px"></audio>
+    <div style="font:500 13px/1.4 system-ui,sans-serif;margin-top:6px;opacity:.85">Recorte do vídeo que inspirou esta mensagem. <a href="https://www.facebook.com/reel/1773051897298930" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Ver no Facebook ↗</a></div>
+  </div>
+
+  <div class="intro">
+    <p>Belém. Um velho profeta derrama azeite sobre a cabeça de um menino ruivo, o caçula de oito irmãos, que acabou de chegar do pasto cheirando a ovelha. <em>“E desde aquele dia em diante o Espírito do SENHOR se apoderou de Davi”</em> (1Sm 16:13).</p>
+    <p>Todo mundo acha que o chamado de Davi começou ali, no azeite. Mas não começou.</p>
+    <p>Começou séculos antes, numa noite de fogo sobre Sodoma, com um homem orando no alto de um monte.</p>
+  </div>
+
+  <div class="amago"><small>ÂMAGO</small>O seu chamado não começa no dia em que você foi ungido; começa no coração de Deus e passa até pelos capítulos mais tristes da sua família.</div>
+
+  <h2 class="sec"><span class="num">1</span>🔥 A Oração Sobre Sodoma</h2>
+  <p>Abraão intercedeu por Sodoma (Gn 18). A cidade foi destruída, mas a Bíblia diz: <em>“<strong>lembrou-se Deus de Abraão</strong>, e tirou Ló do meio da destruição”</em> (Gn 19:29).</p>
+  <p>Agora siga a corrente. Se Ló morre em Sodoma, não nasce Moabe, o filho de uma das filhas dele (19:37). Sem Moabe, não existe Rute, a moabita. Sem Rute, não há casamento com Boaz. Sem Boaz e Rute, não nasce Obede. Sem Obede, não há Jessé. Sem Jessé, não há Davi. E sem Davi, não vem o Filho de Davi.</p>
+  <p>Uma oração de Abraão, num dos dias mais tristes da Bíblia, estava abrindo caminho para o rei e para o Messias.</p>
+
+  <h2 class="sec"><span class="num">2</span>🚫 A Lei Disse: Não Entra</h2>
+  <p>Moabe nasceu de uma história vergonhosa, e a Lei foi dura: <em>“Nenhum amonita nem moabita entrará na congregação do SENHOR; nem ainda a sua décima geração”</em> (Dt 23:3).</p>
+  <p>Mas uma moça moabita, viúva e pobre, disse a Noemi: <em>“o teu povo é o meu povo, o teu Deus é o meu Deus”</em> (Rt 1:16). E Deus a colocou dentro da história. Mateus abre o Novo Testamento com a genealogia de Jesus e escreve o nome dela: <em>“Boaz gerou de <strong>Rute</strong> a Obede; Obede gerou a Jessé; e Jessé gerou ao rei <strong>Davi</strong>”</em> (Mt 1:5-6).</p>
+  <p>A Lei disse “não entra”. <strong>A graça disse: “Rute, entra”.</strong></p>
+
+  <h2 class="sec"><span class="num">3</span>🏠 Davi Sabia de Onde Vinha</h2>
+  <p>Anos depois, perseguido por Saul, Davi precisou esconder os pais em algum lugar seguro. Sabe onde ele os levou? A <strong>Moabe</strong>. <em>“Deixa estar meu pai e minha mãe convosco”</em>, pediu ao rei de Moabe (1Sm 22:3-4). A bisavó dele era de lá.</p>
+  <p>O passado que a Lei rejeitava virou abrigo para a família do ungido. Deus não apaga a sua história: ele a usa.</p>
+  <p>E Paulo diz que isso vale para nós: Deus <em>“nos elegeu nele <strong>antes da fundação do mundo</strong>”</em> (Ef 1:4). Antes de você nascer, antes da família errar, antes de alguém dizer “esse aí não entra”, Deus já tinha um propósito.</p>
+
+  <div class="final">
+    <h2 class="sec"><span class="num">✦</span>🔥 Fecho: Agora Pregue</h2>
+    <p class="marca">[Baixe a voz.]</p>
+    <p>Tem gente aqui que acha que não tem chamado por causa da família de onde veio, do passado, da vergonha. Alguém já disse a você: “esse aí não entra, esse aí não serve”.</p>
+    <p class="marca">[Comece a subir.]</p>
+    <p>No dia de Pentecostes, o Espírito Santo desceu sobre pescadores sem estudo, sobre gente que tinha negado Jesus, sobre mulheres que ninguém ouvia, e eles pregaram! Pedro, o que tinha negado, levantou-se e anunciou: <em>“a promessa vos diz respeito… e a <strong>todos os que estão longe</strong>”</em> (At 2:39)! O Deus que pôs Rute na genealogia de Jesus vai pôr você no altar!</p>
+    <p class="marca">[Peça à igreja que fique de pé.]</p>
+    <p>Fique de pé! Eu falo e a igreja responde:</p>
+    <div class="resp">
+      <p><b>Pregador:</b> “A Lei disse: não entra…”<br><b>Igreja:</b> <strong>“A graça disse: entra!”</strong></p>
+      <p class="marca">[Mais alto.]</p>
+      <p><b>Pregador:</b> “O meu chamado…”<br><b>Igreja:</b> <strong>“Começou no coração de Deus!”</strong></p>
+      <p><b>Pregador:</b> “Deus nos elegeu…”<br><b>Igreja:</b> <strong>“Antes da fundação do mundo!”</strong></p>
+      <p class="marca">[No auge.]</p>
+      <p><b>Pregador:</b> “A promessa é…”<br><b>Igreja:</b> <strong>“Para todos os que estão longe!”</strong></p>
+    </div>
+    <p class="marca">[Clamor.]</p>
+    <p>Levanta os chamados desta igreja, Senhor!</p>
+    <ul>
+      <li>Quem foi rejeitado, <strong>a graça te põe para dentro!</strong></li>
+      <li>Quem tem vergonha da própria história, <strong>Deus vai usar até ela!</strong></li>
+      <li>Quem duvida do chamado, <strong>ele começou antes de você nascer!</strong></li>
+      <li>Quem quer o fogo, <strong>o Espírito desce sobre os que ninguém escolheria!</strong></li>
+    </ul>
+    <p>Levante as mãos e diga com a igreja inteira: <strong>“Deus me chamou antes de eu nascer!”</strong></p>
+    <p class="marca">[A banda entra suave. Ore pelos que vierem à frente.]</p>
+  </div>
+
+  <div class="notas">
+    <h3>📝 Notas para quem vai pregar</h3>
+    <ul>
+      <li><strong>Textos:</strong> Gênesis 18:16-33 e 19:29-38; Deuteronômio 23:3; Rute 1:16 e 4:13-22; 1 Samuel 16:1-13 e 22:3-4; Mateus 1:5-6; Efésios 1:4; Jeremias 1:5; Atos 2:39.</li>
+      <li><strong>De onde veio o tema:</strong> um recorte de “eversomcdr”: “o chamado de Davi não começa no azeite… começa no coração de Deus”, com a corrente de Ló até Davi e o contraste entre Dt 23:3 e Mt 1:5.</li>
+      <li><strong>Fatos para conferir:</strong> Rute era bisavó de Davi (Rt 4:17). A ligação entre a ascendência moabita e o pedido de abrigo em 1Sm 22:3-4 é observação de muitos comentaristas; o texto não explica o motivo.</li>
+      <li><strong>Tempo:</strong> cerca de 20 minutos.</li>
+    </ul>
+  </div>
+
+  <script src="_leitura.js?v=5" defer></script>
+  <script src="_memorizar.js?v=1" defer></script>
+  <script src="_lupa.js?v=4" defer></script>
+  <script src="_refs.js" defer></script>
+<script src="/_uso.js?v=1" defer></script>
+<script src="/_pregado.js?v=2" defer></script>
+</body>
+</html>
