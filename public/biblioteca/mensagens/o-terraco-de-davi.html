@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O Terraço de Davi — Mensagens para Pregar</title>
+<style>
+  :root{
+    --branco:#ffffff;
+    --texto:#1c2230;
+    --navy:#0f3d5c;
+    --teal:#0f6d78;
+    --dourado:#a9791c;
+    --vinho:#8a1c1c;
+  }
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  html{font-size:17px}
+  body{
+    margin:0 auto;max-width:820px;background:var(--branco);color:var(--texto);
+    font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.7;
+    padding:16px 13px calc(46px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .voltar{
+    display:inline-block;margin:0 0 14px;background:#1c2230;color:#fff;border:none;
+    border-radius:999px;padding:9px 17px;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;
+  }
+  .selo{text-align:center;color:var(--teal);font-size:.82rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
+  h1{
+    font-family:Georgia,'Times New Roman',serif;text-align:center;color:var(--navy);
+    font-size:2rem;line-height:1.2;font-weight:800;margin:2px 0 4px;
+  }
+  .ref{text-align:center;color:var(--dourado);font-weight:800;font-size:1.15rem;margin-bottom:16px}
+  .divisor{height:3px;width:64px;background:var(--dourado);border-radius:3px;margin:0 auto 22px}
+  .intro{
+    background:#f2f7f8;border:1px solid #d5e6e8;border-radius:14px;
+    padding:16px 16px;margin-bottom:22px;
+  }
+  .intro p{margin:0 0 12px}
+  .intro p:last-child{margin:0}
+  .amago{
+    background:var(--navy);color:#fff;border-radius:14px;padding:16px 16px;margin:0 0 26px;text-align:center;
+    font-family:Georgia,serif;font-size:1.2rem;line-height:1.45;font-weight:700;
+  }
+  .amago small{display:block;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:.75rem;letter-spacing:3px;color:#f0d9a0;margin-bottom:6px}
+  p{font-size:1.12rem;margin:0 0 16px;text-align:justify;text-justify:inter-word}
+  strong{color:var(--vinho);font-weight:800}
+  em{color:var(--navy);font-style:italic}
+  .gr{font-style:normal;font-weight:800;color:var(--teal)}
+  h2.sec{
+    font-family:Georgia,serif;text-align:center;color:var(--navy);
+    font-size:1.28rem;font-weight:800;line-height:1.35;
+    margin:30px 0 14px;padding-top:18px;border-top:1px solid #e8e8ee;
+  }
+  h2.sec .num{
+    display:inline-block;background:var(--navy);color:#fff;border-radius:50%;
+    width:1.7em;height:1.7em;line-height:1.7em;font-size:.85rem;margin-right:6px;font-family:inherit;
+  }
+  ul{list-style:none;margin:0 0 16px;padding:0}
+  ul li{position:relative;padding:0 0 0 22px;margin:0 0 10px;font-size:1.1rem;text-align:left}
+  ul li::before{content:"◆";color:var(--dourado);position:absolute;left:2px;top:0}
+  .final{
+    background:#fbf6ea;border:2px solid #ecd9ad;border-radius:16px;
+    padding:18px 16px;margin-top:24px;
+  }
+  .final h2.sec{margin-top:0;border-top:none;padding-top:0}
+  .notas{
+    background:#f6f6f9;border:1px solid #e2e2ea;border-radius:14px;padding:14px 16px;margin-top:24px;font-size:.98rem;
+  }
+  .notas h3{margin:0 0 8px;color:var(--navy);font-family:Georgia,serif;font-size:1.05rem}
+  .notas p,.notas li{font-size:.98rem;text-align:left}
+  .capa-wrap{position:relative;margin:0 -13px -38px;border-radius:18px 18px 0 0;overflow:hidden}
+  .capa-wrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.92) 80%,#fff 100%);pointer-events:none}
+  .capa-top{display:block;width:100%}
+  .capa-wrap + h1{position:relative;z-index:1}
+  .fonte{text-align:center;color:#6b7280;font-size:.82rem;margin-bottom:12px}
+  .assinatura{text-align:center;color:var(--teal);font-size:.9rem;font-weight:800;letter-spacing:2px;margin-top:26px}
+  .marca{font-size:.92rem;color:#8a6a1c;font-style:italic;font-weight:700;text-align:left;margin:4px 0 10px}
+  .resp{background:#fff;border:2px dashed #d9b968;border-radius:14px;padding:12px 14px;margin:0 0 16px}
+  .resp p{text-align:left;margin:0 0 10px}
+  .resp b{color:var(--teal)}
+</style>
+</head>
+<body>
+  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/biblioteca/mensagens/'}">← Mensagens para Pregar</button>
+  <div class="capa-wrap"><img class="capa-top" src="capas/o-terraco-de-davi-titulo.jpg?v=1" alt="O Terraço de Davi — 2 Samuel 11" onerror="this.parentNode.remove()"></div>
+  <h1>O Terraço de Davi</h1>
+  <div class="ref">2 Samuel 11 · 2 Samuel 23:34,39 · Salmo 51</div>
+  <div class="fonte">Mensagem curta · cerca de 20 minutos · tema de um recorte de “Monarca360”</div>
+  <div class="divisor"></div>
+
+  <div class="intro">
+    <p>É primavera em Israel, a época em que as chuvas param e as estradas secam. A Bíblia diz que era <em>“o tempo em que os reis saem para a guerra”</em>. O exército inteiro está acampado diante de Rabá, cercando a cidade.</p>
+    <p>E vem uma frase curta que muda tudo: <em>“Davi, porém, <strong>ficou em Jerusalém</strong>”</em> (2Sm 11:1).</p>
+    <p>No fim da tarde, o rei se levanta da cama e vai passear no terraço do palácio (11:2). Ninguém está vendo. Ele não tem nada para fazer.</p>
+  </div>
+
+  <div class="amago"><small>ÂMAGO</small>A queda de Davi não começou no quarto; começou no terraço, quando ele saiu do lugar onde devia estar.</div>
+
+  <h2 class="sec"><span class="num">1</span>⚔️ O Rei que Ficou em Casa</h2>
+  <p>Davi não caiu na batalha. Caiu no descanso. O homem que enfrentou Golias com uma funda caiu numa tarde sem compromisso.</p>
+  <p>Quem não se ocupa com as coisas de Deus acaba ocupado por outra coisa. Quem não ora, fala da vida alheia. Quem não lê a Palavra passa horas lendo qualquer coisa no celular. Quem falta ao culto acaba no terraço, olhando para onde não devia.</p>
+  <p><strong>O lugar mais perigoso para um soldado não é o campo de batalha. É o terraço.</strong></p>
+
+  <h2 class="sec"><span class="num">2</span>👁️ Ele Ouviu, mas Não Escutou</h2>
+  <p>Davi vê a mulher e manda perguntar quem é. O servo responde com uma frase que era um aviso: <em>“Não é esta Bate-Seba, <strong>filha de Eliã</strong>, <strong>mulher de Urias</strong>, o heteu?”</em> (11:3).</p>
+  <p>Pense no que Davi ouviu. Eliã e Urias aparecem na lista dos <strong>valentes de Davi</strong>, os homens que arriscaram a vida por ele (2Sm 23:34,39). E Eliã era filho de Aitofel, o conselheiro mais próximo do rei. Ela era filha de um herói, neta do conselheiro e esposa de outro herói. Era um não de três lados.</p>
+  <p>Mas o desejo cega. Davi ouviu “mulher de Urias” e só enxergou “Bate-Seba”. É como quem lê no maço “fumar faz mal” e continua acendendo: quem quer, não lê o aviso.</p>
+
+  <h2 class="sec"><span class="num">3</span>✉️ A Carta que Urias Carregou</h2>
+  <p>Bate-Seba engravida. Davi chama Urias da guerra e tenta mandá-lo para casa, para encobrir tudo. Urias não vai: <em>“A arca, e Israel, e Judá ficam em tendas… e hei de eu entrar na minha casa?”</em> (11:11). Davi o embebeda, e ele continua fiel. <strong>O soldado bêbado foi mais fiel que o rei sóbrio.</strong></p>
+  <p>Então Davi escreve uma carta para Joabe: “ponham Urias na frente da batalha mais dura e o deixem sozinho”. E entrega a carta <strong>nas mãos de Urias</strong> (11:14-15). O homem leva a própria sentença de morte, lacrada, sem saber.</p>
+  <p>E o capítulo termina com a frase mais pesada da história de Davi: <em>“Porém esta coisa que Davi fez <strong>pareceu mal aos olhos do SENHOR</strong>”</em> (11:27).</p>
+
+  <div class="final">
+    <h2 class="sec"><span class="num">✦</span>🔥 Fecho: Não Retires de Mim o Teu Espírito</h2>
+    <p class="marca">[Baixe a voz.]</p>
+    <p>Tem gente aqui que está no terraço. Saiu do lugar da batalha: parou de orar, parou de jejuar, parou de vir ao culto. E está olhando para onde não devia.</p>
+    <p class="marca">[Comece a subir.]</p>
+    <p>Quando o profeta Natã disse “Tu és este homem” (12:7), Davi não fugiu. Ele escreveu o Salmo 51 e fez o pedido mais desesperado da sua vida: <em>“Cria em mim, ó Deus, um coração puro… e <strong>não retires de mim o teu Espírito Santo</strong>”</em> (Sl 51:10-11). Davi tinha visto o Espírito sair de Saul (1Sm 16:14), e tinha medo de perder.</p>
+    <p>Hoje, pelo sangue de Jesus, a promessa é maior: o Consolador vem para ficar <strong>“para sempre”</strong> (Jo 14:16)! Ele não quer te encontrar no terraço. Quer te encontrar de volta na batalha, cheio de fogo!</p>
+    <p class="marca">[Peça à igreja que fique de pé.]</p>
+    <p>Fique de pé! Eu falo e a igreja responde:</p>
+    <div class="resp">
+      <p><b>Pregador:</b> “Quem não se ocupa com Deus…”<br><b>Igreja:</b> <strong>“O inimigo ocupa!”</strong></p>
+      <p class="marca">[Mais alto.]</p>
+      <p><b>Pregador:</b> “Sai do terraço…”<br><b>Igreja:</b> <strong>“E volta para a batalha!”</strong></p>
+      <p><b>Pregador:</b> “Cria em mim, ó Deus…”<br><b>Igreja:</b> <strong>“Um coração puro!”</strong></p>
+      <p class="marca">[No auge.]</p>
+      <p><b>Pregador:</b> “Não retires de mim…”<br><b>Igreja:</b> <strong>“O teu Espírito Santo!”</strong></p>
+    </div>
+    <p class="marca">[Clamor.]</p>
+    <p>Purifica esta casa, Senhor!</p>
+    <ul>
+      <li>Quem está no terraço, <strong>volta para o seu lugar!</strong></li>
+      <li>Quem está vendo o que não devia, <strong>Deus lava os seus olhos!</strong></li>
+      <li>Quem está escondendo um pecado, <strong>confessa e vive!</strong></li>
+      <li>Quem está frio, <strong>o Espírito quer te encher de novo!</strong></li>
+    </ul>
+    <p>Levante as mãos e diga com a igreja inteira: <strong>“Cria em mim um coração puro!”</strong></p>
+    <p class="marca">[A banda entra suave. Ore pelos que vierem à frente.]</p>
+  </div>
+
+  <div class="notas">
+    <h3>📝 Notas para quem vai pregar</h3>
+    <ul>
+      <li><strong>Textos:</strong> 2 Samuel 11 e 12:1-13; 2 Samuel 23:34,39; 1 Samuel 16:14; Salmo 51; João 14:16; Mateus 5:28.</li>
+      <li><strong>De onde veio o tema:</strong> um recorte de “Monarca360” (“O desejo cega a verdade”, 2Sm 11), sobre Davi e a desocupação espiritual.</li>
+      <li><strong>Fatos para conferir:</strong> Eliã, filho de Aitofel, e Urias estão na lista dos valentes (2Sm 23:34,39). Que a Eliã de 2Sm 11:3 seja o mesmo de 23:34 é dedução de muitos comentaristas, não está dito com todas as letras. “À tarde” (11:2) indica que Davi se levantava do descanso.</li>
+      <li><strong>Tempo:</strong> cerca de 20 minutos.</li>
+    </ul>
+  </div>
+
+  <script src="_leitura.js?v=5" defer></script>
+  <script src="_memorizar.js?v=1" defer></script>
+  <script src="_lupa.js?v=4" defer></script>
+  <script src="_refs.js" defer></script>
+<script src="/_uso.js?v=1" defer></script>
+<script src="/_pregado.js?v=2" defer></script>
+</body>
+</html>

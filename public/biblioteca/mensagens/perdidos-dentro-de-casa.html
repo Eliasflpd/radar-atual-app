@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perdidos Dentro de Casa — Mensagens para Pregar</title>
+<style>
+  :root{
+    --branco:#ffffff;
+    --texto:#1c2230;
+    --navy:#0f3d5c;
+    --teal:#0f6d78;
+    --dourado:#a9791c;
+    --vinho:#8a1c1c;
+  }
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  html{font-size:17px}
+  body{
+    margin:0 auto;max-width:820px;background:var(--branco);color:var(--texto);
+    font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.7;
+    padding:16px 13px calc(46px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .voltar{
+    display:inline-block;margin:0 0 14px;background:#1c2230;color:#fff;border:none;
+    border-radius:999px;padding:9px 17px;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;
+  }
+  .selo{text-align:center;color:var(--teal);font-size:.82rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
+  h1{
+    font-family:Georgia,'Times New Roman',serif;text-align:center;color:var(--navy);
+    font-size:2rem;line-height:1.2;font-weight:800;margin:2px 0 4px;
+  }
+  .ref{text-align:center;color:var(--dourado);font-weight:800;font-size:1.15rem;margin-bottom:16px}
+  .divisor{height:3px;width:64px;background:var(--dourado);border-radius:3px;margin:0 auto 22px}
+  .intro{
+    background:#f2f7f8;border:1px solid #d5e6e8;border-radius:14px;
+    padding:16px 16px;margin-bottom:22px;
+  }
+  .intro p{margin:0 0 12px}
+  .intro p:last-child{margin:0}
+  .amago{
+    background:var(--navy);color:#fff;border-radius:14px;padding:16px 16px;margin:0 0 26px;text-align:center;
+    font-family:Georgia,serif;font-size:1.2rem;line-height:1.45;font-weight:700;
+  }
+  .amago small{display:block;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:.75rem;letter-spacing:3px;color:#f0d9a0;margin-bottom:6px}
+  p{font-size:1.12rem;margin:0 0 16px;text-align:justify;text-justify:inter-word}
+  strong{color:var(--vinho);font-weight:800}
+  em{color:var(--navy);font-style:italic}
+  .gr{font-style:normal;font-weight:800;color:var(--teal)}
+  h2.sec{
+    font-family:Georgia,serif;text-align:center;color:var(--navy);
+    font-size:1.28rem;font-weight:800;line-height:1.35;
+    margin:30px 0 14px;padding-top:18px;border-top:1px solid #e8e8ee;
+  }
+  h2.sec .num{
+    display:inline-block;background:var(--navy);color:#fff;border-radius:50%;
+    width:1.7em;height:1.7em;line-height:1.7em;font-size:.85rem;margin-right:6px;font-family:inherit;
+  }
+  ul{list-style:none;margin:0 0 16px;padding:0}
+  ul li{position:relative;padding:0 0 0 22px;margin:0 0 10px;font-size:1.1rem;text-align:left}
+  ul li::before{content:"◆";color:var(--dourado);position:absolute;left:2px;top:0}
+  .final{
+    background:#fbf6ea;border:2px solid #ecd9ad;border-radius:16px;
+    padding:18px 16px;margin-top:24px;
+  }
+  .final h2.sec{margin-top:0;border-top:none;padding-top:0}
+  .notas{
+    background:#f6f6f9;border:1px solid #e2e2ea;border-radius:14px;padding:14px 16px;margin-top:24px;font-size:.98rem;
+  }
+  .notas h3{margin:0 0 8px;color:var(--navy);font-family:Georgia,serif;font-size:1.05rem}
+  .notas p,.notas li{font-size:.98rem;text-align:left}
+  .capa-wrap{position:relative;margin:0 -13px -38px;border-radius:18px 18px 0 0;overflow:hidden}
+  .capa-wrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.92) 80%,#fff 100%);pointer-events:none}
+  .capa-top{display:block;width:100%}
+  .capa-wrap + h1{position:relative;z-index:1}
+  .fonte{text-align:center;color:#6b7280;font-size:.82rem;margin-bottom:12px}
+  .assinatura{text-align:center;color:var(--teal);font-size:.9rem;font-weight:800;letter-spacing:2px;margin-top:26px}
+  .marca{font-size:.92rem;color:#8a6a1c;font-style:italic;font-weight:700;text-align:left;margin:4px 0 10px}
+  .resp{background:#fff;border:2px dashed #d9b968;border-radius:14px;padding:12px 14px;margin:0 0 16px}
+  .resp p{text-align:left;margin:0 0 10px}
+  .resp b{color:var(--teal)}
+</style>
+</head>
+<body>
+  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/biblioteca/mensagens/'}">← Mensagens para Pregar</button>
+  <div class="capa-wrap"><img class="capa-top" src="capas/perdidos-dentro-de-casa-titulo.jpg?v=1" alt="Perdidos Dentro de Casa — Lucas 15" onerror="this.parentNode.remove()"></div>
+  <h1>Perdidos Dentro de Casa</h1>
+  <div class="ref">Lucas 15:1-2 · Lucas 15:8-10 · Lucas 15:25-32 · Gálatas 5:22</div>
+  <div class="fonte">Mensagem curta · cerca de 20 minutos · tema de um recorte de “Sadrakino”</div>
+  <div class="divisor"></div>
+
+  <div class="intro">
+    <p>Ele nunca saiu de casa. Nunca gastou a herança, nunca dormiu com porcos, nunca faltou ao trabalho do pai. É o filho exemplar.</p>
+    <p>E, no fim da história, é ele quem está <strong>do lado de fora</strong>. A casa está iluminada, tem música, cheiro de carne assada, dança. Ele está parado no quintal, de braços cruzados, <em>“e não queria entrar”</em> (Lc 15:28).</p>
+    <p>Jesus contou essa história para gente que nunca faltava à sinagoga.</p>
+  </div>
+
+  <div class="amago"><small>ÂMAGO</small>Dá para nunca sair da casa do Pai e mesmo assim estar perdido dentro dela.</div>
+
+  <h2 class="sec"><span class="num">1</span>🪙 A Moeda que Nunca Saiu de Casa</h2>
+  <p>Lucas 15 tem três histórias de coisas perdidas. A ovelha se perdeu <strong>no campo</strong>. O filho mais novo se perdeu <strong>num país distante</strong>. Mas a moeda se perdeu <strong>dentro de casa</strong> (Lc 15:8).</p>
+  <p>Ela nunca saiu pela porta. Caiu num canto escuro, coberta de pó, e a dona precisou acender a candeia e varrer a casa inteira para encontrá-la.</p>
+  <p>Tem crente assim. Está no culto todo domingo, a roupa está certa, não falta a nenhuma reunião, mas está perdido num canto da casa: sem alegria, sem paz, sem o fruto do Espírito. <strong>Não saiu da igreja, mas a igreja saiu dele.</strong></p>
+
+  <h2 class="sec"><span class="num">2</span>🐐 “Nunca Me Deste um Cabrito”</h2>
+  <p>Escute a reclamação do filho mais velho: <em>“Eis que te <strong>sirvo</strong> há tantos anos, sem nunca transgredir o teu mandamento, e nunca me deste um cabrito para alegrar-me com os meus amigos”</em> (15:29).</p>
+  <p>A palavra grega para “sirvo” é <span class="gr">douleúō</span>: trabalhar como <strong>escravo</strong>. Ele era filho, mas vivia como empregado. Fazia tudo certo, mas por obrigação.</p>
+  <p>E o pai responde com uma frase que corta: <em>“Filho, tu sempre estás comigo, e <strong>todas as minhas coisas são tuas</strong>”</em> (15:31). Ele reclamava de um pai que não dava, mas nunca tinha pegado o que já era dele. <strong>Reclamava de um Deus que não dá, sendo um filho que não toma.</strong></p>
+
+  <h2 class="sec"><span class="num">3</span>🚪 O Pai Saiu Duas Vezes</h2>
+  <p>Repare: o pai saiu de casa duas vezes nessa história. Primeiro, <strong>correu</strong> até o filho que voltava de longe (15:20). Depois, saiu de novo, agora para o filho que estava perto: <em>“Saindo, pois, o pai, <strong>instava com ele</strong>”</em> (15:28). O pai vai atrás dos dois.</p>
+  <p>O mais novo chegou perto com os próprios pés. O mais velho estava perto, mas longe com o coração. E Jesus termina a história sem dizer se o irmão mais velho entrou.</p>
+  <p>O final ficou aberto de propósito. Jesus estava falando com os fariseus que murmuravam porque ele comia com pecadores (15:1-2). <strong>A pergunta ficou com eles, e fica com a gente: você vai entrar na festa?</strong></p>
+
+  <div class="final">
+    <h2 class="sec"><span class="num">✦</span>🔥 Fecho: A Alegria da Casa</h2>
+    <p class="marca">[Baixe a voz.]</p>
+    <p>Tem gente aqui que nunca saiu da igreja e está de braços cruzados no quintal. Reclama quando o desviado volta, reclama quando o novo convertido recebe atenção, reclama que Deus nunca deu nada. Tudo virou regra: não pode, não toca, não mexe. E a alegria acabou.</p>
+    <p class="marca">[Comece a subir.]</p>
+    <p>O fruto do Espírito não é só domínio próprio. É <strong>“amor, gozo, paz”</strong> (Gl 5:22)! Quando o Espírito Santo caiu no Pentecostes, a igreja <em>“partia o pão em casa e comia com <strong>alegria</strong> e singeleza de coração”</em> (At 2:46). Igreja cheia do Espírito é igreja alegre!</p>
+    <p class="marca">[Peça à igreja que fique de pé.]</p>
+    <p>Fique de pé! Eu falo e a igreja responde:</p>
+    <div class="resp">
+      <p><b>Pregador:</b> “Filho, tu sempre estás comigo…”<br><b>Igreja:</b> <strong>“E tudo o que é teu é meu!”</strong></p>
+      <p class="marca">[Mais alto.]</p>
+      <p><b>Pregador:</b> “Eu não sou empregado…”<br><b>Igreja:</b> <strong>“Eu sou filho!”</strong></p>
+      <p><b>Pregador:</b> “Era justo alegrarmo-nos…”<br><b>Igreja:</b> <strong>“Porque o perdido foi achado!”</strong></p>
+      <p class="marca">[No auge.]</p>
+      <p><b>Pregador:</b> “Eu não fico no quintal…”<br><b>Igreja:</b> <strong>“Eu entro na festa do Pai!”</strong></p>
+    </div>
+    <p class="marca">[Clamor.]</p>
+    <p>Acende a candeia nesta casa, Senhor!</p>
+    <ul>
+      <li>Quem está perdido dentro da igreja, <strong>o Pai saiu para te buscar!</strong></li>
+      <li>Quem serve por obrigação, <strong>volta a servir por amor!</strong></li>
+      <li>Quem perdeu a alegria, <strong>o gozo do Espírito é para você!</strong></li>
+      <li>Quem está ressentido com o irmão que voltou, <strong>entra e abraça!</strong></li>
+    </ul>
+    <p>Levante as mãos e diga com a igreja inteira: <strong>“Eu sou filho, e a alegria da casa é minha!”</strong></p>
+    <p class="marca">[A banda entra suave. Ore pelos que vierem à frente.]</p>
+  </div>
+
+  <div class="notas">
+    <h3>📝 Notas para quem vai pregar</h3>
+    <ul>
+      <li><strong>Textos:</strong> Lucas 15 (todo o capítulo); Gálatas 5:22-23; Atos 2:46; Romanos 8:15.</li>
+      <li><strong>De onde veio o tema:</strong> um recorte de “Sadrakino” (“Os perdidos na igreja”): crentes que nunca saem do culto, mas vivem frustrados e sem o fruto do Espírito, e que reclamam de um Pai que não dá, sendo filhos que não tomam.</li>
+      <li><strong>Fatos para conferir:</strong> <span class="gr">douleúō</span> em Lc 15:29. A ligação entre a moeda perdida “dentro de casa” e o crente frio é aplicação, não interpretação obrigatória do texto.</li>
+      <li><strong>Tempo:</strong> cerca de 20 minutos.</li>
+    </ul>
+  </div>
+
+  <script src="_leitura.js?v=5" defer></script>
+  <script src="_memorizar.js?v=1" defer></script>
+  <script src="_lupa.js?v=4" defer></script>
+  <script src="_refs.js" defer></script>
+<script src="/_uso.js?v=1" defer></script>
+<script src="/_pregado.js?v=2" defer></script>
+</body>
+</html>
