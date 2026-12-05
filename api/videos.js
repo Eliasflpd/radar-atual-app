@@ -229,13 +229,13 @@ module.exports = async (req, res) => {
             const data = m? m[2] : b.imgBase64;
             const buf = Buffer.from(data,'base64');
             if(buf.length > 5*1024*1024){ res.status(413).json({ok:false,erro:'Imagem muito grande (máx 5MB)'}); return; }
-            const ext=(mime.split('/')[1]||'jpg').replace('jpeg','jpg');
-            const fname=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-            const SUPA='https://tjyquvmbaaavqnpirapp.supabase.co';
-            const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqeXF1dm1iYWFhdnFucGlyYXBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NjY1NjEsImV4cCI6MjEwMzQ0MjU2MX0.-MAINAAdh3XBvLD8UAdgtBwv5Ze4skAeKSocrGXWxGc';
-            const up=await fetch(SUPA+'/storage/v1/object/midias/'+fname, {method:'POST', headers:{'Authorization':'Bearer '+ANON,'apikey':ANON,'Content-Type':mime}, body:buf});
-            if(!up.ok){ const t=await up.text(); res.status(200).json({ok:false,erro:'Falha no upload: '+t.slice(0,90)}); return; }
-            media_url=SUPA+'/storage/v1/object/public/midias/'+fname; media_tipo='imagem';
+            // 05/12/2026: a foto fica no próprio banco do RADAR (Neon, ligado à Vercel). O Supabase antigo
+            // pausou e o Blob da Vercel está cheio com os vídeos do curso. O app já manda a foto reduzida (~300 KB).
+            if(!/^image\/(jpeg|png|webp)$/.test(mime)){ res.status(400).json({ok:false,erro:'Envie uma imagem JPG, PNG ou WEBP'}); return; }
+            if(buf.length > 2*1024*1024){ res.status(413).json({ok:false,erro:'Imagem muito grande. Atualize o app e tente de novo.'}); return; }
+            await c.query('create table if not exists midias_img(id bigserial primary key, mime text not null, dados bytea not null, criado_em timestamptz default now())');
+            const im=await c.query('insert into midias_img(mime,dados) values($1,$2) returning id',[mime,buf]);
+            media_url='/api/videos?acao=img&id='+im.rows[0].id; media_tipo='imagem';
           }catch(e){ res.status(200).json({ok:false,erro:'Falha no upload: '+String(e.message||e).slice(0,90)}); return; }
         } else if(b.videoLink){
           media_url=(b.videoLink||'').toString().trim().slice(0,500); media_tipo='video';
@@ -262,6 +262,18 @@ module.exports = async (req, res) => {
     }
 
     const q=req.query||{};
+
+    // === FOTO de "Publicar mídia" guardada no banco (05/12/2026) — GET ?acao=img&id=N ===
+    if(q.acao==='img'){
+      const id=parseInt(q.id,10);
+      if(!id){ res.status(400).end(); return; }
+      const r=await c.query('select mime,dados from midias_img where id=$1',[id]).catch(()=>({rows:[]}));
+      if(!r.rows.length){ res.status(404).end(); return; }
+      res.setHeader('Content-Type', r.rows[0].mime);
+      res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+      res.status(200).send(r.rows[0].dados);
+      return;
+    }
     const admin=(q.token||'')===ADM;
 
     // === CRON: envia o aviso da EBD (chamado pelo Vercel no sábado/domingo) ===

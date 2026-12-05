@@ -1658,11 +1658,28 @@ function _admCopiarCRM(){
   if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){alert('Lista copiada!');}).catch(function(){alert(t);}); } else { alert(t); }
 }
 var _midImgData=null;
+// 05/12/2026: a foto é reduzida AQUI no aparelho (lado maior 1600 px, JPEG ~85%) antes de enviar.
+// Um cartaz de 5 MB vira ~300 KB, sobe rápido e cabe no banco do RADAR (o Supabase antigo pausou).
 function _midPreview(inp){
   var f=inp.files&&inp.files[0]; if(!f) return;
-  if(f.size>5*1024*1024){ alert('Imagem muito grande (máximo 5MB). Escolha uma menor.'); inp.value=''; return; }
+  if(!/^image\//.test(f.type)){ alert('Escolha uma imagem (foto ou cartaz).'); inp.value=''; return; }
+  if(f.size>25*1024*1024){ alert('Imagem muito grande (máximo 25MB). Escolha uma menor.'); inp.value=''; return; }
   var rd=new FileReader();
-  rd.onload=function(){ _midImgData=rd.result; document.getElementById('mid-prev').innerHTML='<img src="'+rd.result+'" style="width:100%;border-radius:12px">'; document.getElementById('mid-video').value=''; };
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var M=1600, w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1, M/Math.max(w,h));
+      var cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+      var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height);
+      var q=0.85, out=cv.toDataURL('image/jpeg',q);
+      while(out.length>1.8*1024*1024 && q>0.5){ q-=0.1; out=cv.toDataURL('image/jpeg',q); }
+      _midImgData=out;
+      document.getElementById('mid-prev').innerHTML='<img src="'+out+'" style="width:100%;border-radius:12px">';
+      document.getElementById('mid-video').value='';
+    };
+    im.onerror=function(){ alert('Não consegui abrir essa imagem. Tente outra (JPG ou PNG).'); inp.value=''; };
+    im.src=rd.result;
+  };
   rd.readAsDataURL(f);
 }
 function enviarMidia(){
