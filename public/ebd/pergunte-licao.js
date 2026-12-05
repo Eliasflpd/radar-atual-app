@@ -202,3 +202,6 @@
     });
   });
 })();
+
+/* carrega o LEVA PRA CLASSE (05/12/2026) nas mesmas lições */
+(function(){ if(!/\/ebd\/[a-z]+\d\/html\/licao-\d+\.html/.test(location.pathname)) return; var s=document.createElement('script'); s.src='/ebd/leva-pra-classe.js?v=1'; s.defer=true; document.head.appendChild(s); })();

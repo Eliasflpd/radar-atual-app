@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1729">
+<title>Eu sempre li assim… — RADAR ATUAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+/* EU SEMPRE LI ASSIM… (05/12/2026). Lista de textos conhecidos; tocar abre o detalhe. Dados em sempre-li.json. */
+:root{--az:#0A1729;--az2:#11233B;--ouro:#E9B54C;--ouro2:#F3C969;--txt:#F1F4F8;--sub:#A9B6C6;--papel:#fbf7ee;--tinta:#1c2230}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:radial-gradient(120% 50% at 50% 0%,#14294a 0%,var(--az) 60%) fixed,var(--az);min-height:100vh}
+.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 4px}
+.voltar{background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);border-radius:10px;height:40px;padding:0 14px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
+h1{font:800 30px/1.15 'Playfair Display',Georgia,serif;margin:14px 0 6px}
+h1 em{color:var(--ouro);font-style:italic}
+.intro{font:400 17px/1.55 Lora,Georgia,serif;color:var(--sub);margin:0 0 18px}
+.traco{width:48px;height:4px;border-radius:3px;background:var(--ouro);margin:0 0 16px}
+.it{display:block;width:100%;text-align:left;background:var(--az2);border:1px solid rgba(160,185,215,.2);border-left:4px solid var(--ouro);border-radius:12px;
+  padding:14px 16px;margin:0 0 10px;color:var(--txt);cursor:pointer;font-family:inherit}
+.it b{display:block;font:700 19px/1.25 'Playfair Display',Georgia,serif}
+.it span{display:block;font-size:13.5px;color:var(--ouro2);margin-top:5px;letter-spacing:.3px}
+.it small{display:block;font:italic 400 15px/1.45 Lora,Georgia,serif;color:var(--sub);margin-top:6px}
+.it.lido{opacity:.72}
+.it.lido b:after{content:" ✓";color:var(--ouro);font-family:system-ui}
+/* detalhe */
+#det{display:none}
+#det.ativo{display:block}
+.ficha{background:var(--papel);color:var(--tinta);border-radius:16px;padding:22px 20px 18px;margin-top:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ficha h2{font:800 27px/1.2 'Playfair Display',Georgia,serif;color:#0c2055;margin:0 0 6px}
+.ficha .ref{font:700 14px/1.3 system-ui,sans-serif;color:#962030;letter-spacing:.4px;margin-bottom:16px}
+.rot{display:block;font:900 12.5px/1 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px}
+.sempre{background:#efe8d6;border-radius:10px;padding:12px 14px;font:italic 400 18px/1.55 Lora,Georgia,serif;color:#5b5446}
+.sempre-rot{color:#8a7f66}
+.olhe-rot{color:#0c2055}
+.olhe p{font:400 19px/1.7 Lora,Georgia,serif;margin:0 0 12px;text-align:justify}
+.muda{border-left:4px solid var(--ouro);background:#fff3d6;border-radius:0 10px 10px 0;padding:12px 14px;font:700 19px/1.5 Lora,Georgia,serif;color:#0c2055}
+.muda-rot{color:#8a5a00}
+.conf{font-size:14.5px;line-height:1.5;color:#6b6457;margin-top:16px;padding-top:12px;border-top:1px solid #e3dac4}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav button{flex:1;height:46px;border-radius:11px;font:700 15px/1 system-ui,sans-serif;cursor:pointer}
+.nav .ant{background:transparent;border:1.5px solid rgba(233,181,76,.6);color:var(--ouro2)}
+.nav .prox{background:linear-gradient(180deg,#F3C969,#d39a32);border:0;color:#0A1729}
+.nav .partilha{flex:0 0 52px;background:transparent;border:1.5px solid rgba(233,181,76,.6);color:var(--ouro2);font-size:19px}
+@media(min-width:700px){.it{padding:16px 20px}.ficha{padding:30px 34px 24px}}
+</style>
+</head>
+<body>
+<div class="topo"><button class="voltar" id="btn-voltar">← Voltar</button></div>
+<main>
+  <div id="lista-tela">
+    <h1>Eu sempre li <em>assim…</em></h1>
+    <div class="traco"></div>
+    <p class="intro">Textos que você lê a vida toda, com o detalhe que quase ninguém mostra. A Bíblia é a mesma; o olhar fica novo.</p>
+    <div id="lista"></div>
+  </div>
+  <div id="det"></div>
+</main>
+<script>
+(function(){
+  var ITENS=[], LIDOS={};
+  try{LIDOS=JSON.parse(localStorage.getItem('sempreli.lidos')||'{}');}catch(e){}
+  function salvaLido(id){LIDOS[id]=1;try{localStorage.setItem('sempreli.lidos',JSON.stringify(LIDOS));}catch(e){}}
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function lista(){
+    document.getElementById('lista').innerHTML=ITENS.map(function(x,i){
+      return '<button class="it'+(LIDOS[x.id]?' lido':'')+'" data-i="'+i+'"><b>'+esc(x.titulo)+'</b><span>'+esc(x.ref)+'</span><small>“'+x.sempre.replace(/<[^>]+>/g,'')+'”</small></button>';
+    }).join('');
+  }
+  function abrir(i, empurra){
+    var x=ITENS[i]; if(!x) return;
+    salvaLido(x.id);
+    var d=document.getElementById('det');
+    d.innerHTML='<div class="ficha"><h2>'+esc(x.titulo)+'</h2><div class="ref">'+esc(x.ref)+'</div>'+
+      '<span class="rot sempre-rot">Eu sempre li assim</span><div class="sempre">'+x.sempre+'</div>'+
+      '<span class="rot olhe-rot">Mas olhe de novo</span><div class="olhe">'+x.olhe.map(function(p){return '<p>'+p+'</p>';}).join('')+'</div>'+
+      '<span class="rot muda-rot">O que muda</span><div class="muda">'+x.muda+'</div>'+
+      (x.conferir?'<div class="conf">📚 <b>Para conferir:</b> '+x.conferir+'</div>':'')+'</div>'+
+      '<div class="nav">'+(i>0?'<button class="ant" data-ir="'+(i-1)+'">← Anterior</button>':'')+
+      '<button class="partilha" id="partilha" title="Compartilhar">↗</button>'+
+      (i<ITENS.length-1?'<button class="prox" data-ir="'+(i+1)+'">Próximo →</button>':'<button class="prox" data-ir="-1">Ver todos</button>')+'</div>';
+    document.getElementById('lista-tela').style.display='none'; d.classList.add('ativo'); window.scrollTo(0,0);
+    if(empurra) history.pushState({i:i},'','#'+x.id);
+    document.getElementById('partilha').onclick=function(){
+      var url=location.origin+'/biblioteca/sempre-li/#'+x.id, txt='Eu sempre li assim… '+x.titulo+' ('+x.ref+')\n';
+      if(navigator.share) navigator.share({title:x.titulo,text:txt,url:url}).catch(function(){}); else window.open('https://wa.me/?text='+encodeURIComponent(txt+url),'_blank');
+    };
+  }
+  function fechar(){document.getElementById('det').classList.remove('ativo');document.getElementById('lista-tela').style.display='';lista();}
+  document.addEventListener('click',function(e){
+    var it=e.target.closest('.it'); if(it){abrir(+it.dataset.i,true);return;}
+    var b=e.target.closest('[data-ir]'); if(b){var n=+b.dataset.ir; if(n<0){history.pushState({},'',location.pathname);fechar();} else abrir(n,true);}
+  });
+  window.addEventListener('popstate',function(){var id=location.hash.slice(1),i=ITENS.findIndex(function(x){return x.id===id;}); if(i>=0)abrir(i,false); else fechar();});
+  document.getElementById('btn-voltar').onclick=function(){
+    if(document.getElementById('det').classList.contains('ativo')){history.length>1?history.back():fechar();return;}
+    if(history.length>1)history.back(); else location.href='/';
+  };
+  fetch('sempre-li.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){
+    ITENS=j.itens||[]; lista();
+    var id=location.hash.slice(1),i=ITENS.findIndex(function(x){return x.id===id;}); if(i>=0)abrir(i,false);
+  });
+})();
+</script>
+<script src="/_uso.js?v=1" defer></script>
+</body>
+</html>
