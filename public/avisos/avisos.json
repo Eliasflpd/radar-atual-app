@@ -1,0 +1,52 @@
+{
+  "_como_usar": "AVISOS DO RADAR (05/12/2026, pedido do Elias: 'avisos por datas, com essa paleta e sempre desse jeito'). Cada aviso entra aqui, no mesmo formato. Aparece na home até o dia 'fim' e some sozinho depois. A página /avisos/ mostra a programação completa na paleta azul e dourada.",
+  "avisos": [
+    {
+      "id": "ceedc-2027",
+      "inicio": "2027-01-21",
+      "fim": "2027-01-23",
+      "selo": "8º CEEDC",
+      "titulo": "Congresso Estadual de Escola Dominical da CEADEMA",
+      "curto": "Congresso Estadual de EBD",
+      "local": "Assembleia de Deus em Bacabal-MA",
+      "cidade": "Bacabal-MA",
+      "lema": "Três dias de aprendizado, comunhão e renovação para a Escola Dominical!",
+      "cartaz": "/avisos/ceedc-2027.jpg",
+      "rodape": "Juntos pela EBD!",
+      "dias": [
+        {
+          "data": "2027-01-21",
+          "nome": "Quinta-feira",
+          "itens": [
+            { "hora": "19h", "titulo": "Abertura e Plenária 1", "detalhe": "“A EBD no século XXI: novos tempos, a mesma essência.”", "quem": "Ministração: Pr. Douglas Batista – DF" }
+          ]
+        },
+        {
+          "data": "2027-01-22",
+          "nome": "Sexta-feira",
+          "itens": [
+            { "hora": "8h30", "titulo": "Plenária 2" },
+            { "hora": "9h45", "titulo": "Vitamina 1" },
+            { "hora": "10h15", "titulo": "Plenária 3" },
+            { "hora": "14h30", "titulo": "Plenária 4" },
+            { "hora": "15h40", "titulo": "Vitamina 2" },
+            { "hora": "16h10", "titulo": "Fórum" },
+            { "hora": "19h20", "titulo": "Plenária 5" },
+            { "hora": "20h20", "titulo": "EBD em Ação" }
+          ]
+        },
+        {
+          "data": "2027-01-23",
+          "nome": "Sábado",
+          "itens": [
+            { "hora": "8h30", "titulo": "Seminários", "detalhe": "Para todas as faixas etárias" },
+            { "hora": "10h15", "titulo": "Workshops", "detalhe": "Simultâneos" },
+            { "hora": "14h30", "titulo": "Plenária 6" },
+            { "hora": "15h55", "titulo": "Plenária 7" },
+            { "hora": "17h30", "titulo": "Encerramento" }
+          ]
+        }
+      ]
+    }
+  ]
+}

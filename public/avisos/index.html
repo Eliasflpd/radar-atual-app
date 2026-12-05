@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06103a">
+<title>Avisos — RADAR ATUAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+/* AVISOS POR DATAS (05/12/2026). Paleta do cartaz do 8º CEEDC: azul-marinho profundo + dourado.
+   Todo aviso novo usa ESTE visual (pedido do Elias: "sempre desse jeito"). Os dados ficam em avisos.json. */
+:root{--az:#06103a;--az2:#0b1d5c;--az3:#132a7a;--ouro:#e9b54c;--ouro-c:#ffe39a;--ouro-e:#a8761f;--bco:#fff;--sub:#c9d3f0;
+  --grad-ouro:linear-gradient(180deg,#fff0b8 0%,#f3c969 35%,#d39a32 70%,#a8761f 100%)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--az);color:var(--bco);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:radial-gradient(120% 50% at 50% 0%,#1a3590 0%,var(--az2) 35%,var(--az) 80%) fixed,var(--az);min-height:100vh}
+.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 8px}
+.voltar{background:rgba(255,255,255,.08);border:1px solid rgba(233,181,76,.45);color:var(--ouro-c);border-radius:10px;height:40px;padding:0 14px;
+  font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.topo h1{margin:0;font:800 18px/1 'Playfair Display',Georgia,serif;letter-spacing:3px;color:var(--ouro)}
+main{padding:4px 16px calc(28px + env(safe-area-inset-bottom));max-width:1200px;margin:0 auto}
+.aviso{margin:14px 0 30px;scroll-margin-top:12px}
+.filete{height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#a8761f 10%,#ffe39a 50%,#a8761f 90%,transparent)}
+.cab{display:flex;gap:16px;align-items:center;padding:18px 2px 14px;flex-wrap:wrap}
+.selo{font:800 44px/1 'Playfair Display',Georgia,serif;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+.cab-txt{flex:1;min-width:220px}
+.tit{font-weight:800;font-size:13.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--sub);margin-bottom:8px}
+.info{display:flex;flex-direction:column;gap:5px;font-size:16px}
+.info b{color:var(--ouro-c);font-weight:800}
+.pilula{display:block;text-align:center;margin:16px auto 6px;padding:12px 20px;border-radius:18px;background:var(--grad-ouro);color:var(--az);
+  font:800 26px/1 system-ui,sans-serif;letter-spacing:1px;border:2px solid #ffe8a8;box-shadow:0 6px 22px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6)}
+.lema{text-align:center;font:italic 700 19px/1.3 'Playfair Display',Georgia,serif;margin:10px 4px 18px}
+.lema em{color:var(--ouro)}
+.dias{display:grid;gap:14px}
+@media(min-width:760px){.dias{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dia{border:2px solid var(--ouro);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(19,42,122,.55),rgba(6,16,58,.85))}
+.dia.hoje{box-shadow:0 0 0 3px #fff3,0 0 24px rgba(243,201,105,.55)}
+.dia-cab{background:var(--grad-ouro);color:var(--az);text-align:center;padding:9px 8px 7px}
+.dia-cab b{display:block;font-size:20px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.dia-cab span{font-size:13.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.itens{padding:8px 14px 12px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(233,181,76,.18)}
+.it:last-child{border-bottom:0}
+.it svg{width:20px;height:20px;flex-shrink:0;margin-top:1px;fill:none;stroke:var(--ouro);stroke-width:2.4;stroke-linecap:round}
+.hora{font-weight:800;font-size:17px;min-width:58px;color:#fff}
+.it-txt{flex:1;font-size:17px;color:#fff}
+.it-txt small{display:block;font-size:14px;color:var(--sub);margin-top:2px}
+.it-txt i{display:block;font:italic 600 15px/1.35 'Playfair Display',Georgia,serif;color:#fff;margin-top:5px}
+.it-txt em{display:block;font-style:italic;font-size:14px;color:var(--ouro);margin-top:4px}
+.rodape{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0 6px}
+.assina{font:italic 700 28px/1 'Playfair Display',Georgia,serif;color:#fff}
+.cartaz{background:transparent;border:1.5px solid var(--ouro);color:var(--ouro-c);border-radius:12px;height:42px;padding:0 18px;font:700 15px/1 system-ui,sans-serif;cursor:pointer}
+.vazio{text-align:center;color:var(--sub);margin:60px 0;font-size:17px}
+#ver{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9;padding:10px}
+#ver img{max-width:100%;max-height:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topo">
+  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/'}">← Voltar</button>
+  <h1>AVISOS</h1>
+</div>
+<main id="lista"><div class="vazio">Carregando…</div></main>
+<div id="ver" onclick="this.style.display='none'"><img alt="Cartaz"></div>
+<script>
+(function(){
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var REL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function dia(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function periodo(a){
+    var i=dia(a.inicio),f=dia(a.fim||a.inicio);
+    if(i.getTime()===f.getTime()) return i.getDate()+' de '+MESES[i.getMonth()]+' de '+i.getFullYear();
+    if(i.getMonth()===f.getMonth()) return i.getDate()+' a '+f.getDate()+' de '+MESES[i.getMonth()]+' de '+i.getFullYear();
+    return i.getDate()+' de '+MESES[i.getMonth()]+' a '+f.getDate()+' de '+MESES[f.getMonth()]+' de '+f.getFullYear();
+  }
+  function dataCurta(s){var d=dia(s);return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear();}
+  window.verCartaz=function(src){var v=document.getElementById('ver');v.querySelector('img').src=src;v.style.display='flex';};
+  function montar(lista){
+    var h=new Date();h.setHours(0,0,0,0);
+    lista=(lista||[]).filter(function(a){return dia(a.fim||a.inicio)>=h;}).sort(function(x,y){return dia(x.inicio)-dia(y.inicio);});
+    var el=document.getElementById('lista');
+    if(!lista.length){el.innerHTML='<div class="vazio">Nenhum aviso no momento.</div>';return;}
+    el.innerHTML=lista.map(function(a){
+      var lema=esc(a.lema).replace('Escola Dominical','<em>Escola Dominical</em>');
+      return '<section class="aviso" id="'+esc(a.id)+'"><div class="filete"></div>'+
+        '<div class="cab"><div class="selo">'+esc(a.selo)+'</div><div class="cab-txt"><div class="tit">'+esc(a.titulo)+'</div>'+
+        '<div class="info"><span>📅 <b>'+periodo(a)+'</b></span><span>📍 '+esc(a.local)+'</span></div></div></div>'+
+        '<div class="filete"></div>'+
+        '<div class="pilula">PROGRAMAÇÃO</div>'+
+        (a.lema?'<div class="lema">'+lema+'</div>':'')+
+        '<div class="dias">'+(a.dias||[]).map(function(d){
+          var hoje=dia(d.data).getTime()===h.getTime();
+          return '<div class="dia'+(hoje?' hoje':'')+'"><div class="dia-cab"><b>'+esc(d.nome)+(hoje?' · HOJE':'')+'</b><span>'+dataCurta(d.data)+'</span></div><div class="itens">'+
+            d.itens.map(function(it){
+              return '<div class="it">'+REL+'<div class="hora">'+esc(it.hora)+'</div><div class="it-txt">'+esc(it.titulo)+
+                (it.detalhe?(it.detalhe.charAt(0)==='“'?'<i>'+esc(it.detalhe)+'</i>':'<small>'+esc(it.detalhe)+'</small>'):'')+
+                (it.quem?'<em>('+esc(it.quem)+')</em>':'')+'</div></div>';
+            }).join('')+'</div></div>';
+        }).join('')+'</div>'+
+        '<div class="rodape">'+(a.rodape?'<span class="assina">'+esc(a.rodape)+'</span>':'')+
+        (a.cartaz?'<button class="cartaz" onclick="verCartaz(\''+esc(a.cartaz)+'\')">🖼️ Ver cartaz</button>':'')+'</div>'+
+        '<div class="filete"></div></section>';
+    }).join('');
+    if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}
+  }
+  fetch('/avisos/avisos.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){montar(j.avisos);})
+    .catch(function(){document.getElementById('lista').innerHTML='<div class="vazio">Sem conexão para carregar os avisos.</div>';});
+})();
+</script>
+<script src="/_uso.js?v=1" defer></script>
+</body>
+</html>

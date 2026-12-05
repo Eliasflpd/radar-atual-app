@@ -1913,3 +1913,51 @@ html body #home.hr .nav-btn.on .nl{font-weight:700}
   .nh-area-cab span{font-size:calc(var(--u)*17)}
   .nh-area:before{height:calc(var(--u)*5)}
 }
+
+/* ── AVISOS POR DATAS na home (05/12/2026, pedido do Elias) ──────────────────────────
+   Faixa azul-marinho com filetes dourados, na paleta do cartaz do 8º CEEDC. "Sempre desse jeito":
+   todo aviso novo entra em /avisos/avisos.json e aparece aqui igual. Some depois do dia "fim". */
+.nh-avisos{margin-top:14px}
+.nh-avisos[hidden]{display:none}
+.av-rot{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;letter-spacing:3px;color:#E9B54C;margin-bottom:7px}
+.av-rot i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#a8761f,#ffe39a,#a8761f,transparent)}
+.av-faixa{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;color:#fff;
+  background:linear-gradient(100deg,#0b1d5c 0%,#06103a 70%);border:1px solid rgba(233,181,76,.55);
+  box-shadow:inset 0 1px 0 rgba(255,227,154,.35),0 4px 14px rgba(0,0,0,.3);margin-bottom:8px;-webkit-tap-highlight-color:transparent}
+.av-faixa:before,.av-faixa:after{content:"";position:absolute;left:12px;right:12px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#a8761f 12%,#ffe39a 50%,#a8761f 88%,transparent)}
+.av-faixa:before{top:-1px}.av-faixa:after{bottom:-1px}
+.av-faixa:active{filter:brightness(1.15)}
+.av-data{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;padding:6px 8px;border-radius:9px;
+  background:linear-gradient(180deg,#fff0b8 0%,#f3c969 35%,#d39a32 70%,#a8761f 100%);color:#06103a;line-height:1}
+.av-d{font-size:19px;font-weight:900;letter-spacing:-.3px}
+.av-m{font-size:9.5px;font-weight:800;letter-spacing:.6px;margin-top:3px}
+.av-txt{flex:1;min-width:0}
+.av-txt b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:800;line-height:1.1}
+.av-txt span{display:block;font-size:13px;color:#c9d3f0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-falta{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#ffe39a;border:1px solid rgba(233,181,76,.6);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.av-seta{width:18px;height:18px;fill:none;stroke:#E9B54C;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+@media (min-width:600px){
+  .nh-avisos{margin-top:calc(var(--u)*20)}
+  .av-rot{font-size:calc(var(--u)*18);gap:calc(var(--u)*16);margin-bottom:calc(var(--u)*10)}
+  .av-faixa{gap:calc(var(--u)*20);padding:calc(var(--u)*14) calc(var(--u)*20);border-radius:calc(var(--u)*14);margin-bottom:calc(var(--u)*10)}
+  .av-data{min-width:calc(var(--u)*104);padding:calc(var(--u)*10) calc(var(--u)*12);border-radius:calc(var(--u)*11)}
+  .av-d{font-size:calc(var(--u)*32)}
+  .av-m{font-size:calc(var(--u)*15);margin-top:calc(var(--u)*4)}
+  .av-txt b{font-size:calc(var(--u)*32)}
+  .av-txt span{font-size:calc(var(--u)*22);margin-top:calc(var(--u)*4)}
+  .av-falta{font-size:calc(var(--u)*18);padding:calc(var(--u)*7) calc(var(--u)*14)}
+  .av-seta{width:calc(var(--u)*30);height:calc(var(--u)*30)}
+}/* tablet: a home não pode rolar (regra de 01/12) — com aviso, o rótulo some e "Sua próxima leitura" fica mais baixa */
+@media (min-width:600px){
+  .nh-avisos .av-rot{display:none}
+  .nh-avisos{margin-top:calc(var(--u)*18)}
+  .av-faixa{padding:calc(var(--u)*10) calc(var(--u)*18);margin-bottom:0}
+  .av-data{padding:calc(var(--u)*7) calc(var(--u)*12)}
+  .nh-avisos:not([hidden]) + .nh-prox{margin-top:calc(var(--u)*18);min-height:calc(var(--u)*196)}
+  .nh-avisos:not([hidden]) + .nh-prox .nh-prox-txt{padding:calc(var(--u)*22) calc(var(--u)*38)}
+}@media (min-width:600px){
+  html body #home.nh:has(.nh-avisos:not([hidden])) .nh-traco{margin-bottom:calc(var(--u)*16)}
+  .nh-avisos:not([hidden]) + .nh-prox .nh-prox-btn{height:calc(var(--u)*50);margin-top:calc(var(--u)*12)}
+  .nh-avisos:not([hidden]) + .nh-prox .nh-prox-txt{padding:calc(var(--u)*18) calc(var(--u)*38)}
+}
