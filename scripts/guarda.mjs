@@ -20,7 +20,8 @@
 
    Uso:  node scripts/guarda.mjs          (checagem local, antes de enviar)
    ════════════════════════════════════════════════════════════════════════════ */
-import { readFileSync, existsSync, writeFileSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, statSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +67,33 @@ function checarSintaxe() {
       }
     }
   }
+}
+
+/* ── 1b. SCRIPTS DENTRO DAS PÁGINAS ───────────────────────────────────────
+   06/12/2026: duas aspas mal escritas na lista de mensagens/index.html
+   travaram o <script> inteiro e "Mensagens para Pregar" ficou VAZIO para
+   todo mundo. node --check só olha arquivo .js; aqui conferimos cada
+   <script> embutido em toda página .html de public/.                     */
+function checarScriptsEmbutidos() {
+  let n = 0;
+  const andar = (dir) => {
+    for (const e of readdirSync(join(RAIZ, dir), { withFileTypes: true })) {
+      const rel = dir + '/' + e.name;
+      if (e.isDirectory()) { if (!/node_modules|\.git/.test(e.name)) andar(rel); continue; }
+      if (!/\.html?$/i.test(e.name)) continue;
+      const t = ler(rel);
+      const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi; let m;
+      while ((m = re.exec(t))) {
+        const at = m[1] || '';
+        if (/(^|\s)src=/i.test(at) || /type=["']?(application\/(ld\+)?json|text\/(template|x-template|html|plain)|module)/i.test(at) || !m[2].trim()) continue;
+        n++;
+        try { new vm.Script(m[2]); }
+        catch (err) { falha(`SCRIPT QUEBRADO em ${rel} (perto da linha ${t.slice(0, m.index).split(String.fromCharCode(10)).length}) → ${err.message}`); }
+      }
+    }
+  };
+  andar('public');
+  passou(`scripts embutidos conferidos: ${n}`);
 }
 
 /* ── 2. OS ARQUIVOS QUE NÃO PODEM SUMIR ────────────────────────────────────
@@ -314,6 +342,7 @@ function checarBotoesSumidos() {
 function main() {
   console.log('\n🚦 TRAVA DO RADAR — conferindo antes de publicar\n');
   checarSintaxe();
+  checarScriptsEmbutidos();
   checarBotoesSumidos();
   checarEssenciais();
   const marcosAgora = checarCrescimento();
