@@ -82,6 +82,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .painel .pc{flex:1;overflow:auto;padding:14px 18px 22px;font-size:20px;line-height:1.5;color:var(--ink)}
 .painel .pc p.vv{margin:0 0 10px}
 .painel .pc sup{color:var(--cy);font-size:14px;font-weight:700}
+.painel .pc.semmargem{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .painel iframe{flex:1;width:100%;border:0;background:#fff}
 @media(max-width:600px){.bar button.t{display:none}.cfg span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -295,12 +296,81 @@ async function abrirVersiculo(r){
 }
 // PAINEL por cima do Jarvis (a conversa continua embaixo): texto ou página do RADAR num iframe
 function abrirPainel(tit,conteudo){
-  $('pTitP').textContent=tit;const c=$('pCont');c.textContent='';
+  $('pTitP').textContent=tit;const c=$('pCont');c.textContent='';c.classList.toggle('semmargem',conteudo instanceof HTMLIFrameElement);
   if(typeof conteudo==='string')c.textContent=conteudo;else if(conteudo)c.appendChild(conteudo);
   $('painel').hidden=false;
 }
 function fecharPainel(){$('painel').hidden=true;$('pCont').textContent=''}
 $('pFecha').onclick=fecharPainel;
+
+/* ================= O RADAR AO ALCANCE (07/12/2026) ================= */
+// O tablet monta uma lista curta do que existe no RADAR (títulos e caminhos, até 1.500 letras) e manda em cada
+// pedido. O modelo só pode indicar um caminho dessa lista ("ABRIR: /caminho"), e o tablet confere antes de abrir.
+// Pedidos diretos ("abre a lição de hoje", "abre a oração da porta ao púlpito") são resolvidos aqui, sem o modelo.
+let ITENS_RADAR=[],CAMINHOS=new Set(),ctxTexto='',ctxPronto=null;
+function carregarRadar(){
+  if(!ctxPronto)ctxPronto=montarRadar().then(itens=>{
+    let t='';const usados=[];
+    for(const it of itens){const linha='- '+it.titulo+' ['+it.caminho+']';if((t+linha+'\n').length>1500)continue;t+=linha+'\n';usados.push(it)}
+    ITENS_RADAR=usados;CAMINHOS=new Set(usados.map(x=>x.caminho));ctxTexto=t.trim();
+  }).catch(()=>{});
+  return ctxPronto;
+}
+function licaoDaSemana(){ // mesma conta da "Sua próxima leitura" da home do RADAR
+  const hoje=new Date();hoje.setHours(0,0,0,0);const ini=new Date(2026,9,4);ini.setHours(0,0,0,0);
+  return hoje<ini?1:Math.ceil(((hoje-ini)/86400000)/7)+1;
+}
+async function montarRadar(){
+  const itens=[],pega=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r});
+  try{ // lição da semana (adultos e jovens), títulos do catálogo da EBD
+    const cat=await pega('/ebd/catalogo.json').then(r=>r.json()),n=licaoDaSemana();
+    if(n>=1&&n<=13)for(const [t,nome] of [['adulto4','Adultos'],['jovem4','Jovens']]){
+      const l=((cat.turmas||{})[t]||[]).find(x=>x.n===n);
+      if(l)itens.push({tipo:'licao',curto:'a lição '+n+' da EBD',titulo:'EBD '+nome+', lição '+n+' desta semana: '+l.titulo,caminho:'/ebd/'+t+'/html/licao-'+String(n).padStart(2,'0')+'.html'});
+    }
+  }catch(e){}
+  itens.push({tipo:'plano',curto:'o plano de leitura',titulo:'Plano de leitura da Bíblia',caminho:'/biblioteca/plano/'});
+  itens.push({tipo:'escola',curto:'Aprenda a pregar',titulo:'Aprenda a pregar (escola de pregação)',caminho:'/biblioteca/escola-pregacao/'});
+  try{ // orações de guerra
+    const o=await pega('/biblioteca/oracoes/oracoes.json').then(r=>r.json());
+    for(const x of (o.oracoes||[]).slice(0,8))if(x.arquivo&&x.titulo)itens.push({tipo:'oracao',curto:x.titulo,titulo:'Oração de guerra: '+x.titulo,caminho:x.arquivo});
+  }catch(e){}
+  try{ // mensagens para pregar (as mais novas primeiro)
+    const html=await pega('/biblioteca/mensagens/').then(r=>r.text()),re=/arquivo:"([^"]+\.html)"[^\n]*?titulo:"([^"]+)"/g;let m,k=0;
+    while((m=re.exec(html))&&k<12){itens.push({tipo:'mensagem',curto:m[2],titulo:'Mensagem para pregar: '+m[2],caminho:'/biblioteca/mensagens/'+m[1]});k++}
+  }catch(e){}
+  return itens;
+}
+const PALAVRAS_SEM=new Set('o a os as um uma de da do das dos e em no na ao aos pra para me que quero ver vamos vai por favor abre abrir abra abrem mostra mostrar mostre licao licoes mensagem mensagens oracao oracoes plano aprenda pregar leitura escola semana hoje desta dessa'.split(' '));
+function comandoDireto(q){
+  const n=norm2(q);
+  if(!/\b(abr[ie]r?|abre|abra|mostr[ae]r?|mostre|quero ver|vamos ver|vai para|vamos para)\b/.test(n))return null;
+  if(/\blicao\b/.test(n)&&/\b(hoje|semana|desta semana|dessa semana)\b/.test(n))return ITENS_RADAR.find(x=>x.tipo==='licao')||null;
+  const tipo=/oracao|guerra/.test(n)?'oracao':/mensagem/.test(n)?'mensagem':/plano|leitura/.test(n)?'plano':/aprenda|escola|pregar|pregacao/.test(n)?'escola':null;
+  const toks=n.split(' ').filter(t=>t.length>=3&&!PALAVRAS_SEM.has(t));
+  if(!toks.length&&tipo){const do_=ITENS_RADAR.filter(x=>x.tipo===tipo);return do_.length===1?do_[0]:null}
+  let melhor=null,pts=0;
+  for(const it of ITENS_RADAR){
+    if(tipo&&it.tipo!==tipo)continue;
+    const tt=norm2(it.titulo).split(' ');
+    const p=toks.filter(t=>tt.some(w=>w===t||(t.length>=5&&w.startsWith(t.slice(0,5))))).length;
+    if(p>pts){pts=p;melhor=it}
+  }
+  return melhor&&pts>=Math.max(1,Math.ceil(toks.length*.6))?melhor:null;
+}
+function abrirDireto(q,it){
+  calar();ctrl&&ctrl.abort();
+  const txt='Abrindo '+(it.curto||it.titulo)+', Elias.';
+  legenda(txt,q);estado('Online','on');formar('ABRIR');
+  abrirConteudo(it.caminho);
+  falar(txt,{rapido:true});
+}
+function caminhoValido(c){const x=String(c||'').replace(/[*.,;)\]]+$/,'');return (/^\/[A-Za-z0-9_\/-]+(\.html)?$/.test(x)&&CAMINHOS.has(x))?x:''}
+function abrirConteudo(caminho){ // painel com a página do RADAR; a conversa continua embaixo
+  const x=caminhoValido(caminho);if(!x)return;
+  const it=ITENS_RADAR.find(i=>i.caminho===x),f=document.createElement('iframe');
+  f.src=x;f.title=it?it.titulo:'RADAR';abrirPainel(it?it.titulo:'RADAR',f);
+}
 
 /* ================= VOZ ================= */
 let vozTab=null,falando=false,fonteAtual=null,geracao=0;
@@ -397,17 +467,19 @@ $('conv').onclick=()=>{conversa=!conversa;try{localStorage.setItem('jarvis_conv'
 document.querySelectorAll('#atalhos [data-p]').forEach(b=>b.onclick=()=>{liberarAudio();perguntar(b.dataset.p)});
 async function perguntar(q,{abertura=false}={}){
   q=q.trim();if(!q||!liberado)return;
+  if(!abertura){const d=comandoDireto(q);if(d){abrirDireto(q,d);return}}
   calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
   estado('Pensando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',abertura?'':q);formar('...');
   let fila=null;
+  if(ctxPronto)await Promise.race([ctxPronto,espera(1500)]);
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,historico:hist.slice(-16),memoria:lerMem(),contexto:ctxTexto})});
     if(r.status===401){naoAutorizado();return}
     if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
     const rd=r.body.getReader(),dec=new TextDecoder();
     let tudo='',palavra='',corpo='',falado=0,cab=false,pend='';
     fila=novaFila(true);
-    const MEMRE=/\n\s*\**\s*MEM[OÓ]RIA:/i;
+    const MEMRE=/\n\s*\**\s*(?:MEM[OÓ]RIA|ABRIR)\s*:/i;   // a fala para antes das linhas ABRIR e MEMORIA
     const soltar=(final)=>{ // manda para a voz as frases completas que ainda não foram faladas
       const m=corpo.search(MEMRE);const fala=(m>=0?corpo.slice(0,m):corpo);
       let resto=fala.slice(falado);
@@ -433,14 +505,17 @@ async function perguntar(q,{abertura=false}={}){
     }
     if(!cab){corpo=tudo;formar('JARVIS');estado('Online','on')}
     soltar(true);fila.fechar();
-    const mm=corpo.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
-    const texto=limparFala((mm?corpo.slice(0,mm.index):corpo).replace(/⚠️/g,''));
+    const ma=corpo.match(/\n\s*\**\s*ABRIR:\s*\**\s*\[?([^\s*\]]+)/i),caminhoAbrir=ma?ma[1]:'';
+    const corpoF=corpo.replace(/\n\s*\**\s*ABRIR:[^\n]*/i,'');
+    const mm=corpoF.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
+    const texto=limparFala((mm?corpoF.slice(0,mm.index):corpoF).replace(/⚠️/g,''));
     if(!texto)throw new Error('falhou');
     if(mm)gravarMem(mm[1].replace(/\*+/g,'').trim().slice(0,800));
     if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:texto});hist=hist.slice(-20);
     try{localStorage.setItem('jarvis_hist_v1',JSON.stringify(hist.slice(-12)))}catch(e){}
     await fila.fim;
     if(meu!==ctrl)return;
+    if(caminhoAbrir)abrirConteudo(caminhoAbrir);
     if(conversa&&liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);
     else setTimeout(vigiar,400);
   }catch(e){
@@ -678,7 +753,7 @@ function telaCadastro(){
 
 /* ---------- ABRIR O JARVIS ---------- */
 function abrir(frase){
-  liberado=true;$('portao').hidden=true;mostrar([]);
+  liberado=true;$('portao').hidden=true;mostrar([]);carregarRadar();
   legenda(frase);formar('ONLINE');estado('Online','on');
   // INICIATIVA: fala o "bem-vindo" na hora e, em seguida, o Jarvis PROPÕE algo pela memória
   falar(frase,{rapido:true}).then(()=>perguntar('[ABERTURA]',{abertura:true}));
