@@ -15,7 +15,7 @@
 // Proteção (o repositório é público e cada chamada gasta cota): pergunta com teto de 600 letras,
 // fala com teto de 900, limite por IP por instância. Nada de texto é registrado.
 // ═══════════════════════════════════════════════════════════════════════════════
-import { iaTexto } from './ia.js';
+import { iaTexto, iaStreamTexto } from './ia.js';
 import { chavesGemini } from './voz-ferramentas.js';
 
 const JSON_HDR = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -86,6 +86,17 @@ async function perguntar(b) {
   const sys = SIS + '\n\nAgora é ' + hojeBrasilia() + ' (horário de Brasília).'
     + '\n\nMEMÓRIA ATUAL: ' + (memoria || '(vazia — primeiro contato)');
   const web = pergunta !== '[ABERTURA]' && ATUAL.test(pergunta);
+  // STREAMING (06/12/2026, Elias: "demora quase um minuto pra começar a responder"): antes o tablet esperava a
+  // resposta INTEIRA do Claude e depois a voz inteira. Agora o texto desce aos pedaços e o tablet já fala a
+  // primeira frase enquanto o resto ainda está sendo escrito. O tablet separa PALAVRA e MEMORIA sozinho.
+  if (b.stream) {
+    try {
+      const r = await iaStreamTexto({ sys, messages, web, consultaWeb: web ? pergunta : undefined, premium: true, temperature: 0.6, max_tokens: 900, tag: 'jarvis' });
+      return new Response(r.stream, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-IA-Provedor': String(r.provedorNome || r.provedor || '?'), 'Access-Control-Expose-Headers': 'X-IA-Provedor' } });
+    } catch (_) {
+      return resp({ ok: false, erro: 'Não consegui pensar agora, senhor. Tente de novo em instantes.' }, 503);
+    }
+  }
   try {
     // 06/12 (Elias: "deixa o Jarvis capaz globalmente"): o cérebro premium do RADAR (Claude) responde primeiro;
     // sem crédito ou fora do ar, a cascata desce sozinha para o Gemini fundo e os grátis.

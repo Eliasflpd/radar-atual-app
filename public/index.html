@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icon-radar-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/radar.css?v=399">
-<link rel="stylesheet" href="/assets/musicas.css?v=399">
-<link rel="preload" as="script" href="/assets/app.js?v=399">
+<link rel="stylesheet" href="/assets/radar.css?v=400">
+<link rel="stylesheet" href="/assets/musicas.css?v=400">
+<link rel="preload" as="script" href="/assets/app.js?v=400">
 <script>
 /* ── A PELE DA HOME (bege ou azul) ──────────────────────────────────────────
    Isto roda AQUI NO <head>, antes de o navegador pintar qualquer coisa.
@@ -58,7 +58,7 @@
 <div class="tela ativa" id="splash" onclick="irHome()">
   <img src="/capa-2026-10.jpg" alt="RADAR ATUAL" fetchpriority="high" decoding="async">
 </div>
-<script src="/assets/splash-vivo.js?v=399"></script>
+<script src="/assets/splash-vivo.js?v=400"></script>
 
 <!-- ══ VITRINE 3×3 — NOVO VISUAL DA HOME (azul claro + dourado) ══ -->
 <!-- HOME -->
@@ -132,7 +132,7 @@
           <button class="nh-item" onclick="abrirMod('jornal')"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><b>Jornal de Jerusalém</b></button>
           <button class="nh-item" onclick="abrirMod('paulo')"><svg viewBox="0 0 24 24"><path d="M14.1 6.2 9 3.6a2 2 0 0 0-1.8 0L3.6 5.4A1 1 0 0 0 3 6.3v13.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 6v15M9 3v15"/></svg><b>Seguindo Paulo</b></button>
           <button class="nh-item" onclick="location.href='/biblioteca/oracoes/'"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>Oração de Guerra</b> <i class="nh-novo">NOVO</i></button>
-<button class="nh-item" onclick="location.href='/jarvis/'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><b>J.A.R.V.I.S.</b></button>
+          <button class="nh-item" id="nh-jarvis" style="display:none" onclick="location.href='/jarvis/'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><b>J.A.R.V.I.S.</b></button>
         </div></section>
       </div>
 
@@ -143,7 +143,7 @@
           <span class="nh-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg></span>
         </div>
         <i></i>
-        <div class="nh-ouca-voz" onclick="location.href='/jarvis/'"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><b>J.A.R.V.I.S.</b></div>
+        <div class="nh-ouca-voz" id="nh-voz" onclick="location.href='/biblioteca/voz/'"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><b>Conversar<br>por voz</b></div>
       </div>
 
 
@@ -176,7 +176,7 @@
           <a onclick="location.href='/biblioteca/preparador/'"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M8 11h8M8 15h8M8 7h3"/></svg>Preparar sermão</a>
           <a onclick="location.href='/biblioteca/escola-pregacao/'"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M8 12a4 4 0 0 1 8 0"/><path d="M3 13h18l-2 3H5z"/><path d="M7 16v6M17 16v6"/></svg>Aprender a pregar</a>
           <a onclick="location.href='/biblioteca/estudo-doutrina/'"><svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>Doutrina</a>
-          <a onclick="location.href='/jarvis/'"><svg viewBox="0 0 24 24"><path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 5v14M22 10v4"/></svg>J.A.R.V.I.S.</a>
+          <a onclick="location.href='/biblioteca/voz/'"><svg viewBox="0 0 24 24"><path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 5v14M22 10v4"/></svg>Conversar por voz</a>
         </nav>
       </aside>
       <main class="he-main">
@@ -201,7 +201,7 @@
         <div class="he-notas-cab"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M8 13h8M8 17h8"/></svg><b>Minhas anotações</b><a onclick="abrirCRM('crm_biblia','Anotações da Bíblia','📋','home')">Ver todas ›</a></div>
         <div class="he-notas" id="he-notas"></div>
         <div class="he-player">
-          <button class="he-pl-mic" onclick="location.href='/jarvis/'" title="J.A.R.V.I.S."><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+          <button class="he-pl-mic" onclick="location.href='/biblioteca/voz/'" title="Conversar por voz"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
           <i></i>
           <div class="he-pl-txt" onclick="location.href='/biblioteca/mensagens/'"><span>Pregações</span><b>Ouça uma pregação agora</b></div>
           <svg class="he-onda" viewBox="0 0 120 30" preserveAspectRatio="none"><path d="M2 15v0M8 11v8M14 6v18M20 12v6M26 3v24M32 9v12M38 13v4M44 5v20M50 10v10M56 2v26M62 8v14M68 12v6M74 4v22M80 10v10M86 7v16M92 13v4M98 6v18M104 11v8M110 9v12M116 14v2"/></svg>
@@ -255,7 +255,7 @@
         <a onclick="abrirMod('desafiomateus')">Quiz<br>bíblico</a><i></i>
         <a onclick="location.href='/biblioteca/preparador/'">Preparar<br>sermão</a><i></i>
         <a onclick="location.href='/biblioteca/escola-pregacao/'">Aprender<br>a pregar</a><i></i>
-        <a onclick="location.href='/jarvis/'">J.A.R.V.I.S.</a>
+        <a onclick="location.href='/biblioteca/voz/'">Conversar<br>por voz</a>
       </nav>
     </div>
 
@@ -338,9 +338,9 @@
         <!-- 06/12/2026: o "Conversar por voz" saiu da interface; o J.A.R.V.I.S. (/jarvis/) tomou o lugar. A página antiga continua em /biblioteca/voz/ (os materiais salvos abrem por ?materiais=1). A PORTA DO GLOBO DE VOZ (antiga). A pagina /biblioteca/voz/ existia desde 19/09
      mas NENHUM lugar do app levava ate ela — so digitando o endereco na mao.
      O Elias procurou e nao achou, com razao: nao havia por onde chegar. -->
-        <div class="vit-card" onclick="location.href='/jarvis/'">
+        <div class="vit-card" onclick="location.href='/biblioteca/voz/'">
           <div class="vit-ico">🔮</div>
-          <div class="vit-nome">J.A.R.V.I.S.</div><div class="vit-desc">Seu assistente por voz</div>
+          <div class="vit-nome">Conversar por Voz</div><div class="vit-desc">Fale e ouça a resposta</div>
         </div>
 
         <div class="vit-card" onclick="abrirEbd()">
@@ -902,23 +902,23 @@
     <div class="bh-secao">📚 Revistas da EBD</div>
     <div class="rev-car" id="rev-car">
       <div class="rev-track" id="rev-track">
-        <div class="rev-slide" style="--capa:url('/ebd/adulto4/img/capa.jpg?v=399')">
-          <img src="/ebd/adulto4/img/capa.jpg?v=399" alt="Capa — O Deus da Aliança" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/adulto4/img/capa.jpg?v=400')">
+          <img src="/ebd/adulto4/img/capa.jpg?v=400" alt="Capa — O Deus da Aliança" decoding="async">
           <div class="rev-info"><span class="rev-selo">✦ DISPONÍVEL AGORA</span><div class="rev-tit">O Deus da Aliança</div><div class="rev-sub">Adultos · 4º Tri 2026 · Deuteronômio</div>
             <button class="rev-btn" onclick="abrirEbdTurma('adulto4')">📖 Entrar nas lições</button></div>
         </div>
-        <div class="rev-slide" style="--capa:url('/ebd/jovem4/img/capa.jpg?v=399')">
-          <img src="/ebd/jovem4/img/capa.jpg?v=399" alt="Capa — Alegria em Cristo" loading="lazy" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/jovem4/img/capa.jpg?v=400')">
+          <img src="/ebd/jovem4/img/capa.jpg?v=400" alt="Capa — Alegria em Cristo" loading="lazy" decoding="async">
           <div class="rev-info"><span class="rev-selo">✦ DISPONÍVEL AGORA</span><div class="rev-tit">Alegria em Cristo — Filipenses</div><div class="rev-sub">Jovens · 4º Tri 2026 · Filipenses</div>
             <button class="rev-btn" onclick="abrirEbdTurma('jovem4')">📖 Entrar nas lições</button></div>
         </div>
-        <div class="rev-slide" style="--capa:url('/ebd/adulto1/img/capa.jpg?v=399')">
-          <img src="/ebd/adulto1/img/capa.jpg?v=399" alt="Capa — Tornai para mim e Eu Tornarei para vós" loading="lazy" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/adulto1/img/capa.jpg?v=400')">
+          <img src="/ebd/adulto1/img/capa.jpg?v=400" alt="Capa — Tornai para mim e Eu Tornarei para vós" loading="lazy" decoding="async">
           <div class="rev-info"><span class="rev-selo breve">🔜 EM BREVE · JAN 2027</span><div class="rev-tit">Tornai para mim e Eu Tornarei para vós</div><div class="rev-sub">Adultos · 1º Tri 2027 · Zacarias</div>
             <div class="rev-btns"><button class="rev-btn" onclick="abrirEbdTurma('adulto1')">📖 Entrar nas lições</button><button class="rev-btn sec" onclick="location.href='/ebd/proxima/'">✨ Apresentação</button></div></div>
         </div>
-        <div class="rev-slide" style="--capa:url('/ebd/jovem1/img/capa.jpg?v=399')">
-          <img src="/ebd/jovem1/img/capa.jpg?v=399" alt="Capa — O Trono da Graça" loading="lazy" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/jovem1/img/capa.jpg?v=400')">
+          <img src="/ebd/jovem1/img/capa.jpg?v=400" alt="Capa — O Trono da Graça" loading="lazy" decoding="async">
           <div class="rev-info"><span class="rev-selo breve">🔜 EM BREVE · JAN 2027</span><div class="rev-tit">O Trono da Graça</div><div class="rev-sub">Jovens · 1º Tri 2027 · Hebreus</div>
             <button class="rev-btn" onclick="abrirEbdTurma('jovem1')">📖 Entrar nas lições</button></div>
         </div>
@@ -1254,7 +1254,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=399"></script>
+<script src="/assets/app.js?v=400"></script>
 
 <!-- REF SHEET -->
 <div id="ref-overlay" onclick="fecharRefSheet()" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45)"></div>
@@ -2252,11 +2252,12 @@ function compartilharApp(nome){
   </div>
 </div>
 
-<script src="/assets/lupa.js?v=399"></script>
-<script src="/assets/musicas.js?v=399" defer></script>
-<script src="/_uso.js?v=399" defer></script>
-<script src="/biblioteca/mensagens/_novas.js?v=399" defer></script>
+<script src="/assets/lupa.js?v=400"></script>
+<script src="/assets/musicas.js?v=400" defer></script>
+<script src="/_uso.js?v=400" defer></script>
+<script src="/biblioteca/mensagens/_novas.js?v=400" defer></script>
 <script>/* ?abrir=plano: o Plano que não acusa leva aos planos antigos (05/12/2026) */(function(){if(/[?&]abrir=plano\b/.test(location.search)){history.replaceState({},"",location.pathname);window.addEventListener("load",function(){setTimeout(function(){try{abrirMod("plano")}catch(e){}},900)})}})();</script>
-<script src="/avisos/_avisos-home.js?v=399" defer></script>
+<script>/* J.A.R.V.I.S. só aparece no tablet do Elias (06/12/2026): os irmãos continuam com o "Conversar por voz" */(function(){try{if(!localStorage.getItem('jarvis_chave_v1'))return;var b=document.getElementById('nh-jarvis');if(b)b.style.display="";var v=document.getElementById('nh-voz');if(v){v.setAttribute('onclick',"location.href='/jarvis/'");var s=v.querySelector('b');if(s)s.textContent='J.A.R.V.I.S.';}}catch(e){}})();</script>
+<script src="/avisos/_avisos-home.js?v=400" defer></script>
 </body>
 </html>

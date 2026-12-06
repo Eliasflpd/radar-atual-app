@@ -216,20 +216,41 @@ function pedacos(t){ // primeira frase sozinha (sai rápido), o resto junto
   const f=t.match(/[^.!?…]+[.!?…]*\s*/g)||[t];if(f.length<2)return [t];
   return [f[0].trim(),f.slice(1).join('').trim()].filter(Boolean);
 }
-async function falar(t,{rapido=false}={}){
-  const modo=$('voz').value;if(modo==='mudo'||!t)return;
-  const g=++geracao;falando=true;alvoPulso=1;$('parar').hidden=false;
-  if(modo==='jarvis'){
-    const ps=pedacos(t),aud=ps.map(pedirAudio);
-    for(let i=0;i<ps.length;i++){
-      let a=null;
-      if(rapido){a=await Promise.race([aud[i],new Promise(r=>setTimeout(()=>r(null),2500))])}else a=await aud[i];
+function limparFala(t){return String(t||'').replace(/[*_#`>|]+/g,' ').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()}
+// FILA DE FALA (06/12/2026): antes o Jarvis só falava depois da resposta INTEIRA e da voz INTEIRA (quase 1 minuto),
+// e o pedaço longo do fim às vezes demorava tanto que ele "parava no meio". Agora cada frase vira voz assim que
+// chega; enquanto uma toca, as próximas duas já estão sendo preparadas. Se a voz grave demorar mais de 7 s numa
+// frase, aquela frase sai na voz do tablet e a seguinte volta para a grave — nunca fica mudo.
+function novaFila(){
+  const g=geracao,modo=$('voz').value,itens=[];let fim=false,acorda=null;
+  const pede=k=>{const it=itens[k];if(it&&modo==='jarvis'&&!it.a)it.a=pedirAudio(it.t)};
+  const fila={
+    empurrar(x){x=limparFala(x);if(!x||modo==='mudo')return;itens.push({t:x,a:null});if(itens.length<=2)pede(itens.length-1);if(acorda){const f=acorda;acorda=null;f()}},
+    fechar(){fim=true;if(acorda){const f=acorda;acorda=null;f()}},
+    fim:null
+  };
+  fila.fim=(async()=>{
+    if(modo==='mudo'){return}
+    falando=true;alvoPulso=1;$('parar').hidden=false;let i=0;
+    while(true){
       if(g!==geracao)return;
-      if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa);else await falarTablet(ps[i]);
+      if(i>=itens.length){if(fim)break;await new Promise(r=>acorda=r);continue}
+      pede(i);pede(i+1);pede(i+2);
+      const it=itens[i++];let a=null;
+      if(it.a)a=await Promise.race([it.a,new Promise(r=>setTimeout(()=>r(null),7000))]);
       if(g!==geracao)return;
+      if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa);else await falarTablet(it.t);
     }
-  }else await falarTablet(t);
-  if(g===geracao){falando=false;alvoPulso=0;$('parar').hidden=true}
+    if(g===geracao){falando=false;alvoPulso=0;$('parar').hidden=true}
+  })();
+  return fila;
+}
+// frases curtas (a 1ª sai sozinha, rápido); o resto em blocos de ~1 a 2 frases
+function frasesDe(t){return (String(t).match(/[^.!?…]+[.!?…]+["”»)]?(\s+|$)|[^.!?…]+$/g)||[t]).map(s=>s.trim()).filter(Boolean)}
+async function falar(t,{rapido=false}={}){
+  if(!t)return;const f=novaFila();let bloco='';
+  for(const s of frasesDe(t)){bloco=bloco?bloco+' '+s:s;if(bloco.length>=90){f.empurrar(bloco);bloco=''}}
+  if(bloco)f.empurrar(bloco);f.fechar();await f.fim;
 }
 function calar(){geracao++;try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;$('parar').hidden=true}
 $('parar').onclick=calar;
@@ -251,21 +272,54 @@ $('conv').onclick=()=>{conversa=!conversa;try{localStorage.setItem('jarvis_conv'
 document.querySelectorAll('#atalhos [data-p]').forEach(b=>b.onclick=()=>{liberarAudio();perguntar(b.dataset.p)});
 async function perguntar(q,{abertura=false}={}){
   q=q.trim();if(!q||!liberado)return;
-  calar();ctrl&&ctrl.abort();ctrl=new AbortController();
+  calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
   estado('Pensando','on');alvoPulso=.4;legenda('…',abertura?'':q);formar('...');
+  let fila=null;
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:ctrl.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
     if(r.status===401){naoAutorizado();return}
-    const j=await r.json().catch(()=>null);
-    if(!j||!j.ok)throw new Error((j&&j.erro)||'falhou');
-    if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:j.texto});hist=hist.slice(-20);
+    if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    let tudo='',palavra='',corpo='',falado=0,cab=false,pend='';
+    fila=novaFila();
+    const MEMRE=/\n\s*\**\s*MEM[OÓ]RIA:/i;
+    const soltar=(final)=>{ // manda para a voz as frases completas que ainda não foram faladas
+      const m=corpo.search(MEMRE);const fala=(m>=0?corpo.slice(0,m):corpo);
+      let resto=fala.slice(falado);
+      const re=/[.!?…]+["”»)]?(?=\s)/g;let ult=-1,x;while((x=re.exec(resto))){ult=x.index+x[0].length;if(!falado)break}
+      if(final)ult=resto.length;
+      if(ult>0){pend=(pend?pend+' ':'')+resto.slice(0,ult).trim();falado+=ult;
+        if(pend&&(final||falado===ult||pend.length>=90)){fila.empurrar(pend);pend=''}}
+      if(final&&pend){fila.empurrar(pend);pend=''}
+      legenda(limparFala(fala.replace(/⚠️/g,'')),abertura?'':q);
+    };
+    while(true){
+      const {done,value}=await rd.read();if(done)break;
+      if(meu!==ctrl)return;
+      tudo+=dec.decode(value,{stream:true});
+      if(!cab){ // 1ª linha "PALAVRA: X"
+        const nl=tudo.indexOf('\n');
+        if(nl<0&&tudo.length<60)continue;
+        const m=tudo.match(/^\s*\**\s*PALAVRA:\s*\**\s*([^\n]*)\n/i);
+        if(m){palavra=m[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,12);corpo=tudo.slice(m[0].length)}else corpo=tudo;
+        cab=true;formar(palavra||'JARVIS');alvoPulso=0;estado('Online','on');
+      }else{const m=tudo.match(/^\s*\**\s*PALAVRA:[^\n]*\n/i);corpo=m?tudo.slice(m[0].length):tudo}
+      soltar(false);
+    }
+    if(!cab){corpo=tudo;formar('JARVIS');estado('Online','on')}
+    soltar(true);fila.fechar();
+    const mm=corpo.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
+    const texto=limparFala((mm?corpo.slice(0,mm.index):corpo).replace(/⚠️/g,''));
+    if(!texto)throw new Error('falhou');
+    if(mm)gravarMem(mm[1].replace(/\*+/g,'').trim().slice(0,800));
+    if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:texto});hist=hist.slice(-20);
     try{localStorage.setItem('jarvis_hist_v1',JSON.stringify(hist.slice(-12)))}catch(e){}
-    gravarMem(j.memoria);
-    legenda(j.texto,abertura?'':q);formar(j.palavra||'JARVIS');alvoPulso=0;estado('Online','on');
-    await falar(j.texto);
+    await fila.fim;
+    if(meu!==ctrl)return;
     if(conversa&&liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);
   }catch(e){
     if(e&&e.name==='AbortError')return;
+    if(fila)fila.fechar();
     const msg=(e&&e.message&&e.message!=='falhou')?e.message:'Não consegui responder agora, senhor. Tente de novo.';
     legenda(msg,q);formar('ERRO');alvoPulso=0;estado('Online','on');
   }
