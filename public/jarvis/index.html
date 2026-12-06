@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
 <div class="palco"><canvas id="cv"></canvas></div>
-<div class="leg" id="leg" aria-live="polite">Identificação em andamento, senhor.</div>
+<div class="leg" id="leg" aria-live="polite">Identificação em andamento, Elias.</div>
 <div class="atalhos" id="atalhos">
   <button type="button" data-p="Me ensina um livro da Bíblia. Conduza o estudo do jeito mais simples.">Me ensina um livro</button>
   <button type="button" data-p="Monte um plano de estudo para mim e comece o primeiro dia.">Plano de estudo</button>
@@ -183,7 +183,7 @@ function quadro(t){
 requestAnimationFrame(quadro);
 
 function estado(txt,cls){$('estado').textContent=txt;$('dot').className='dot'+(cls?' '+cls:'')}
-function legenda(resp,perg){const l=$('leg');l.textContent='';if(perg){const s=document.createElement('span');s.className='voce';s.textContent='Senhor: '+perg;l.appendChild(s)}l.appendChild(document.createTextNode(resp));l.scrollTop=0}
+function legenda(resp,perg){const l=$('leg');l.textContent='';if(perg){const s=document.createElement('span');s.className='voce';s.textContent='Elias: '+perg;l.appendChild(s)}l.appendChild(document.createTextNode(resp));l.scrollTop=0}
 
 /* ================= VOZ ================= */
 let vozTab=null,falando=false,fonteAtual=null,geracao=0;
@@ -320,7 +320,7 @@ async function perguntar(q,{abertura=false}={}){
   }catch(e){
     if(e&&e.name==='AbortError')return;
     if(fila)fila.fechar();
-    const msg=(e&&e.message&&e.message!=='falhou')?e.message:'Não consegui responder agora, senhor. Tente de novo.';
+    const msg=(e&&e.message&&e.message!=='falhou')?e.message:'Não consegui responder agora, Elias. Tente de novo.';
     legenda(msg,q);formar('ERRO');alvoPulso=0;estado('Online','on');
   }
 }
@@ -330,7 +330,7 @@ $('form').addEventListener('submit',e=>{e.preventDefault();const q=$('txt').valu
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ouvindo=false;
 $('mic').onclick=()=>{
   liberarAudio();
-  if(!SR){$('txt').focus();legenda('Este navegador não ouve, senhor. Digite ou use o microfone do teclado.');return}
+  if(!SR){$('txt').focus();legenda('Este navegador não ouve, Elias. Digite ou use o microfone do teclado.');return}
   if(ouvindo){rec&&rec.stop();return}
   ouvir();
 };
@@ -339,7 +339,7 @@ function ouvir(){
   calar();rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;let fin='';
   rec.onstart=()=>{ouvindo=true;$('mic').classList.add('on');estado('Ouvindo','ouv')};
   rec.onresult=e=>{let par='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}$('txt').value=(fin+' '+par).trim()};
-  rec.onerror=e=>{if(e.error==='not-allowed')legenda('O microfone foi bloqueado, senhor. Libere o microfone para este site nas configurações do Chrome.')};
+  rec.onerror=e=>{if(e.error==='not-allowed')legenda('O microfone foi bloqueado, Elias. Libere o microfone para este site nas configurações do Chrome.')};
   rec.onend=()=>{ouvindo=false;$('mic').classList.remove('on');estado('Online','on');const q=$('txt').value.trim();if(q){$('txt').value='';perguntar(q)}};
   try{rec.start()}catch(e){}
 }
@@ -392,7 +392,7 @@ async function instrucao(t,s){portao(t,$('pSub').textContent);seta(s);await fala
 
 /* ---------- CADASTRO ---------- */
 const POSES=[
-  {k:'frente',t:'Olhe para a frente, senhor.',ok:(r,b)=>Math.abs(r.yaw)<.09},
+  {k:'frente',t:'Olhe para a frente, Elias.',ok:(r,b)=>Math.abs(r.yaw)<.09},
   {k:'lado1',t:'Vire devagar o rosto para a esquerda.',s:{t:'◀',lado:'e'},ok:(r,b)=>Math.abs(r.yaw)>.13,marca:r=>Math.sign(r.yaw)},
   {k:'lado2',t:'Agora vire para a direita.',s:{t:'▶',lado:'d'},ok:(r,b,m)=>Math.abs(r.yaw)>.13&&Math.sign(r.yaw)===-m.lado1},
   {k:'cima',t:'Levante um pouco o queixo.',s:{t:'▲',lado:'c'},ok:(r,b)=>Math.abs(r.yaw)<.12&&Math.abs(r.pitch-b)>.06,marca:r=>Math.sign(r.pitch-base)},
@@ -406,14 +406,14 @@ async function cadastrar(){
   mostrar(['prog','passos']);portao('Preparando a câmera…','Fique num lugar bem iluminado, com o rosto dentro do oval.');
   if(!await carregarModelos()){portao('Não consegui carregar o reconhecimento.','Verifique a internet e tente de novo.');mostrar(['pGo']);$('pGo').textContent='TENTAR DE NOVO';return}
   if(!await ligarCamera()){portao('A câmera não abriu.','Toque no cadeado da barra de endereço e permita a câmera para este site.');mostrar(['pGo']);$('pGo').textContent='TENTAR DE NOVO';return}
-  POSES.forEach(p=>pedirAudio(p.t));pedirAudio('Rosto cadastrado. Agora escolha um PIN de quatro números, para quando a câmera não puder ver o senhor.');
+  POSES.forEach(p=>pedirAudio(p.t));pedirAudio('Rosto cadastrado. Agora escolha um PIN de quatro números, para quando a câmera não puder ver você.');
   const descs=[],marcas={};rodando=true;
   for(let i=0;i<POSES.length&&rodando;i++){
     const ps=POSES[i];desenharPassos(i);await instrucao(ps.t,ps.s);
     let pegos=0,ultimoAviso=Date.now();
     while(pegos<POR_POSE&&rodando){
       const r=await ler().catch(()=>null);
-      if(!r){oval('err');if(Date.now()-ultimoAviso>6000){ultimoAviso=Date.now();falar('Não estou vendo seu rosto, senhor. Aproxime-se e fique de frente para a luz.',{rapido:true})}await espera(150);continue}
+      if(!r){oval('err');if(Date.now()-ultimoAviso>6000){ultimoAviso=Date.now();falar('Não estou vendo seu rosto, Elias. Aproxime-se e fique de frente para a luz.',{rapido:true})}await espera(150);continue}
       if(ps.k==='frente')base=r.pitch;
       if(r.score<.7||r.tam<.18){oval('err');$('pSub').textContent=r.tam<.18?'Aproxime um pouco o rosto.':'Melhore a iluminação.';await espera(120);continue}
       if(ps.ok(r,base,marcas)){oval('ok');if(ps.marca&&marcas[ps.k]===undefined)marcas[ps.k]=ps.marca(r);descs.push(r.desc);pegos++;$('pSub').textContent='Ótimo, segure assim…'}
@@ -427,8 +427,8 @@ async function cadastrar(){
   const antigo=lerRosto();
   localStorage.setItem(ROSTO,JSON.stringify({nome:'Elias',criado:Date.now(),descritores:descs,pin:antigo&&antigo.pin||null}));
   desenharPassos(POSES.length);
-  if(!antigo||!antigo.pin){await falar('Rosto cadastrado. Agora escolha um PIN de quatro números, para quando a câmera não puder ver o senhor.',{rapido:true});return definirPin()}
-  abrir('Cadastro concluído, senhor Elias.');
+  if(!antigo||!antigo.pin){await falar('Rosto cadastrado. Agora escolha um PIN de quatro números, para quando a câmera não puder ver você.',{rapido:true});return definirPin()}
+  abrir('Cadastro concluído, Elias.');
 }
 
 /* ---------- PIN ---------- */
@@ -446,14 +446,14 @@ function definirPin(){
     if(!primeiro){primeiro=v;limpar();portao('Digite o PIN de novo','Para confirmar.');return}
     if(v!==primeiro){primeiro=null;limpar();portao('Os PINs não bateram','Escolha de novo.');return}
     const r=lerRosto()||{nome:'Elias',descritores:[]};r.pin=await hash(v);localStorage.setItem(ROSTO,JSON.stringify(r));
-    abrir(r.descritores.length?'Tudo pronto, senhor Elias.':'PIN definido.');
+    abrir(r.descritores.length?'Tudo pronto, Elias.':'PIN definido.');
   });
 }
 function entrarPin(){
   desligarCamera();const r=lerRosto();if(!r||!r.pin){portao('Não há PIN cadastrado.','Use o rosto.');mostrar(['pDeNovo']);return}
   mostrar(['pinDots','tec','pDeNovo']);portao('Digite o seu PIN','');
   let erros=0;const limpar=teclado(async v=>{
-    if(await hash(v)===r.pin)return abrir('Acesso por PIN liberado, senhor.');
+    if(await hash(v)===r.pin)return abrir('Acesso por PIN liberado, Elias.');
     erros++;limpar();portao('PIN incorreto',erros>=5?'Muitas tentativas. Aguarde um pouco.':'Tente de novo.');
     if(erros>=5){$('tec').hidden=true;setTimeout(()=>{$('tec').hidden=false;erros=0},30000)}
   });
@@ -462,7 +462,7 @@ function entrarPin(){
 /* ---------- ENTRADA PELO ROSTO (com prova de vida) ---------- */
 async function reconhecer(){
   const r0=lerRosto();if(!r0||!r0.descritores||!r0.descritores.length)return telaCadastro();
-  liberarAudio();mostrar([]);portao('Identificando…','Olhe para a câmera, senhor.');
+  liberarAudio();mostrar([]);portao('Identificando…','Olhe para a câmera, Elias.');
   if(!await carregarModelos()){portao('Reconhecimento indisponível agora.','Entre com o PIN.');mostrar(['pPin','pDeNovo']);return}
   if(!await ligarCamera()){portao('A câmera não abriu.','Permita a câmera para este site, ou entre com o PIN.');mostrar(['pPin','pDeNovo']);return}
   rodando=true;oval('');const ini=Date.now();let seguidos=0,yawMin=9,yawMax=-9,pediuVida=false;
@@ -472,8 +472,8 @@ async function reconhecer(){
     let melhor=9;for(const d of r0.descritores){const x=dist(r.desc,d);if(x<melhor)melhor=x}
     if(melhor<LIMIAR){
       seguidos++;yawMin=Math.min(yawMin,r.yaw);yawMax=Math.max(yawMax,r.yaw);oval('ok');
-      if(seguidos>=3&&yawMax-yawMin<.08&&!pediuVida){pediuVida=true;$('pSub').textContent='Vire levemente o rosto para um lado.';falar('Vire levemente o rosto para um lado, senhor.',{rapido:true})}
-      if(seguidos>=4&&yawMax-yawMin>=.08){desligarCamera();return abrir('Bem-vindo, senhor Elias.')}
+      if(seguidos>=3&&yawMax-yawMin<.08&&!pediuVida){pediuVida=true;$('pSub').textContent='Vire levemente o rosto para um lado.';falar('Vire levemente o rosto para um lado, Elias.',{rapido:true})}
+      if(seguidos>=4&&yawMax-yawMin>=.08){desligarCamera();return abrir('Bem-vindo, Elias.')}
     }else{seguidos=0;oval('err')}
     await espera(120);
   }
@@ -508,7 +508,7 @@ formar('JARVIS');
 if(lerChave())carregarModelos();
 if(!lerChave())naoAutorizado();
 else if(!window.isSecureContext||!navigator.mediaDevices){portao('Abra pelo endereço seguro (https).','A câmera só funciona em página segura.');mostrar(['pPin'])}
-else if(lerRosto()&&lerRosto().descritores&&lerRosto().descritores.length){mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S','Toque em Entrar e olhe para a câmera, senhor.')}
+else if(lerRosto()&&lerRosto().descritores&&lerRosto().descritores.length){mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S','Toque em Entrar e olhe para a câmera, Elias.')}
 else telaCadastro();
 }
 </script>

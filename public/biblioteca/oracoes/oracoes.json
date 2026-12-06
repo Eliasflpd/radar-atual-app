@@ -1,3 +1,22 @@
-{"oracoes":[
- {"id":"oracao-de-guerra-pela-igreja","arquivo":"/biblioteca/mensagens/oracao-de-guerra-pela-igreja.html","capa":"/biblioteca/mensagens/capas/oracao-de-guerra-pela-igreja-titulo.jpg?v=1","titulo":"Oração de Guerra pela Igreja","ref":"Hb 4:16 · Is 6 · 2Cr 7:14 · Ef 6:10-18 · Ap 5:12","desc":"Louvor, quebrantamento, intercessão pelos pastores, levitas, porteiros, obreiros e professores, cura, libertação, provisão e guerra espiritual.","minutos":20}
-]}
+{
+ "oracoes": [
+  {
+   "id": "da-porta-ao-pulpito",
+   "arquivo": "/biblioteca/mensagens/da-porta-ao-pulpito.html",
+   "capa": "/biblioteca/mensagens/capas/da-porta-ao-pulpito-titulo.jpg?v=1",
+   "titulo": "Da Porta ao Púlpito",
+   "ref": "1Rs 8 · Dn 9 · Sl 42 · Jl 2:17 · 2Cr 7:14 · Ef 6:12",
+   "desc": "Oração pela igreja, do porteiro ao dirigente: louvor, arrependimento, gratidão, cada departamento da casa, o pastor, a cidade e a guerra espiritual.",
+   "minutos": 25
+  },
+  {
+   "id": "oracao-de-guerra-pela-igreja",
+   "arquivo": "/biblioteca/mensagens/oracao-de-guerra-pela-igreja.html",
+   "capa": "/biblioteca/mensagens/capas/oracao-de-guerra-pela-igreja-titulo.jpg?v=1",
+   "titulo": "Oração de Guerra pela Igreja",
+   "ref": "Hb 4:16 · Is 6 · 2Cr 7:14 · Ef 6:10-18 · Ap 5:12",
+   "desc": "Louvor, quebrantamento, intercessão pelos pastores, levitas, porteiros, obreiros e professores, cura, libertação, provisão e guerra espiritual.",
+   "minutos": 20
+  }
+ ]
+}
