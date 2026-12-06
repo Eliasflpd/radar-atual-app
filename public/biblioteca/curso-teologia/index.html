@@ -480,7 +480,7 @@ async function entrar(){
     const d=await r.json();
     if(d && d.ok){
       try{ localStorage.setItem('curso_senha', s); }catch(_){}
-      DADOS=d; render();
+      DADOS=d; render(); abrirPorLink();
     }else{
       /* só diz "senha incorreta" quando o servidor realmente recusou a senha (403); se o servidor/banco falhou, avisa a verdade */
       $('erro').textContent=(r.status===403)?'Senha incorreta.':'O curso está fora do ar agora (o servidor não conseguiu abrir o banco de dados). Não é a sua senha — tente mais tarde.';
@@ -633,6 +633,20 @@ async function verPessoas(slug){ const d=await contarPessoas(slug); if(!d) retur
     +'<button onclick="document.getElementById(\'pessoas-ov\').style.display=\'none\'" style="display:block;margin:16px auto 0;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-weight:800;font-family:inherit;cursor:pointer">Fechar</button>'
     +'</div>';
   ov.style.display='flex';
+}
+// ?curso=<slug>&modulo=<pedaço do nome> abre direto o módulo (06/12/2026: o "Aprenda a pregar" leva às aulas de Homilética do Dr. Wagner)
+let _linkUsado=false;
+function abrirPorLink(){
+  if(_linkUsado) return; _linkUsado=true;
+  try{
+    const q=new URLSearchParams(location.search), c=q.get('curso'), mo=(q.get('modulo')||'').toLowerCase();
+    if(!c) return;
+    history.replaceState(null,'',location.pathname);
+    const sem=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+    const cs=cursoPorSlug(c); if(!cs||cs.curso!==c) return;
+    abrirCurso(c);
+    if(mo){ const mi=cs.modulos.findIndex(m=>sem(m.nome).includes(sem(mo))); if(mi>=0) abrirModuloSolo(mi); }
+  }catch(e){}
 }
 function cursoPorSlug(slug){
   const cursos = DADOS.cursos || [{curso:DADOS.curso, total:DADOS.total, modulos:DADOS.modulos}];
@@ -1256,7 +1270,7 @@ window.addEventListener('pagehide',()=>{ if($('leitor').classList.contains('on')
     try{
       const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'curso',senha:s})});
       const d=await r.json();
-      if(d && d.ok){ DADOS=d; render(); return; }
+      if(d && d.ok){ DADOS=d; render(); abrirPorLink(); return; }
     }catch(_){}
   }
   $('senha').focus();

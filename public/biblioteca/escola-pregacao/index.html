@@ -3,829 +3,196 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Escola de Pregação Avivalista — Estudo e Unção</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1729">
+<title>Aprenda a Pregar — à luz do Dr. Wagner Cordeiro</title>
 <style>
-  :root{
-    --branco:#ffffff;
-    --texto:#1c2230;
-    --navy:#0f3d5c;
-    --teal:#0f6d78;
-    --dourado:#a9791c;
-    --vinho:#8a1c1c;
-    --areia:#f2f7f8;
-    --areia2:#fbf6ea;
-    --linha:#e4e7ec;
-  }
-  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
-  html{font-size:17px}
-  body{
-    margin:0 auto;max-width:860px;background:var(--branco);color:var(--texto);
-    font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.7;
-    padding:16px 14px calc(50px + env(safe-area-inset-bottom));
-    -webkit-font-smoothing:antialiased;
-  }
-  button{font-family:inherit}
-  .voltar{
-    display:inline-block;margin:0 0 14px;background:#1c2230;color:#fff;border:none;
-    border-radius:999px;padding:9px 17px;font-size:.95rem;font-weight:700;cursor:pointer;
-  }
-
-  /* cabeçalho */
-  .selo{text-align:center;color:var(--teal);font-size:.8rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
-  h1{font-family:Georgia,'Times New Roman',serif;text-align:center;color:var(--navy);font-size:2rem;line-height:1.18;font-weight:800;margin:2px 0 4px}
-  .lema{text-align:center;color:#6b7280;font-size:1rem;margin-bottom:10px;font-style:italic}
-  .divisor{height:3px;width:64px;background:var(--dourado);border-radius:3px;margin:0 auto 20px}
-
-  /* progresso */
-  .progresso-wrap{background:var(--areia);border:1px solid #d5e6e8;border-radius:14px;padding:14px 16px;margin-bottom:22px}
-  .progresso-topo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-  .progresso-topo .lbl{font-weight:800;color:var(--navy);font-size:.95rem}
-  .progresso-topo .pct{font-weight:800;color:var(--dourado);font-size:1.05rem}
-  .barra{height:12px;background:#dfe8ea;border-radius:999px;overflow:hidden}
-  .barra > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:999px;transition:width .5s ease}
-
-  /* cards de módulo (índice) */
-  .card{
-    display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--linha);
-    border-radius:16px;padding:15px 16px;margin-bottom:13px;box-shadow:0 2px 10px rgba(15,61,92,.06);
-    cursor:pointer;width:100%;text-align:left;
-  }
-  .card:active{transform:scale(.997)}
-  .card .top{display:flex;gap:13px;align-items:center}
-  .card .ic{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;color:#fff}
-  .card .ic.feito{background:linear-gradient(135deg,var(--dourado),#7a5a12)}
-  .card .tit{font-family:Georgia,serif;font-weight:800;font-size:1.1rem;color:var(--navy);line-height:1.22}
-  .card .ref{color:var(--dourado);font-weight:800;font-size:.82rem;margin-top:2px}
-  .card .desc{font-size:.94rem;color:#4b5563;margin-top:8px;text-align:justify;line-height:1.5}
-  .card .barrinha{height:6px;background:#eef2f4;border-radius:999px;overflow:hidden;margin-top:11px}
-  .card .barrinha > i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:999px}
-  .card .stat{font-size:.78rem;color:#8a94a3;margin-top:6px;font-weight:700}
-
-  /* leitura de módulo */
-  #tela-modulo{display:none}
-  .m-selo{text-align:center;color:var(--teal);font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
-  .m-titulo{font-family:Georgia,serif;text-align:center;color:var(--navy);font-size:1.7rem;line-height:1.22;font-weight:800;margin:2px 0 4px}
-  .m-sub{text-align:center;color:var(--dourado);font-weight:800;font-size:1rem;margin-bottom:6px}
-  .conteudo p{font-size:1.1rem;margin:0 0 15px;text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto}
-  .conteudo strong{color:var(--vinho);font-weight:800}
-  .conteudo em{color:var(--navy);font-style:italic}
-  h2.sec{font-family:Georgia,serif;color:var(--navy);font-size:1.24rem;font-weight:800;line-height:1.3;margin:28px 0 13px;padding-top:16px;border-top:1px solid #e8e8ee;display:flex;gap:9px;align-items:baseline}
-  h2.sec .n{display:inline-flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;border-radius:50%;width:1.6em;height:1.6em;font-size:.78rem;flex-shrink:0}
-  h3.sub{font-family:Georgia,serif;color:var(--teal);font-size:1.06rem;font-weight:800;margin:20px 0 9px}
-  .conteudo ul{list-style:none;margin:0 0 16px;padding:0}
-  .conteudo ul li{position:relative;padding:0 0 0 22px;margin:0 0 9px;font-size:1.05rem;text-align:left}
-  .conteudo ul li::before{content:"◆";color:var(--dourado);position:absolute;left:2px;top:0;font-size:.85rem}
-  .verso{background:var(--areia);border-left:4px solid var(--teal);border-radius:0 12px 12px 0;padding:13px 16px;margin:0 0 18px;font-style:italic;color:var(--navy)}
-  .verso b{font-style:normal;color:var(--dourado);display:block;margin-top:5px;font-size:.85rem}
-  .destaque{background:var(--areia2);border:2px solid #ecd9ad;border-radius:16px;padding:16px 18px;margin:20px 0}
-  .destaque .rot{font-family:Georgia,serif;font-weight:800;color:var(--dourado);font-size:.82rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
-  .destaque p{font-size:1.08rem;margin:0}
-  .aviso{background:#f7f2f2;border:1px solid #e6d3d3;border-radius:12px;padding:13px 15px;margin:18px 0;font-size:1rem;color:#5a2a2a}
-  .aviso b{color:var(--vinho)}
-
-  /* checklist */
-  .bloco{border:1px solid var(--linha);border-radius:16px;padding:16px;margin:26px 0 0;background:#fff}
-  .bloco > .cab{font-family:Georgia,serif;font-weight:800;color:var(--navy);font-size:1.12rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-  .bloco > .cab-sub{font-size:.9rem;color:#6b7280;margin-bottom:12px}
-  .chk{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid #f0f0f4;cursor:pointer}
-  .chk:first-of-type{border-top:none}
-  .chk input{width:22px;height:22px;flex-shrink:0;margin:1px 0 0;accent-color:var(--teal);cursor:pointer}
-  .chk span{font-size:1.02rem;line-height:1.45}
-  .chk input:checked + span{color:#8a94a3;text-decoration:line-through}
-
-  /* exercícios */
-  .exerc{background:var(--areia);border:1px solid #d5e6e8;border-radius:16px;padding:16px;margin:20px 0 0}
-  .exerc .cab{font-family:Georgia,serif;font-weight:800;color:var(--navy);font-size:1.12rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-  .exerc .cab-sub{font-size:.9rem;color:#6b7280;margin-bottom:12px}
-  .exerc .q{margin-bottom:14px}
-  .exerc .q .p{font-weight:700;color:var(--navy);margin-bottom:6px}
-  .exerc textarea{width:100%;border:1px solid #cfdde0;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:1rem;line-height:1.5;resize:vertical;min-height:70px;background:#fff;color:var(--texto)}
-  .exerc textarea:focus{outline:none;border-color:var(--teal)}
-  .salvo-tag{font-size:.8rem;color:var(--teal);font-weight:700;margin-top:5px;height:1em}
-
-  /* navegação módulos */
-  .nav-mod{display:flex;gap:10px;margin-top:28px}
-  .nav-mod button{flex:1;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:13px 10px;font-weight:800;font-size:.95rem;cursor:pointer}
-  .nav-mod button.prox{background:var(--navy);color:#fff}
-  .nav-mod button:disabled{opacity:.3;cursor:default}
-
-  /* montador de sermão */
-  .wiz-passos{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap;justify-content:center}
-  .wiz-passos .p{font-size:.72rem;font-weight:800;color:#8a94a3;background:#eef2f4;border-radius:999px;padding:5px 11px}
-  .wiz-passos .p.on{background:var(--navy);color:#fff}
-  .wiz-passos .p.ok{background:var(--dourado);color:#fff}
-  .campo{margin-bottom:16px}
-  .campo label{display:block;font-weight:800;color:var(--navy);margin-bottom:5px;font-size:1rem}
-  .campo .ajuda{font-size:.88rem;color:#6b7280;margin-bottom:8px;line-height:1.45}
-  .campo input,.campo textarea{width:100%;border:1px solid #cfdde0;border-radius:10px;padding:11px 13px;font-family:inherit;font-size:1rem;line-height:1.5;background:#fff;color:var(--texto)}
-  .campo textarea{resize:vertical;min-height:80px}
-  .campo input:focus,.campo textarea:focus{outline:none;border-color:var(--teal)}
-  .lista-rasc{margin:8px 0 0}
-  .rasc-item{display:flex;gap:10px;align-items:center;border:1px solid var(--linha);border-radius:12px;padding:11px 13px;margin-bottom:9px}
-  .rasc-item .info{flex:1;min-width:0;cursor:pointer}
-  .rasc-item .info .t{font-weight:800;color:var(--navy);font-family:Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rasc-item .info .d{font-size:.8rem;color:#8a94a3}
-  .rasc-item .del{background:none;border:none;color:var(--vinho);font-size:1.2rem;cursor:pointer;padding:4px 8px;flex-shrink:0}
-  .btn-linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-  .btn{border:none;border-radius:12px;padding:12px 18px;font-weight:800;font-size:.95rem;cursor:pointer}
-  .btn.pri{background:var(--navy);color:#fff}
-  .btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
-  .btn.ouro{background:var(--dourado);color:#fff}
-  .btn.perigo{background:#fff;color:var(--vinho);border:1px solid #e6bcbc}
-  .esqueleto{background:var(--areia2);border:2px solid #ecd9ad;border-radius:16px;padding:18px;margin-top:8px}
-  .esqueleto h3{font-family:Georgia,serif;color:var(--navy);text-align:center;font-size:1.3rem;margin:0 0 3px}
-  .esqueleto .grande{text-align:center;color:var(--dourado);font-weight:800;font-style:italic;margin-bottom:14px}
-  .esqueleto .rot{font-family:Georgia,serif;font-weight:800;color:var(--teal);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;margin:16px 0 4px;border-top:1px solid #ecd9ad;padding-top:12px}
-  .esqueleto .rot:first-of-type{border-top:none;padding-top:0;margin-top:0}
-  .esqueleto .txt{white-space:pre-wrap;margin:0;font-size:1.02rem}
-  .vazio{text-align:center;color:#9aa1ad;padding:22px 0;font-size:.95rem}
-  .rodape{text-align:center;color:#b3b9c4;font-size:.8rem;margin-top:34px;line-height:1.5}
-
-  /* continuar de onde parou (retomada) */
-  .continuar{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;border-radius:16px;padding:14px 16px;margin-bottom:16px;width:100%;text-align:left;cursor:pointer;box-shadow:0 4px 16px rgba(15,61,92,.18)}
-  .continuar .cic{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-  .continuar .ct{flex:1;min-width:0}
-  .continuar .ct .k{font-size:.72rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
-  .continuar .ct .v{font-family:Georgia,serif;font-weight:800;font-size:1.08rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .continuar .seta{font-size:1.3rem;flex-shrink:0;opacity:.9}
-  .card{transition:box-shadow .18s ease,transform .12s ease,border-color .18s ease}
-  .card.proximo{border-color:var(--dourado);box-shadow:0 4px 18px rgba(169,121,28,.18)}
-  .card .agora{display:inline-block;background:var(--dourado);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
-
-  /* autoavaliação do sermão (rubrica) */
-  .rubrica{background:var(--areia2);border:2px solid #ecd9ad;border-radius:16px;padding:16px 18px;margin-top:16px}
-  .rubrica .rot{font-family:Georgia,serif;font-weight:800;color:var(--dourado);font-size:.82rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
-  .rubrica .sub{font-size:.88rem;color:#6b7280;margin-bottom:10px}
-  .rubrica label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #ecd9ad;cursor:pointer}
-  .rubrica label:first-of-type{border-top:none}
-  .rubrica input{width:21px;height:21px;flex-shrink:0;margin:1px 0 0;accent-color:var(--dourado);cursor:pointer}
-  .rubrica span{font-size:1rem;line-height:1.4}
-  .rubrica span b{color:var(--navy)}
-  .rubrica input:checked + span{color:#8a94a3}
-
-  @media(min-width:760px){
-    html{font-size:18px}
-    .card .desc{font-size:.9rem}
-    .card:hover{box-shadow:0 8px 24px rgba(15,61,92,.13);transform:translateY(-2px)}
-    .continuar:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,61,92,.24)}
-  }
-  @media print{
-    body{max-width:none;padding:0}
-    body.imprimindo > *{display:none !important}
-    body.imprimindo #tela-modulo{display:block !important}
-    body.imprimindo #tela-modulo > .voltar,
-    body.imprimindo #wiz > .bloco > .cab,
-    body.imprimindo #wiz > .bloco > .cab-sub,
-    body.imprimindo .lista-rasc,
-    body.imprimindo .btn-linha,
-    body.imprimindo .campo,
-    body.imprimindo .m-selo,
-    body.imprimindo .divisor,
-    body.imprimindo .rubrica,
-    body.imprimindo .nav-mod{display:none !important}
-    body.imprimindo .esqueleto{border:none;background:#fff;padding:0;margin:0}
-  }
+/* APRENDA A PREGAR (06/12/2026) — refeito à luz do Dr. Wagner Cordeiro (Instituto Teológico GIOM), pedido do Elias:
+   o módulo antigo estava "sem graça, chato, não prende, quase não ensina". Lições em licoes.js; a oficina antiga
+   (Monte seu sermão) continua em oficina.html#oficina. Progresso no aparelho: localStorage 'pregarW.v1'. */
+:root{--az:#0A1729;--az2:#11233B;--az3:#16304f;--ouro:#E9B54C;--ouro2:#F3C969;--txt:#F1F4F8;--sub:#A9B6C6;--papel:#fbf7ee;--tinta:#1c2230;--vinho:#962030;--verde:#1d7a52}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:radial-gradient(120% 45% at 50% 0%,#1b3558 0%,var(--az) 62%) fixed,var(--az);min-height:100vh}
+button{font-family:inherit}
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),10px) 14px 10px;background:linear-gradient(var(--az) 70%,rgba(10,23,41,0))}
+.voltar{background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);border-radius:10px;height:40px;padding:0 14px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+.topo .onde{font:600 13px/1.2 system-ui;color:var(--sub);margin-left:auto;text-align:right}
+main{max-width:880px;margin:0 auto;padding:0 16px calc(36px + env(safe-area-inset-bottom))}
+/* índice */
+.hero{position:relative;border-radius:18px;overflow:hidden;margin:4px 0 16px;border:1px solid rgba(233,181,76,.3)}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:brightness(.62)}
+.hero .tx{position:absolute;inset:auto 0 0 0;padding:18px 18px 16px;background:linear-gradient(transparent,rgba(6,14,28,.92) 45%)}
+.selo{font:800 12px/1 system-ui;letter-spacing:2.5px;color:var(--ouro);text-transform:uppercase}
+h1{font:800 31px/1.12 Georgia,'Times New Roman',serif;margin:8px 0 6px}
+h1 em{color:var(--ouro);font-style:italic}
+.hero p{margin:0;font:400 16px/1.5 Georgia,serif;color:#dfe6ef}
+.prog{display:flex;align-items:center;gap:12px;background:var(--az2);border:1px solid rgba(160,185,215,.18);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.prog .bar{flex:1;height:10px;background:#0c1c31;border-radius:99px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c98d2a,var(--ouro2));border-radius:99px;transition:width .6s}
+.prog b{font:800 15px/1 system-ui;color:var(--ouro2);min-width:64px;text-align:right}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;border:0;font:800 16px/1.2 system-ui;cursor:pointer;padding:10px 16px;text-decoration:none}
+.btn.ouro{background:linear-gradient(180deg,#F3C969,#d39a32);color:#0A1729}
+.btn.linha{background:transparent;border:1.5px solid rgba(233,181,76,.6);color:var(--ouro2)}
+.sec-t{font:800 13px/1 system-ui;letter-spacing:2px;color:var(--sub);text-transform:uppercase;margin:22px 2px 10px}
+.lista{display:grid;gap:12px}
+.card{display:flex;gap:0;width:100%;text-align:left;background:var(--az2);border:1px solid rgba(160,185,215,.18);border-radius:14px;overflow:hidden;color:var(--txt);cursor:pointer;padding:0;min-height:112px}
+.card img{width:38%;max-width:220px;object-fit:cover;flex-shrink:0;background:#0c1c31}
+.card .c{padding:12px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.card .n{font:800 12px/1 system-ui;letter-spacing:1.5px;color:var(--ouro)}
+.card b{font:800 19px/1.2 Georgia,serif;margin:5px 0 4px}
+.card small{font:400 14px/1.4 system-ui;color:var(--sub)}
+.card.feita{border-color:rgba(127,211,160,.45)}
+.card.feita .n:after{content:"  ✓ CONCLUÍDA";color:#7fd3a0}
+.card.oficina{background:linear-gradient(135deg,#2a1f0c,#11233B);border-color:rgba(233,181,76,.5)}
+.card.oficina .ico{width:38%;max-width:220px;display:flex;align-items:center;justify-content:center;font-size:44px;background:rgba(233,181,76,.12)}
+.cred{font:400 13.5px/1.5 system-ui;color:var(--sub);margin:18px 2px 0;border-top:1px solid rgba(160,185,215,.15);padding-top:12px}
+@media(min-width:760px){.lista{grid-template-columns:1fr 1fr}.card{flex-direction:column}.card img,.card.oficina .ico{width:100%;max-width:none;aspect-ratio:3/2;height:auto}}
+/* lição */
+#licao{display:none}
+body.lendo #indice{display:none}
+body.lendo #licao{display:block}
+.banner{position:relative;border-radius:18px;overflow:hidden;margin:4px 0 0}
+.banner img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.banner .tx{position:absolute;inset:auto 0 0 0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(6,14,28,.94) 55%)}
+.banner h2{font:800 30px/1.12 Georgia,serif;margin:6px 0 4px}
+.banner .s{font:italic 400 16px/1.4 Georgia,serif;color:#e9dfc8}
+.meta{font:600 13px/1.4 system-ui;color:var(--sub);margin:10px 2px 14px}
+.folha{background:var(--papel);color:var(--tinta);border-radius:16px;padding:20px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.folha p{font:400 18.5px/1.7 Georgia,serif;margin:0 0 12px}
+.folha li{font:400 17.5px/1.6 Georgia,serif;margin:0 0 8px}
+.folha ul,.folha ol{padding-left:22px;margin:0 0 12px}
+.folha em{color:#3b3426}
+.gancho p{font-size:20px}
+.caixa{border-radius:14px;padding:14px 16px;margin:18px 0}
+.caixa .r{display:block;font:900 12.5px/1 system-ui;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.caixa .t{font:800 20px/1.3 Georgia,serif;margin:0 0 8px}
+.caixa .h{font:400 17.5px/1.65 Georgia,serif}
+.c-imagem{background:linear-gradient(135deg,#0f2440,#1a3a63);color:#f3ead6;border:1px solid rgba(233,181,76,.55)}
+.c-imagem .r{color:var(--ouro)}
+.c-imagem .t{color:var(--ouro2)}
+.c-imagem em{color:#fff4dc}
+h3.sec{font:800 21px/1.25 Georgia,serif;color:#0c2055;margin:22px 0 10px;padding-top:14px;border-top:1px solid #e6dcc5}
+h3.sec:first-of-type{border-top:0;padding-top:0}
+.c-erro{background:#fbe9e7;border-left:5px solid var(--vinho);color:#4a1d16}
+.c-erro .r{color:var(--vinho)}
+.c-faca{background:#e7f5ec;border-left:5px solid var(--verde);color:#163a28}
+.c-faca .r{color:var(--verde)}
+.c-faca p{font-size:17.5px}
+.teste{margin:22px 0 4px}
+.teste .r{display:block;font:900 12.5px/1 system-ui;letter-spacing:2px;text-transform:uppercase;color:#0c2055;margin-bottom:10px}
+.q{background:#fff;border:1px solid #e6dcc5;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.q .p{font:700 17px/1.4 Georgia,serif;margin:0 0 8px}
+.q button{display:block;width:100%;text-align:left;background:#f6f1e4;border:1.5px solid #e2d6b8;border-radius:10px;padding:10px 12px;margin:6px 0;font:500 16px/1.35 system-ui;color:var(--tinta);cursor:pointer}
+.q button.certo{background:#dff3e6;border-color:#3f9a6a;color:#14532d;font-weight:700}
+.q button.errado{background:#fbe3e0;border-color:#c25b4e;color:#7a1f16}
+.q .e{display:none;font:400 15px/1.5 system-ui;color:#3d4a3f;margin-top:6px}
+.q.feita .e{display:block}
+.frase{margin:20px 0 6px;text-align:center;font:italic 700 22px/1.4 Georgia,serif;color:#0c2055;padding:16px 10px;border-top:2px solid var(--ouro);border-bottom:2px solid var(--ouro)}
+.fonte-l{font:500 13.5px/1.5 system-ui;color:#6b6457;margin-top:12px}
+.acoes{display:grid;gap:10px;margin:16px 0 0}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.folha{padding:30px 34px 26px}.banner h2{font-size:38px}}
 </style>
 </head>
 <body>
-
-<!-- ═══════════ ÍNDICE (curso) ═══════════ -->
-<div id="tela-indice">
-  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/?mod=manuais'}">← Biblioteca</button>
-
-  <div class="selo">✦ Escola de Pregação Avivalista ✦</div>
-  <h1>Como Pregar com Estudo e Unção</h1>
-  <div class="lema">"A unção não substitui o estudo, e o estudo não substitui a unção — os dois juntos incendeiam a igreja."</div>
-  <div class="divisor"></div>
-
-  <div class="progresso-wrap">
-    <div class="progresso-topo">
-      <span class="lbl">Seu progresso no curso</span>
-      <span class="pct" id="pct-geral">0%</span>
+<div class="topo"><button class="voltar" id="voltar">← Voltar</button><span class="onde" id="onde"></span></div>
+<main>
+  <section id="indice">
+    <div class="hero">
+      <img src="img/a3-ferreiro.jpg" alt="Ferreiro forjando uma espada" fetchpriority="high">
+      <div class="tx">
+        <div class="selo">Escola de Pregação · Curso GIOM</div>
+        <h1>Aprenda a <em>Pregar</em></h1>
+        <p>À luz das aulas de Homilética do Dr. Wagner Cordeiro: o pregador, o chamado, o preparo, a mensagem e o altar.</p>
+      </div>
     </div>
-    <div class="barra"><i id="barra-geral"></i></div>
-  </div>
+    <div class="prog"><div class="bar"><i id="barra"></i></div><b id="pct">0 de 11</b></div>
+    <div id="continuar"></div>
+    <div class="sec-t">As lições</div>
+    <div class="lista" id="lista"></div>
+    <div class="sec-t">Prática e aulas em vídeo</div>
+    <div class="lista">
+      <button class="card oficina" onclick="location.href='oficina.html#oficina'"><span class="ico">🛠️</span><span class="c"><span class="n">OFICINA</span><b>Monte seu Sermão</b><small>Passo a passo: texto, frase-tema, esboço, aplicação e apelo. Fica salvo no aparelho.</small></span></button>
+      <button class="card oficina" onclick="location.href='/biblioteca/curso-teologia/?curso=giom-teologia&modulo=homil'"><span class="ico">🎥</span><span class="c"><span class="n">CURSO GIOM · MÓDULO HOMILÉTICA</span><b>Assista às aulas do Dr. Wagner</b><small>As três aulas de Homilética em vídeo e a apostila completa.</small></span></button>
+    </div>
+    <p class="cred">Este módulo foi escrito a partir da apostila “A Arte da Pregação” e das aulas de Homilética e Ética Ministerial do Dr. Wagner Cordeiro, no Instituto Teológico GIOM. As referências bíblicas seguem a Almeida Revista e Corrigida.</p>
+  </section>
 
-  <div id="continuar-wrap"></div>
-  <div id="lista-modulos"></div>
-
-  <div class="rodape">
-    Curso interativo · funciona sem internet · seu progresso e rascunhos ficam salvos neste aparelho.<br>
-    Escavador de Pérolas Bíblicas · RADAR
-  </div>
-</div>
-
-<!-- ═══════════ MÓDULO ABERTO ═══════════ -->
-<div id="tela-modulo">
-  <button class="voltar" onclick="irIndice()">← Todos os módulos</button>
-  <div id="mod-corpo"></div>
-</div>
-
+  <section id="licao"></section>
+</main>
+<script src="licoes.js?v=1"></script>
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   ESCOLA DE PREGAÇÃO AVIVALISTA — conteúdo + interação (offline)
-   Doutrina Assembleia de Deus / pentecostal. Conteúdo original.
-   ═══════════════════════════════════════════════════════════════ */
+(function(){
+  var L=window.LICOES||[], CH='pregarW.v1', est={feitas:{},ult:null};
+  try{est=JSON.parse(localStorage.getItem(CH))||est;}catch(e){}
+  if(!est.feitas)est.feitas={};
+  function salvar(){try{localStorage.setItem(CH,JSON.stringify(est));}catch(e){}}
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function thumb(src){return src.replace('img/','img/t-');}
+  var lista=document.getElementById('lista');
 
-var LS_PROG = 'escola_preg_progresso_v1';   // checklists marcados
-var LS_EXER = 'escola_preg_exercicios_v1';  // respostas dos exercícios
-var LS_RASC = 'escola_preg_rascunhos_v1';   // rascunhos de sermão
-
-function loadJSON(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}'); }catch(e){ return {}; } }
-function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-/* ────────────────────── CONTEÚDO DOS MÓDULOS ────────────────────── */
-var MODULOS = [
-{
-  id:'m1', emoji:'🔥',
-  titulo:'O Preparo do Coração',
-  sub:'Onde a unção começa',
-  resumo:'Antes de qualquer estudo, o pregador é preparado por Deus. Oração, santidade, dependência e comunhão são o solo onde o Espírito acende o fogo.',
-  html:
-    '<div class="verso">"Mas recebereis a virtude do Espírito Santo, que há de vir sobre vós; e ser-me-eis testemunhas."<b>Atos 1:8</b></div>'+
-    '<p>Antes de o pregador abrir a Bíblia para estudar, Deus abre o pregador. O sermão não nasce primeiro no papel — nasce no <strong>joelho</strong>. Nenhuma técnica, por melhor que seja, produz o que só o Espírito Santo produz: convicção de pecado, quebrantamento e vida transformada. É por isso que começamos aqui, e não pela gramática do texto.</p>'+
-    '<p>Existe um equilíbrio que precisa ficar gravado no seu coração desde o primeiro dia: <strong>a unção não substitui o estudo, e o estudo não substitui a unção</strong>. Há quem estude muito e pregue seco, como quem lê uma bula de remédio. E há quem tenha fervor mas suba ao púlpito sem nada nas mãos, gritando sem alimentar o rebanho. O avivalista de verdade junta os dois: conhecimento profundo <em>e</em> fogo do céu.</p>'+
-
-    '<h2 class="sec"><span class="n">1</span>A oração vem antes do esboço</h2>'+
-    '<p>Todo grande pregador usado por Deus foi, antes de tudo, um homem de oração. A oração não é um item da preparação — é o ambiente dela. É orando que você recebe qual texto pregar, é orando que o texto deixa de ser informação e vira brasa dentro de você, e é orando que Deus prepara os corações que vão ouvir.</p>'+
-    '<ul>'+
-      '<li><strong>Ore pelo texto</strong> — peça que o Espírito, que inspirou a Palavra, ilumine você a entendê-la (1 Coríntios 2:10-12).</li>'+
-      '<li><strong>Ore por você</strong> — que a mensagem passe primeiro pela sua vida antes de sair pela sua boca.</li>'+
-      '<li><strong>Ore pelos ouvintes</strong> — pelos nomes, pelas lutas, pelos que ainda não se converteram.</li>'+
-    '</ul>'+
-
-    '<h2 class="sec"><span class="n">2</span>Dependência total do Espírito</h2>'+
-    '<p>O pregador pentecostal não confia na sua eloquência. Paulo, o maior teólogo do Novo Testamento, disse que pregou <em>"não com sabedoria de palavras... mas em demonstração de Espírito e de poder"</em> (1 Coríntios 2:4). Ele estudou como poucos — e ainda assim dependia do poder de Deus. Estudar a fundo e depender do Espírito não são inimigos; são as duas asas do mesmo pássaro.</p>'+
-    '<div class="destaque"><div class="rot">Guarde isto</div><p>Prepare-se como se tudo dependesse de você; pregue como se tudo dependesse de Deus. Porque, na verdade, tudo depende Dele.</p></div>'+
-
-    '<h2 class="sec"><span class="n">3</span>Santidade: o vaso limpo</h2>'+
-    '<p>"Purifique-se, pois, a si mesmo... e será vaso para honra, santificado e idôneo para uso do Senhor" (2 Timóteo 2:21). O Espírito Santo é <strong>santo</strong>. Ele flui livremente por vasos limpos. Pecado escondido, mágoa não perdoada, palavra suja — tudo isso entope o canal. A vida do pregador prega antes da boca. Você não leva a congregação para mais perto de Deus do que você mesmo está.</p>'+
-
-    '<h2 class="sec"><span class="n">4</span>Comunhão: viver na Palavra o ano inteiro</h2>'+
-    '<p>O melhor material de sermão não é achado na semana da pregação — é acumulado numa vida de comunhão diária com Deus. Quem lê a Bíblia todos os dias, ora todos os dias e anda com Deus todos os dias tem um "poço" de onde tirar. Quem só corre atrás na sexta-feira prega sempre raso. <strong>Encha o poço na semana; tire água no domingo.</strong></p>'+
-    '<div class="aviso"><b>Cuidado:</b> não troque a comunhão com Deus pela preparação de sermões. Dá para ficar tão ocupado <em>falando de Deus</em> que se esquece de <em>estar com Deus</em>. O primeiro alimento é seu; o segundo é do rebanho.</div>',
-  checklist:[
-    'Entendi que a pregação começa na oração, não no esboço.',
-    'Vou orar pelo texto, por mim e pelos ouvintes antes de pregar.',
-    'Reconheço minha dependência do Espírito Santo, mesmo estudando muito.',
-    'Vou cuidar da minha vida (santidade) como parte do preparo.',
-    'Tenho (ou vou começar) uma comunhão diária com Deus, não só na semana da pregação.'
-  ],
-  exercicios:[
-    { p:'Escreva uma oração curta, com suas palavras, pedindo que Deus prepare seu coração para pregar.' },
-    { p:'Onde está hoje o seu "poço"? Qual seu plano de leitura e oração diária para não pregar raso?' }
-  ]
-},
-{
-  id:'m2', emoji:'🔍',
-  titulo:'Como Estudar a Fundo',
-  sub:'O método indutivo',
-  resumo:'Observação → Interpretação → Aplicação. Ler o texto no contexto, descobrir o que o autor quis dizer e achar a GRANDE IDEIA antes de pregar qualquer coisa.',
-  html:
-    '<div class="verso">"Procura apresentar-te a Deus aprovado, como obreiro que não tem de que se envergonhar, que maneja bem a palavra da verdade."<b>2 Timóteo 2:15</b></div>'+
-    '<p>"Manejar bem" a Palavra é cortá-la reta, como um carpinteiro corta a madeira na medida certa. O oposto é forçar o texto a dizer o que ele não diz. O método mais seguro para isso é o <strong>estudo indutivo</strong>: em vez de chegar ao texto com a sua ideia pronta e procurar versículos que a confirmem, você deixa o texto falar e tira a mensagem <em>de dentro</em> dele.</p>'+
-    '<p>São três passos, sempre nesta ordem: <strong>Observação</strong> (o que o texto diz?), <strong>Interpretação</strong> (o que o texto significou?) e <strong>Aplicação</strong> (o que isso muda em nós hoje?). Pular a observação e ir direto para a aplicação é a raiz de quase toda pregação torta.</p>'+
-
-    '<h2 class="sec"><span class="n">1</span>Observação — o que o texto DIZ</h2>'+
-    '<p>Leia o texto muitas vezes, devagar, como um detetive. Ainda não é hora de interpretar; é hora de <em>enxergar</em>. Anote tudo que notar:</p>'+
-    '<ul>'+
-      '<li><strong>Quem</strong> são os personagens? Quem fala, quem ouve, quem age?</li>'+
-      '<li><strong>O quê</strong> está acontecendo? Quais os verbos, as ações?</li>'+
-      '<li><strong>Onde e quando</strong> acontece?</li>'+
-      '<li><strong>Palavras repetidas</strong> — quando a Bíblia repete uma palavra, está sublinhando algo (ex.: "santo, santo, santo").</li>'+
-      '<li><strong>Palavras de ligação</strong> — "portanto", "mas", "porque", "para que". Elas mostram a lógica do texto. Sempre pergunte: o "portanto" está aí por causa de quê?</li>'+
-      '<li><strong>Contrastes e comparações</strong> — luz e trevas, carne e Espírito, sábio e insensato.</li>'+
-    '</ul>'+
-
-    '<h2 class="sec"><span class="n">2</span>Interpretação — o que o texto SIGNIFICA</h2>'+
-    '<p>Aqui vale a regra de ouro: <strong>um texto nunca pode significar hoje o que nunca significou para quem o recebeu primeiro</strong>. Para descobrir isso, olhe o contexto em três camadas:</p>'+
-    '<h3 class="sub">Contexto histórico e cultural</h3>'+
-    '<p>Quem escreveu? Para quem? Por quê? O que estava acontecendo? Uma carta escrita a uma igreja perseguida se lê diferente de um salmo de louvor. Saber que Filipenses foi escrita da <em>prisão</em> muda o peso de "alegrai-vos sempre".</p>'+
-    '<h3 class="sub">Contexto literário</h3>'+
-    '<p>Leia o que vem <strong>antes</strong> e <strong>depois</strong>. O versículo isolado é a maior fonte de heresia. "Tudo posso naquele que me fortalece" (Fp 4:13) não é sobre ficar rico ou vencer no futebol — o contexto (v.11-12) mostra que Paulo fala de <em>contentamento</em> na fartura e na fome. Veja também o gênero: narrativa, poesia, profecia, parábola, carta e lei se leem de formas diferentes.</p>'+
-    '<h3 class="sub">Contexto de toda a Bíblia</h3>'+
-    '<p>A Escritura interpreta a Escritura. Um texto difícil é iluminado por textos claros. A Bíblia não se contradiz.</p>'+
-
-    '<h3 class="sub">Palavras-chave e línguas originais</h3>'+
-    '<p>O Antigo Testamento foi escrito em hebraico (e um pouco de aramaico) e o Novo em grego. Você não precisa ser especialista, mas ferramentas simples ajudam muito: uma <strong>Bíblia de estudo</strong>, uma <strong>concordância</strong> (que mostra onde a mesma palavra aparece) e dicionários bíblicos. Isso revela riquezas — por exemplo, o grego tem palavras diferentes para amor (<em>ágape</em>, <em>fileo</em>), e isso ilumina o diálogo de Jesus com Pedro em João 21.</p>'+
-    '<div class="aviso"><b>Nunca tire o texto do contexto.</b> "Texto fora do contexto vira pretexto." Se a sua interpretação depende de ignorar o versículo de cima e o de baixo, ela está errada.</div>'+
-
-    '<h2 class="sec"><span class="n">3</span>A GRANDE IDEIA do texto</h2>'+
-    '<p>Depois de observar e interpretar, faça a pergunta mais importante de toda a preparação: <strong>qual é a única frase que resume o que este texto ensina?</strong> Todo trecho da Bíblia tem uma ideia central. Se você não consegue dizer em uma frase clara do que o texto trata, você ainda não está pronto para pregá-lo.</p>'+
-    '<div class="destaque"><div class="rot">A regra do sermão de uma bala</div><p>Um sermão é uma bala, não um punhado de chumbo grosso. Uma ideia central, martelada de vários ângulos, marca mais que dez ideias soltas. Descubra a Grande Ideia — e todo o resto do sermão vai servir a ela.</p></div>'+
-
-    '<div class="destaque"><div class="rot">A ponte dos três degraus</div><p>Não pule direto do texto antigo para a vida de hoje. Desça a ponte por três degraus: <strong>o que significou</strong> (para quem recebeu primeiro), <strong>o que significa</strong> (a verdade eterna, que não muda) e <strong>o que exige</strong> (o que essa verdade pede de nós agora). O degrau do meio é o que segura a ponte — é a verdade permanente que liga o ontem ao hoje sem torcer o texto.</p></div>'+
-
-    '<h2 class="sec"><span class="n">4</span>Aplicação — o que MUDA em nós hoje</h2>'+
-    '<p>Só depois de entender o que o texto significou é que perguntamos o que ele exige de nós agora. A aplicação nasce da mesma verdade eterna do texto, traduzida para a vida do ouvinte: o que crer, o que abandonar, o que obedecer, quem imitar, o que evitar. Sem aplicação, o sermão é aula. Com aplicação, ele vira Palavra viva.</p>',
-  checklist:[
-    'Vou ler o texto várias vezes ANTES de interpretar (observação).',
-    'Sei identificar quem escreveu, para quem e por quê.',
-    'Vou sempre ler o que vem antes e depois do texto (contexto literário).',
-    'Entendi que não posso tirar o versículo do contexto.',
-    'Consigo (ou vou treinar) resumir o texto numa única "Grande Ideia".',
-    'Sei que a aplicação vem DEPOIS da interpretação, nunca antes.'
-  ],
-  exercicios:[
-    { p:'Escolha um texto curto (ex.: Filipenses 4:11-13). Faça a observação: liste quem fala, palavras repetidas e palavras de ligação.' },
-    { p:'Agora escreva, em UMA frase, a Grande Ideia desse texto.' }
-  ]
-},
-{
-  id:'m3', emoji:'🏛️',
-  titulo:'Do Texto ao Sermão',
-  sub:'A exposição fiel',
-  resumo:'Da Grande Ideia ao esboço: tema central, tipos de sermão (com foco no expositivo), introdução que prende, corpo que flui, transições e clímax.',
-  html:
-    '<div class="verso">"Prega a palavra, insta a tempo e fora de tempo, redargui, repreende, exorta, com toda a longanimidade e doutrina."<b>2 Timóteo 4:2</b></div>'+
-    '<p>Agora vem a construção. Você tem a Grande Ideia do texto — falta dar a ela um corpo que a congregação consiga acompanhar, sentir e obedecer. Um bom esboço não é enfeite; é o esqueleto que sustenta a mensagem e impede que ela vire uma conversa sem rumo.</p>'+
-
-    '<h2 class="sec"><span class="n">1</span>Os três tipos de sermão</h2>'+
-    '<ul>'+
-      '<li><strong>Temático</strong> — parte de um tema (ex.: "o perdão") e reúne vários textos sobre ele. Útil, mas perigoso: é fácil impor a sua ideia à Bíblia.</li>'+
-      '<li><strong>Textual</strong> — usa um texto curto (um ou dois versículos) e tira dele os pontos do sermão.</li>'+
-      '<li><strong>Expositivo</strong> — pega uma passagem inteira e a explica versículo a versículo, deixando que a <em>estrutura do próprio texto</em> vire a estrutura do sermão. <strong>É o coração da pregação avivalista séria.</strong></li>'+
-    '</ul>'+
-    '<div class="destaque"><div class="rot">Por que o expositivo</div><p>Na pregação expositiva, o ponto do sermão é o ponto do texto. Você não sobe ao púlpito para dar a sua opinião, mas para abrir o que Deus já disse. Isso protege o pregador do erro e alimenta a igreja com a Palavra, não com histórias.</p></div>'+
-
-    '<h2 class="sec"><span class="n">2</span>O tema central e o objetivo</h2>'+
-    '<p>Transforme a Grande Ideia do texto na <strong>ideia central do sermão</strong> — uma frase que a congregação leva para casa. E defina o <strong>objetivo</strong>: o que você quer que aconteça no ouvinte? Que ele se converta? Perdoe alguém? Confie em Deus na crise? Todo o sermão empurra para esse alvo.</p>'+
-
-    '<h2 class="sec"><span class="n">3</span>A introdução que prende</h2>'+
-    '<p>Os primeiros dois minutos decidem se a congregação vai ouvir ou cochilar. A introdução tem três trabalhos: <strong>despertar interesse</strong>, <strong>criar necessidade</strong> ("isto é para mim") e <strong>apresentar o texto</strong>. Pode ser uma pergunta, um caso da vida real, uma tensão ("como um homem de Deus pode cair tão feio?"). Mas seja breve — a introdução serve a mensagem, não a si mesma.</p>'+
-
-    '<h2 class="sec"><span class="n">4</span>O corpo: pontos que fluem</h2>'+
-    '<p>Divida a mensagem em poucos pontos (2 a 4 é o ideal — a mente cansa depois disso). Cada ponto deve:</p>'+
-    '<ul>'+
-      '<li><strong>Nascer do texto</strong>, não ser colado por fora.</li>'+
-      '<li><strong>Explicar</strong> (o que o texto diz), <strong>ilustrar</strong> (mostrar) e <strong>aplicar</strong> (o que fazer).</li>'+
-      '<li><strong>Servir à ideia central</strong> — se um ponto lindo não serve à Grande Ideia, corte-o. Coragem de cortar é marca de bom pregador.</li>'+
-    '</ul>'+
-    '<h3 class="sub">Transições</h3>'+
-    '<p>São as pontes entre os pontos. Sem elas o sermão "pula" e o ouvinte se perde. Uma boa transição recapitula o que passou e anuncia o que vem: <em>"Se vimos que Deus chama, agora vejamos como Ele capacita..."</em></p>'+
-
-    '<h2 class="sec"><span class="n">5</span>O clímax</h2>'+
-    '<p>O sermão deve <strong>subir</strong>, não andar em linha reta e parar de repente. O clímax é o alto da montanha, onde toda a mensagem converge e o coração do ouvinte é confrontado com a verdade e chamado a responder. Guarde o seu golpe mais forte para o fim, não gaste tudo no começo.</p>'+
-    '<div class="aviso"><b>Erro comum:</b> um esboço bonito com pontos que não têm nada a ver com o texto. Beleza de estrutura não vale nada se trai a passagem. Fidelidade primeiro; elegância depois.</div>',
-  checklist:[
-    'Sei a diferença entre sermão temático, textual e expositivo.',
-    'Entendi por que o expositivo é o mais seguro e nutritivo.',
-    'Vou definir uma ideia central e um objetivo claro para cada sermão.',
-    'Sei que a introdução precisa prender e criar necessidade.',
-    'Vou usar poucos pontos (2 a 4), cada um nascido do texto.',
-    'Vou construir transições e um clímax que faz o sermão subir.'
-  ],
-  exercicios:[
-    { p:'Pegue o texto do módulo anterior. Escreva a ideia central do sermão e o objetivo (o que deve mudar no ouvinte).' },
-    { p:'Rascunhe 2 ou 3 pontos que nascem desse texto e sirvam à ideia central.' }
-  ]
-},
-{
-  id:'m4', emoji:'⚡',
-  titulo:'A Unção na Entrega',
-  sub:'Conhecimento + fogo',
-  resumo:'Depender do Espírito na hora de pregar, com sensibilidade, sem abandonar o texto. O equilíbrio que faz o ouvinte "sair do banco".',
-  html:
-    '<div class="verso">"E a minha palavra e a minha pregação não consistiram em palavras persuasivas de sabedoria humana, mas em demonstração de Espírito e de poder."<b>1 Coríntios 2:4</b></div>'+
-    '<p>Você estudou, orou e construiu o esboço. Agora o sermão precisa <strong>pegar fogo</strong>. Aquilo que faz o ouvinte sair do banco não é a beleza do esboço — é a unção do Espírito Santo sobre um homem preparado. Conhecimento sem fogo esfria; fogo sem conhecimento se descontrola. A pregação avivalista é o encontro dos dois.</p>'+
-
-    '<h2 class="sec"><span class="n">1</span>Depender do Espírito NA hora</h2>'+
-    '<p>A dependência do módulo 1 não termina no preparo — ela continua no púlpito. Muitas vezes, no meio da mensagem, o Espírito destaca uma verdade, traz um ênfase, aponta para uma necessidade que você não tinha planejado. O pregador ungido fica <strong>sensível</strong> a isso. O esboço é o mapa, mas o Espírito é o guia; se Ele mudar o caminho, siga.</p>'+
-
-    '<h2 class="sec"><span class="n">2</span>Seguir o Espírito SEM abandonar o texto</h2>'+
-    '<p>Aqui está o equilíbrio pentecostal maduro. "Ser guiado pelo Espírito" nunca significa largar a Bíblia e falar qualquer coisa. O mesmo Espírito que unge é o Espírito que <em>inspirou a Palavra</em> — Ele nunca contradiz o que Ele mesmo escreveu. Liberdade no Espírito e fidelidade ao texto andam de mãos dadas. Desconfie de qualquer "revelação" que o texto não sustenta.</p>'+
-    '<div class="destaque"><div class="rot">O equilíbrio</div><p>Sem estudo, o fogo vira fumaça — barulho sem substância. Sem unção, o estudo vira gelo — verdade sem vida. O avivalista prega com a Bíblia aberta e o coração em chamas.</p></div>'+
-
-    '<h2 class="sec"><span class="n">3</span>Convicção: pregar o que você viveu</h2>'+
-    '<p>A congregação sente quando o pregador acredita no que fala. A verdade que primeiro queimou <em>em você</em> queima <em>nos outros</em>. Por isso o texto precisa passar pela sua vida antes de passar pela sua boca. Unção não é gritar mais alto — é falar aquilo que Deus já fez em você com autoridade e amor.</p>'+
-
-    '<h2 class="sec"><span class="n">4</span>O que faz o ouvinte "sair do banco"</h2>'+
-    '<ul>'+
-      '<li><strong>Verdade que confronta</strong> — o Espírito usa a Palavra para tocar a consciência (Hebreus 4:12).</li>'+
-      '<li><strong>Amor genuíno</strong> — a dureza sem amor fere; a verdade com amor cura.</li>'+
-      '<li><strong>Expectativa de que Deus vai agir</strong> — pregue esperando que Deus salve, cure e transforme ali mesmo.</li>'+
-      '<li><strong>Um homem cheio do Espírito</strong> — não dá para dar o que não se tem. Encha-se antes de subir.</li>'+
-    '</ul>'+
-    '<div class="aviso"><b>Cuidado com o emocionalismo.</b> Emoção verdadeira é fruto do Espírito e da Palavra; emoção fabricada (gritaria, pressão, teatro) engana e não transforma. Fogo do céu não precisa de fumaça de fósforo.</div>',
-  checklist:[
-    'Vou continuar dependente do Espírito também na hora de pregar.',
-    'Entendi que seguir o Espírito nunca contradiz a Bíblia.',
-    'Só vou pregar com autoridade aquilo que passou pela minha vida.',
-    'Sei distinguir unção verdadeira de emocionalismo fabricado.',
-    'Vou pregar esperando que Deus aja na hora.'
-  ],
-  exercicios:[
-    { p:'Pense num sermão que te marcou. O que nele fez você "sair do banco"? Foi a técnica ou a unção — ou os dois?' },
-    { p:'Qual verdade do seu próximo sermão já queimou primeiro no seu coração?' }
-  ]
-},
-{
-  id:'m5', emoji:'🎤',
-  titulo:'Ilustrações, Voz e Presença',
-  sub:'Iluminar, não enfeitar',
-  resumo:'Ilustrar para abrir janelas de luz sobre a verdade; usar voz, pausas e ritmo; manter contato com a congregação.',
-  html:
-    '<div class="verso">"E ensinava-lhes muitas coisas por parábolas."<b>Marcos 4:2</b></div>'+
-    '<p>Jesus, o maior Pregador, usava histórias o tempo todo. A ilustração não é para enfeitar o sermão — é para <strong>iluminar</strong> a verdade, como uma janela deixa a luz entrar num quarto. Uma boa ilustração faz a congregação <em>ver</em> o que antes só ouviu.</p>'+
-
-    '<h2 class="sec"><span class="n">1</span>Ilustrar para iluminar</h2>'+
-    '<ul>'+
-      '<li><strong>Sirva à verdade</strong> — a ilustração aponta para o ponto, não para si mesma. Se a igreja lembra da história e esquece a verdade, a ilustração falhou.</li>'+
-      '<li><strong>Seja verdadeiro</strong> — não invente milagres nem exagere testemunhos. Mentira no púlpito é pecado, não recurso.</li>'+
-      '<li><strong>Use a vida real</strong> — Bíblia, natureza, cotidiano, história. Coisas que a congregação conhece.</li>'+
-      '<li><strong>Não abuse</strong> — sermão que é só história vira palestra. A ilustração serve à Palavra, não a substitui.</li>'+
-    '</ul>'+
-
-    '<h2 class="sec"><span class="n">2</span>A voz é um instrumento</h2>'+
-    '<p>Deus lhe deu a voz como um instrumento — aprenda a tocá-la. A monotonia mata o melhor conteúdo. Varie:</p>'+
-    '<ul>'+
-      '<li><strong>Volume</strong> — nem sempre gritando. Às vezes o sussurro toca mais fundo que o grito.</li>'+
-      '<li><strong>Velocidade</strong> — desacelere no que é importante; deixe a verdade pousar.</li>'+
-      '<li><strong>Pausa</strong> — o silêncio bem colocado é uma das armas mais poderosas do pregador. Depois de uma verdade forte, cale-se e deixe ela trabalhar.</li>'+
-    '</ul>'+
-
-    '<h2 class="sec"><span class="n">3</span>Presença e contato</h2>'+
-    '<p>Pregue para <em>pessoas</em>, não para o teto nem para as suas anotações. Olhe nos olhos. Fale <em>com</em> a congregação, não <em>para</em> ela. Gestos naturais ajudam; gestos ensaiados atrapalham. Sua expressão deve combinar com a mensagem — não anuncie o inferno sorrindo nem a graça de cara fechada.</p>'+
-    '<div class="destaque"><div class="rot">Naturalidade ungida</div><p>A melhor entrega é você mesmo, cheio do Espírito. Não imite outro pregador. Deus ungiu a sua voz, o seu jeito, a sua história. Seja fiel ao texto e verdadeiro consigo — o resto o Espírito acende.</p></div>'+
-    '<div class="aviso"><b>Evite:</b> cacoetes ("né?", "amém?" a cada frase), ler o sermão de cabeça baixa, e o "tom de púlpito" artificial. Fale como gente que ama gente e ama a Palavra.</div>',
-  checklist:[
-    'Vou usar ilustrações para iluminar a verdade, não para me exibir.',
-    'Nunca vou inventar ou exagerar histórias no púlpito.',
-    'Vou variar volume, velocidade e usar pausas de propósito.',
-    'Vou pregar olhando para as pessoas, com naturalidade.',
-    'Vou evitar cacoetes e o "tom de púlpito" artificial.'
-  ],
-  exercicios:[
-    { p:'Encontre uma ilustração (da vida, da natureza ou da Bíblia) para a Grande Ideia do seu sermão. Ela ilumina o ponto?' },
-    { p:'Marque no seu esboço um lugar para uma PAUSA proposital. O que você quer que a verdade faça naquele silêncio?' }
-  ]
-},
-{
-  id:'m6', emoji:'🙌',
-  titulo:'O Apelo e a Ministração',
-  sub:'Conduzir ao encontro com Deus',
-  resumo:'Levar o ouvinte à decisão e ao encontro com Deus sem manipular — um apelo que nasce da Palavra e do mover do Espírito.',
-  html:
-    '<div class="verso">"Rogamo-vos, pois, da parte de Cristo, que vos reconcilieis com Deus."<b>2 Coríntios 5:20</b></div>'+
-    '<p>Pregar não é só informar — é chamar à decisão. O sermão que só explica e não convida deixa a obra pela metade. O apelo é o momento em que a verdade pregada vira resposta ao ouvinte: converter-se, render-se, buscar cura, receber o batismo no Espírito, consagrar a vida. Na tradição avivalista, esse é um dos pontos altos do culto.</p>'+
-
-    '<h2 class="sec"><span class="n">1</span>O apelo nasce da Palavra</h2>'+
-    '<p>Um bom apelo não é um pedaço colado no fim — ele é a consequência natural da mensagem. Se você pregou sobre a cruz, o apelo é vir a Cristo. Se pregou sobre santidade, é consagração. A Palavra abre a ferida e o apelo oferece o remédio. <strong>O apelo deve fluir do texto, não da emoção do momento.</strong></p>'+
-
-    '<h2 class="sec"><span class="n">2</span>Conduzir sem manipular</h2>'+
-    '<p>Existe uma linha clara entre <em>persuadir pela verdade</em> e <em>manipular pela pressão</em>. O Espírito Santo convence (João 16:8); o pregador apenas coopera. Nunca force, envergonhe ou use truques emocionais para arrancar decisões. Uma decisão fabricada pela pressão não dura; uma decisão nascida da convicção do Espírito transforma.</p>'+
-    '<div class="destaque"><div class="rot">A régua do apelo honesto</div><p>Quem convence é o Espírito, não a sua voz alta. Ofereça Cristo com clareza e amor, chame com fé, e confie a resposta a Deus. Melhor uma decisão verdadeira do que cem levantadas de mão vazias.</p></div>'+
-
-    '<h2 class="sec"><span class="n">3</span>Como fazer um apelo claro</h2>'+
-    '<ul>'+
-      '<li><strong>Seja específico</strong> — diga exatamente o que a pessoa deve fazer (vir à frente, orar, entregar-se).</li>'+
-      '<li><strong>Baseie na Palavra</strong> — mostre a promessa de Deus para quem responder.</li>'+
-      '<li><strong>Dê espaço ao Espírito</strong> — não corra; deixe Deus trabalhar nos corações.</li>'+
-      '<li><strong>Ministre com fé</strong> — ore pelos que vierem esperando que Deus salve, cure e batize no Espírito Santo.</li>'+
-      '<li><strong>Encaminhe</strong> — o apelo não termina no altar; a pessoa precisa ser cuidada, discipulada, integrada.</li>'+
-    '</ul>'+
-    '<div class="aviso"><b>Evite:</b> apelos intermináveis que cansam, "chantagem espiritual" ("se você não vier, Deus vai...") e prometer o que a Bíblia não promete. Fidelidade também no apelo.</div>',
-  checklist:[
-    'Vou preparar o apelo como fruto natural da mensagem, não como enfeite.',
-    'Entendi que quem convence é o Espírito, não a minha pressão.',
-    'Nunca vou manipular, envergonhar ou forçar decisões.',
-    'Vou fazer apelos claros e específicos, baseados na Palavra.',
-    'Vou cuidar de encaminhar quem responder (discipulado).'
-  ],
-  exercicios:[
-    { p:'Escreva o apelo do seu próximo sermão. Ele nasce naturalmente da mensagem?' },
-    { p:'Confira: seu apelo persuade pela verdade ou pressiona pela emoção? Ajuste o que for preciso.' }
-  ]
-},
-{
-  id:'m7', emoji:'🛠️',
-  titulo:'Monte Seu Sermão',
-  sub:'Prática — o wizard',
-  resumo:'Passo a passo: escolha o texto, ache a Grande Ideia, monte o esboço (introdução, pontos, clímax), a aplicação e o apelo. No fim, veja o esqueleto pronto e salve.',
-  wizard:true,
-  html:'',
-  checklist:[],
-  exercicios:[]
-}
-];
-
-/* ────────────────────── ÍNDICE ────────────────────── */
-function progressoModulo(m){
-  if(m.wizard) return null; // não conta no percentual
-  var total = m.checklist.length;
-  if(!total) return {feitos:0,total:0};
-  var prog = loadJSON(LS_PROG);
-  var marc = prog[m.id]||{};
-  var feitos = 0;
-  for(var i=0;i<total;i++){ if(marc[i]) feitos++; }
-  return {feitos:feitos, total:total};
-}
-function progressoGeral(){
-  var f=0,t=0;
-  MODULOS.forEach(function(m){
-    var p=progressoModulo(m);
-    if(p){ f+=p.feitos; t+=p.total; }
-  });
-  return t? Math.round(f/t*100) : 0;
-}
-/* qual é o próximo módulo a estudar (1º com checklist não 100%); -1 = tudo feito */
-function proximoModulo(){
-  for(var i=0;i<MODULOS.length;i++){
-    var p=progressoModulo(MODULOS[i]);
-    if(p && p.total>0 && p.feitos<p.total) return i;
+  function pintarIndice(){
+    var n=0;L.forEach(function(x){if(est.feitas[x.id])n++;});
+    document.getElementById('barra').style.width=Math.round(n/L.length*100)+'%';
+    document.getElementById('pct').textContent=n+' de '+L.length;
+    lista.innerHTML=L.map(function(x,i){
+      return '<button class="card'+(est.feitas[x.id]?' feita':'')+'" data-i="'+i+'"><img src="'+esc(thumb(x.capa))+'" alt="" loading="lazy"><span class="c"><span class="n">LIÇÃO '+(i+1)+'</span><b>'+esc(x.titulo)+'</b><small>'+esc(x.sub)+'</small></span></button>';
+    }).join('');
+    Array.prototype.forEach.call(lista.querySelectorAll('.card'),function(b){b.onclick=function(){abrir(+b.getAttribute('data-i'));};});
+    var prox=-1;for(var i=0;i<L.length;i++){if(!est.feitas[L[i].id]){prox=i;break;}}
+    var c=document.getElementById('continuar');
+    if(prox<0){c.innerHTML='<button class="btn linha" id="bcont">🏆 Você concluiu as 11 lições. Rever a primeira</button>';prox=0;}
+    else c.innerHTML='<button class="btn ouro" id="bcont">'+(n?'▶ Continuar: Lição '+(prox+1)+' · '+esc(L[prox].titulo):'▶ Começar pela Lição 1 · '+esc(L[0].titulo))+'</button>';
+    document.getElementById('bcont').onclick=function(){abrir(prox);};
+    document.getElementById('onde').textContent='';
   }
-  return -1;
-}
-function renderIndice(){
-  var pct=progressoGeral();
-  document.getElementById('pct-geral').textContent=pct+'%';
-  document.getElementById('barra-geral').style.width=pct+'%';
-  var prox=proximoModulo();
-  // barra "continuar de onde parou"
-  var cw=document.getElementById('continuar-wrap');
-  if(prox>=0){
-    var mp=MODULOS[prox];
-    var comecou=pct>0;
-    cw.innerHTML='<button class="continuar" onclick="abrirModulo('+prox+')">'
-      +'<div class="cic">'+(comecou?'▶':'✦')+'</div>'
-      +'<div class="ct"><div class="k">'+(comecou?'Continuar de onde parou':'Comece por aqui')+'</div>'
-      +'<div class="v">Módulo '+(prox+1)+' · '+esc(mp.titulo)+'</div></div>'
-      +'<div class="seta">→</div></button>';
-  } else {
-    cw.innerHTML='<button class="continuar" onclick="abrirModulo('+(MODULOS.length-1)+')" style="background:linear-gradient(135deg,var(--dourado),#7a5a12)">'
-      +'<div class="cic">✓</div>'
-      +'<div class="ct"><div class="k">Curso concluído — parabéns!</div>'
-      +'<div class="v">Agora monte seu sermão na prática</div></div>'
-      +'<div class="seta">→</div></button>';
-  }
-  var box=document.getElementById('lista-modulos');
-  box.innerHTML=MODULOS.map(function(m,idx){
-    var p=progressoModulo(m);
-    var feito = p && p.total>0 && p.feitos===p.total;
-    var barra='';
-    if(p && p.total>0){
-      var mp=Math.round(p.feitos/p.total*100);
-      barra='<div class="barrinha"><i style="width:'+mp+'%"></i></div>'
-        +'<div class="stat">'+(feito?'✓ concluído':(p.feitos+' de '+p.total+' marcados'))+'</div>';
-    } else if(m.wizard){
-      var qtd=(loadJSON(LS_RASC).lista||[]).length;
-      barra='<div class="stat" style="color:var(--dourado)">'+(qtd? qtd+' rascunho(s) salvo(s)':'monte seu 1º sermão aqui')+'</div>';
-    }
-    var ehProx=(idx===prox);
-    return '<button class="card'+(ehProx?' proximo':'')+'" onclick="abrirModulo('+idx+')">'
-      +'<div class="top">'
-      +'<div class="ic'+(feito?' feito':'')+'">'+(feito?'✓':m.emoji)+'</div>'
-      +'<div style="flex:1;min-width:0"><div class="tit">Módulo '+(idx+1)+' · '+esc(m.titulo)+(ehProx?'<span class="agora">agora</span>':'')+'</div>'
-      +'<div class="ref">'+esc(m.sub)+'</div></div>'
-      +'</div>'
-      +'<div class="desc">'+esc(m.resumo)+'</div>'
-      +barra
-      +'</button>';
-  }).join('');
-}
 
-/* ────────────────────── ABRIR MÓDULO ────────────────────── */
-var _modAtual=0;
-function abrirModulo(idx){
-  _modAtual=idx;
-  var m=MODULOS[idx];
-  document.getElementById('tela-indice').style.display='none';
-  document.getElementById('tela-modulo').style.display='block';
-  var html='';
-  html+='<div class="m-selo">Módulo '+(idx+1)+' de '+MODULOS.length+'</div>';
-  html+='<h1 class="m-titulo">'+esc(m.titulo)+'</h1>';
-  html+='<div class="m-sub">'+esc(m.sub)+'</div>';
-  html+='<div class="divisor"></div>';
-
-  if(m.wizard){
-    html+='<div id="wiz"></div>';
-  } else {
-    html+='<div class="conteudo">'+m.html+'</div>';
-    // checklist
-    html+='<div class="bloco"><div class="cab">✓ Checklist do módulo</div>'
-      +'<div class="cab-sub">Marque o que você aprendeu e vai aplicar. Fica salvo neste aparelho.</div>';
-    var prog=loadJSON(LS_PROG); var marc=prog[m.id]||{};
-    m.checklist.forEach(function(item,i){
-      html+='<label class="chk"><input type="checkbox" '+(marc[i]?'checked':'')
-        +' onchange="marcarChk(\''+m.id+'\','+i+',this.checked)"><span>'+esc(item)+'</span></label>';
+  function abrir(i,semHist){
+    var x=L[i];if(!x)return;
+    est.ult=x.id;salvar();
+    var h='<div class="banner"><img src="'+esc(x.capa)+'" alt=""><div class="tx"><div class="selo">Lição '+(i+1)+' de '+L.length+'</div><h2>'+esc(x.titulo)+'</h2><div class="s">'+esc(x.sub)+'</div></div></div>'+
+      '<div class="meta">À luz do Dr. Wagner Cordeiro · '+esc(x.fonte)+'</div>'+
+      '<div class="folha"><div class="gancho">'+x.gancho+'</div>'+
+      '<div class="caixa c-imagem"><span class="r">🎯 A imagem do Dr. Wagner</span><div class="t">'+esc(x.imagem.t)+'</div><div class="h">'+x.imagem.h+'</div></div>'+
+      x.secoes.map(function(s){return '<h3 class="sec">'+esc(s.t)+'</h3>'+s.h;}).join('')+
+      '<div class="caixa c-erro"><span class="r">⚠️ O erro que estraga a pregação</span><div class="t">'+esc(x.erro.t)+'</div><div class="h">'+x.erro.h+'</div></div>'+
+      '<div class="caixa c-faca"><span class="r">🛠️ Faça agora</span>'+x.faca+'</div>'+
+      '<div class="teste"><span class="r">✅ Teste rápido</span>'+x.teste.map(function(q,k){
+        return '<div class="q" data-k="'+k+'"><div class="p">'+(k+1)+'. '+esc(q.p)+'</div>'+q.o.map(function(o,j){return '<button data-j="'+j+'">'+esc(o)+'</button>';}).join('')+'<div class="e">'+esc(q.e)+'</div></div>';
+      }).join('')+'</div>'+
+      '<div class="frase">“'+esc(x.frase)+'”</div>'+
+      '<div class="fonte-l">Base: '+esc(x.fonte)+', Dr. Wagner Cordeiro (Instituto Teológico GIOM).</div></div>'+
+      '<div class="acoes"><button class="btn ouro" id="bfeita">'+(est.feitas[x.id]?'✓ Lição concluída · ir para a próxima':'✓ Concluí esta lição')+'</button>'+
+      '<button class="btn linha" onclick="location.href=\'/biblioteca/curso-teologia/?curso=giom-teologia&modulo='+(x.modulo==='etica'?'etica':'homil')+'\'">🎥 Assistir à aula do Dr. Wagner</button>'+
+      '<div class="nav2"><button class="btn linha" id="bant"'+(i?'':' disabled style="opacity:.4"')+'>‹ Anterior</button><button class="btn linha" id="bprox"'+(i<L.length-1?'':' disabled style="opacity:.4"')+'>Próxima ›</button></div></div>';
+    var sec=document.getElementById('licao');sec.innerHTML=h;
+    document.body.classList.add('lendo');window.scrollTo(0,0);
+    document.getElementById('onde').textContent='Lição '+(i+1)+' de '+L.length;
+    Array.prototype.forEach.call(sec.querySelectorAll('.q'),function(qd){
+      var q=x.teste[+qd.getAttribute('data-k')];
+      Array.prototype.forEach.call(qd.querySelectorAll('button'),function(b){b.onclick=function(){
+        if(qd.classList.contains('feita'))return;qd.classList.add('feita');
+        var j=+b.getAttribute('data-j');b.classList.add(j===q.c?'certo':'errado');
+        if(j!==q.c)qd.querySelectorAll('button')[q.c].classList.add('certo');
+      };});
     });
-    html+='</div>';
-    // exercícios
-    if(m.exercicios.length){
-      html+='<div class="exerc"><div class="cab">✎ Exercícios</div>'
-        +'<div class="cab-sub">Responda com suas palavras. Salva sozinho enquanto você digita.</div>';
-      var exd=loadJSON(LS_EXER); var resp=exd[m.id]||{};
-      m.exercicios.forEach(function(ex,i){
-        html+='<div class="q"><div class="p">'+(i+1)+'. '+esc(ex.p)+'</div>'
-          +'<textarea placeholder="Escreva aqui..." oninput="salvarExer(\''+m.id+'\','+i+',this.value,this)">'+esc(resp[i]||'')+'</textarea>'
-          +'<div class="salvo-tag" id="tag-'+m.id+'-'+i+'"></div></div>';
-      });
-      html+='</div>';
-    }
+    document.getElementById('bfeita').onclick=function(){est.feitas[x.id]=1;salvar();if(i<L.length-1)irPara(i+1);else irIndice();};
+    document.getElementById('bant').onclick=function(){if(i)irPara(i-1);};
+    document.getElementById('bprox').onclick=function(){if(i<L.length-1)irPara(i+1);};
+    if(!semHist)history.pushState({i:i},'','#'+x.id);
   }
-
-  // navegação
-  html+='<div class="nav-mod">'
-    +'<button '+(idx===0?'disabled':'')+' onclick="abrirModulo('+(idx-1)+')">← Anterior</button>'
-    +'<button class="prox" '+(idx===MODULOS.length-1?'disabled':'')+' onclick="abrirModulo('+(idx+1)+')">Próximo →</button>'
-    +'</div>';
-
-  document.getElementById('mod-corpo').innerHTML=html;
-  if(m.wizard) renderWizard();
-  window.scrollTo(0,0);
-}
-function irIndice(){
-  document.getElementById('tela-modulo').style.display='none';
-  document.getElementById('tela-indice').style.display='block';
-  renderIndice();
-  window.scrollTo(0,0);
-}
-function marcarChk(mid,i,val){
-  var prog=loadJSON(LS_PROG); if(!prog[mid]) prog[mid]={}; prog[mid][i]=val; saveJSON(LS_PROG,prog);
-}
-var _exerTimer={};
-function salvarExer(mid,i,val,el){
-  var exd=loadJSON(LS_EXER); if(!exd[mid]) exd[mid]={}; exd[mid][i]=val; saveJSON(LS_EXER,exd);
-  var tag=document.getElementById('tag-'+mid+'-'+i);
-  if(tag){ tag.textContent='✓ salvo'; clearTimeout(_exerTimer[mid+i]); _exerTimer[mid+i]=setTimeout(function(){tag.textContent='';},1400); }
-}
-
-/* ────────────────────── MONTADOR DE SERMÃO (wizard) ────────────────────── */
-var WIZ_CAMPOS=[
-  {k:'titulo', label:'Título do sermão', ph:'Ex.: O Último Prego', ajuda:'Um título que resume e desperta interesse.', input:true},
-  {k:'texto', label:'Texto-base', ph:'Ex.: Gênesis 6:1-22', ajuda:'A passagem que você vai expor. De preferência um trecho inteiro (expositivo).', input:true},
-  {k:'grande', label:'A Grande Ideia', ph:'Em uma frase, do que o texto trata?', ajuda:'Módulo 2: resuma o texto numa única frase. Todo o sermão serve a ela.'},
-  {k:'objetivo', label:'Objetivo (o que deve mudar no ouvinte)', ph:'Ex.: Levar a igreja a confiar em Deus na demora.', ajuda:'Módulo 3: qual resposta você espera? Fé, arrependimento, consagração...'},
-  {k:'intro', label:'Introdução', ph:'Como você vai prender a atenção e apresentar o texto?', ajuda:'Módulo 3: desperte interesse, crie necessidade ("isto é para mim") e apresente o texto. Seja breve.'},
-  {k:'pontos', label:'Pontos do sermão', ph:'Ponto 1: ...\nPonto 2: ...\nPonto 3: ...', ajuda:'Módulo 3: 2 a 4 pontos, cada um nascido do texto (explica, ilustra, aplica). Um por linha.'},
-  {k:'ilustra', label:'Ilustração', ph:'Uma história/imagem que ilumina a Grande Ideia.', ajuda:'Módulo 5: ilustre para iluminar, não para enfeitar. Verdadeira e simples.'},
-  {k:'climax', label:'Clímax', ph:'O ponto mais alto, onde tudo converge.', ajuda:'Módulo 3: o sermão sobe até aqui. Guarde seu golpe mais forte para este momento.'},
-  {k:'aplica', label:'Aplicação', ph:'O que isso muda na vida da igreja hoje?', ajuda:'Módulo 2: o que crer, abandonar ou obedecer a partir do texto.'},
-  {k:'apelo', label:'Apelo', ph:'Como você vai chamar à decisão?', ajuda:'Módulo 6: nasce da mensagem, persuade pela verdade, sem manipular.'}
-];
-var _rascAtual=null; // id do rascunho em edição
-
-function rascStore(){ var d=loadJSON(LS_RASC); if(!d.lista) d.lista=[]; return d; }
-function rascSalvar(reg){
-  var d=rascStore();
-  var idx=d.lista.findIndex(function(r){return r.id===reg.id;});
-  if(idx>=0) d.lista[idx]=reg; else d.lista.unshift(reg);
-  saveJSON(LS_RASC,d);
-}
-function renderWizard(){
-  var box=document.getElementById('wiz');
-  if(!box) return;
-  var d=rascStore();
-  var html='';
-  // lista de rascunhos
-  html+='<div class="bloco"><div class="cab">📁 Meus rascunhos</div>'
-    +'<div class="cab-sub">Salvos neste aparelho. Toque para editar, ou crie um novo.</div>';
-  if(!d.lista.length){
-    html+='<div class="vazio">Nenhum rascunho ainda. Crie o seu primeiro sermão abaixo. ↓</div>';
-  } else {
-    html+='<div class="lista-rasc">';
-    d.lista.forEach(function(r){
-      var data=new Date(r.ts||Date.now()).toLocaleDateString('pt-BR');
-      html+='<div class="rasc-item">'
-        +'<div class="info" onclick="editarRasc(\''+r.id+'\')">'
-        +'<div class="t">'+esc(r.dados.titulo||'(sem título)')+'</div>'
-        +'<div class="d">'+esc(r.dados.texto||'sem texto-base')+' · '+data+'</div>'
-        +'</div>'
-        +'<button class="del" title="Apagar" onclick="apagarRasc(\''+r.id+'\')">🗑</button>'
-        +'</div>';
-    });
-    html+='</div>';
-  }
-  html+='<div class="btn-linha"><button class="btn ouro" onclick="novoRasc()">+ Novo sermão</button></div>';
-  html+='</div>';
-
-  // formulário do rascunho em edição
-  if(_rascAtual){
-    var reg=d.lista.find(function(r){return r.id===_rascAtual;});
-    if(reg){
-      html+='<div class="bloco" id="wiz-form"><div class="cab">🛠️ Montando: '+esc(reg.dados.titulo||'novo sermão')+'</div>'
-        +'<div class="cab-sub">Preencha o que já tiver — salva sozinho. As dicas apontam o módulo que ensina cada parte.</div>';
-      WIZ_CAMPOS.forEach(function(c){
-        html+='<div class="campo"><label>'+esc(c.label)+'</label>'
-          +'<div class="ajuda">'+esc(c.ajuda)+'</div>';
-        if(c.input){
-          html+='<input type="text" placeholder="'+esc(c.ph)+'" value="'+esc(reg.dados[c.k]||'')
-            +'" oninput="atualizarCampo(\''+c.k+'\',this.value)">';
-        } else {
-          html+='<textarea placeholder="'+esc(c.ph)+'" oninput="atualizarCampo(\''+c.k+'\',this.value)">'+esc(reg.dados[c.k]||'')+'</textarea>';
-        }
-        html+='</div>';
-      });
-      html+='<div class="btn-linha">'
-        +'<button class="btn pri" onclick="verEsqueleto()">Ver esqueleto pronto ✦</button>'
-        +'<button class="btn sec" onclick="fecharForm()">Fechar</button>'
-        +'</div>';
-      html+='<div id="esqueleto-out"></div>';
-      html+='</div>';
-    }
-  }
-  box.innerHTML=html;
-}
-function novoRasc(){
-  var id='s'+Date.now();
-  rascSalvar({id:id, ts:Date.now(), dados:{titulo:''}});
-  _rascAtual=id;
-  renderWizard();
-  setTimeout(function(){ var f=document.getElementById('wiz-form'); if(f) f.scrollIntoView({behavior:'smooth'}); },60);
-}
-function editarRasc(id){ _rascAtual=id; renderWizard(); setTimeout(function(){ var f=document.getElementById('wiz-form'); if(f) f.scrollIntoView({behavior:'smooth'}); },60); }
-function apagarRasc(id){
-  if(!confirm('Apagar este rascunho? Não dá pra desfazer.')) return;
-  var d=rascStore(); d.lista=d.lista.filter(function(r){return r.id!==id;}); saveJSON(LS_RASC,d);
-  if(_rascAtual===id) _rascAtual=null;
-  renderWizard();
-}
-function fecharForm(){ _rascAtual=null; renderWizard(); }
-var _wizTimer=null;
-function atualizarCampo(k,v){
-  var d=rascStore(); var reg=d.lista.find(function(r){return r.id===_rascAtual;});
-  if(!reg) return;
-  reg.dados[k]=v; reg.ts=Date.now();
-  saveJSON(LS_RASC,d);
-  if(k==='titulo'){ // atualiza o cabeçalho sem re-render pesado
-    var cab=document.querySelector('#wiz-form .cab');
-    if(cab) cab.textContent='🛠️ Montando: '+(v||'novo sermão');
-  }
-}
-function verEsqueleto(){
-  var d=rascStore(); var reg=d.lista.find(function(r){return r.id===_rascAtual;});
-  if(!reg) return;
-  var x=reg.dados;
-  function bloco(rot,val){ return val && val.trim()? '<div class="rot">'+esc(rot)+'</div><p class="txt">'+esc(val)+'</p>':''; }
-  var out='<div class="esqueleto">'
-    +'<h3>'+esc(x.titulo||'(sem título)')+'</h3>'
-    +'<div class="grande">'+esc(x.texto||'')+'</div>'
-    +bloco('Grande Ideia', x.grande)
-    +bloco('Objetivo', x.objetivo)
-    +bloco('Introdução', x.intro)
-    +bloco('Pontos', x.pontos)
-    +bloco('Ilustração', x.ilustra)
-    +bloco('Clímax', x.climax)
-    +bloco('Aplicação', x.aplica)
-    +bloco('Apelo', x.apelo)
-    +'<div class="btn-linha" style="margin-top:16px"><button class="btn sec" onclick="copiarEsqueleto()">Copiar tudo</button>'
-    +'<button class="btn sec" onclick="imprimirEsqueleto()">Imprimir / PDF</button></div>'
-    +'</div>'
-    +rubricaHTML();
-  var el=document.getElementById('esqueleto-out');
-  el.innerHTML=out;
-  el.scrollIntoView({behavior:'smooth'});
-}
-/* rubrica de autoavaliação — o "feedback do grupo" (estilo Simeon Trust) para uso solo */
-var RUBRICA=[
-  {t:'Orei pelo texto, por mim e pelos ouvintes antes de montar?', m:'Módulo 1'},
-  {t:'A Grande Ideia cabe em UMA frase clara?', m:'Módulo 2'},
-  {t:'Cada ponto NASCE do texto — não foi colado por fora?', m:'Módulo 3'},
-  {t:'O sermão SOBE até um clímax, em vez de andar reto?', m:'Módulo 3'},
-  {t:'Há aplicação concreta para a vida da igreja hoje?', m:'Módulo 2'},
-  {t:'A ilustração ILUMINA a verdade (não se exibe)?', m:'Módulo 5'},
-  {t:'O apelo nasce da mensagem e persuade sem manipular?', m:'Módulo 6'},
-  {t:'Esta verdade já queimou primeiro na MINHA vida?', m:'Módulos 1 e 4'}
-];
-function rubricaHTML(){
-  var h='<div class="rubrica"><div class="rot">Autoavaliação do sermão</div>'
-    +'<div class="sub">Antes de pregar, seja o seu próprio revisor. Confira cada ponto com sinceridade.</div>';
-  RUBRICA.forEach(function(r){
-    h+='<label><input type="checkbox"><span>'+esc(r.t)+' <b>('+esc(r.m)+')</b></span></label>';
-  });
-  h+='</div>';
-  return h;
-}
-function imprimirEsqueleto(){
-  document.body.classList.add('imprimindo');
-  window.print();
-  setTimeout(function(){ document.body.classList.remove('imprimindo'); },400);
-}
-function copiarEsqueleto(){
-  var d=rascStore(); var reg=d.lista.find(function(r){return r.id===_rascAtual;});
-  if(!reg) return;
-  var x=reg.dados;
-  function ln(rot,val){ return val && val.trim()? rot+':\n'+val+'\n\n':''; }
-  var txt=(x.titulo||'(sem título)')+'\n'+(x.texto||'')+'\n\n'
-    +ln('GRANDE IDEIA',x.grande)+ln('OBJETIVO',x.objetivo)+ln('INTRODUÇÃO',x.intro)
-    +ln('PONTOS',x.pontos)+ln('ILUSTRAÇÃO',x.ilustra)+ln('CLÍMAX',x.climax)
-    +ln('APLICAÇÃO',x.aplica)+ln('APELO',x.apelo);
-  var done=function(){ alert('Esqueleto copiado! É só colar onde quiser.'); };
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
-  } else { fallbackCopy(txt); done(); }
-}
-function fallbackCopy(txt){
-  var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.top='-9999px';
-  document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); }catch(e){}
-  document.body.removeChild(ta);
-}
-
-/* ────────────────────── INÍCIO ────────────────────── */
-renderIndice();
+  function irPara(i){abrir(i,true);history.replaceState({i:i},'','#'+L[i].id);}
+  function irIndice(){document.body.classList.remove('lendo');pintarIndice();window.scrollTo(0,0);if(location.hash)history.replaceState(null,'',location.pathname);}
+  window.addEventListener('popstate',function(){var id=location.hash.slice(1),k=-1;L.forEach(function(x,j){if(x.id===id)k=j;});if(k>=0)abrir(k,true);else irIndice();});
+  document.getElementById('voltar').onclick=function(){
+    if(document.body.classList.contains('lendo')){if(history.state&&history.state.i!=null&&history.length>1)history.back();else irIndice();}
+    else if(history.length>1)history.back();else location.href='/';
+  };
+  pintarIndice();
+  var id0=location.hash.slice(1);L.forEach(function(x,j){if(x.id===id0)abrir(j,true);});
+})();
 </script>
+<script src="/_uso.js?v=1" defer></script>
 </body>
 </html>
