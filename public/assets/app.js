@@ -5005,7 +5005,7 @@ function hFolha(itens){
 }
 function hrMinisterio(){
   hFolha([['📝 Preparar sermão',function(){location.href='/biblioteca/preparador/';}],['🔥 Aprender a pregar',function(){location.href='/biblioteca/escola-pregacao/';}],
-          ['⚖️ Doutrina',function(){location.href='/biblioteca/estudo-doutrina/';}],['🎙️ Conversar por voz',function(){location.href='/biblioteca/voz/';}]]);
+          ['⚖️ Doutrina',function(){location.href='/biblioteca/estudo-doutrina/';}],['🤖 J.A.R.V.I.S.',function(){location.href='/jarvis/';}]]);
 }
 function hrMenu(){
   hFolha([['📖 Bíblia e Harpa',function(){ocultarTodas();document.getElementById('tela-bh-landing').classList.add('ativa');window.scrollTo(0,0);}],
