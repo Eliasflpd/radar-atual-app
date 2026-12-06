@@ -71,6 +71,15 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .tec{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
 .tec button{height:64px;border-radius:16px;font-size:26px}
 .linha{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.atalhos button.anota{border-color:var(--cy);color:#d6f2ff}
+.cad{padding:14px 18px 22px;display:grid;gap:10px}
+.cad h3{margin:8px 0 0;font:700 17px Orbitron,sans-serif;letter-spacing:.05em;color:#fff}
+.cad textarea{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:#06162e;color:var(--ink);font:600 18px/1.4 Rajdhani,sans-serif;padding:10px}
+.cad .cadb{display:flex;gap:8px;flex-wrap:wrap}
+.cad .cadb button{height:44px;font-size:15px}
+.cad .cadd{color:var(--dim);margin:0;font-size:15px}
+.cad .cadm{margin:0 0 8px;font-size:16px;line-height:1.4}
+.cad .cadm b{color:var(--cy)}
 .leg .fr{transition:opacity .3s,color .3s}
 .leg .fr.ok{opacity:.42}
 .leg .fr.on{color:#fff;text-shadow:0 0 14px rgba(76,201,255,.85)}
@@ -98,6 +107,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 <div class="menu" id="menu" hidden>
   <button type="button" id="recad">Recadastrar rosto</button>
   <button type="button" id="trocapin">Trocar PIN</button>
+  <button type="button" id="caderno">Caderno do Jarvis</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
@@ -110,6 +120,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" data-p="Vamos continuar de onde paramos.">Continuar de onde paramos</button>
   <button type="button" class="conv" id="conv" aria-pressed="true">Conversa contínua: ligada</button>
   <button type="button" class="conv off" id="maos" aria-pressed="false">Mãos livres: desligada</button>
+  <button type="button" class="anota" id="anota" hidden>Anota isso</button>
 </div>
 <form class="bar" id="form">
   <button type="button" class="mic" id="mic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -302,6 +313,38 @@ function abrirPainel(tit,conteudo){
 }
 function fecharPainel(){$('painel').hidden=true;$('pCont').textContent=''}
 $('pFecha').onclick=fecharPainel;
+
+/* ================= CADERNO DO JARVIS (07/12/2026) ================= */
+// "O que o Jarvis lembra": a memória editável, a conversa recente e o "Anota isso" da última resposta, que cai
+// em Anotações da Bíblia do RADAR (mesma chave e mesmo formato que o app usa: radar_crm_biblia).
+let ultimaResp='',ultimaPerg='';
+$('anota').onclick=()=>{
+  if(!ultimaResp)return;
+  try{
+    const arr=JSON.parse(localStorage.getItem('radar_crm_biblia')||'[]');
+    arr.unshift({id:Date.now().toString(),titulo:'Jarvis: '+(ultimaPerg||'resposta').slice(0,80),sub:'Anotado pelo Jarvis',data:new Date().toISOString().split('T')[0],link:'',obs:ultimaResp.slice(0,4000)});
+    localStorage.setItem('radar_crm_biblia',JSON.stringify(arr));
+    $('anota').textContent='Anotado ✓';
+  }catch(e){$('anota').textContent='Não anotou, tente de novo'}
+};
+$('caderno').onclick=()=>{$('menu').hidden=true;abrirCaderno()};
+function abrirCaderno(){
+  const box=document.createElement('div');box.className='cad';
+  box.innerHTML='<h3>Memória do Jarvis</h3><p class="cadd">O que ele guardou do seu estudo. Pode editar; o que for salvo aqui é usado na próxima conversa.</p>'
+    +'<textarea id="cadMem" aria-label="Memória do Jarvis"></textarea>'
+    +'<div class="cadb"><button type="button" id="cadSalvar">Salvar memória</button><button type="button" id="cadApagar">Apagar memória</button></div>'
+    +'<h3>Conversa recente</h3><div id="cadHist"></div>'
+    +'<div class="cadb"><button type="button" id="cadApagaH">Apagar a conversa</button></div>'
+    +'<p class="cadd">As anotações que você salvar com "Anota isso" ficam em Anotações da Bíblia, no RADAR.</p>';
+  abrirPainel('O que o Jarvis lembra',box);
+  $('cadMem').value=lerMem();
+  const h=$('cadHist'),itens=(hist||[]).slice(-12);
+  if(!itens.length)h.innerHTML='<p class="cadd">Ainda não há conversa guardada.</p>';
+  for(const m of itens){const p=document.createElement('p');p.className='cadm';const b=document.createElement('b');b.textContent=m.role==='user'?'Elias: ':'Jarvis: ';p.appendChild(b);p.appendChild(document.createTextNode(String(m.content).slice(0,500)));h.appendChild(p)}
+  $('cadSalvar').onclick=()=>{const v=$('cadMem').value.trim().slice(0,1200);try{if(v)localStorage.setItem(MEM,v);else localStorage.removeItem(MEM)}catch(e){}$('cadSalvar').textContent='Salvo ✓'};
+  $('cadApagar').onclick=()=>{try{localStorage.removeItem(MEM)}catch(e){}$('cadMem').value='';$('cadApagar').textContent='Memória apagada'};
+  $('cadApagaH').onclick=()=>{hist=[];try{localStorage.removeItem('jarvis_hist_v1')}catch(e){}h.innerHTML='<p class="cadd">Conversa apagada.</p>'};
+}
 
 /* ================= O RADAR AO ALCANCE (07/12/2026) ================= */
 // O tablet monta uma lista curta do que existe no RADAR (títulos e caminhos, até 1.500 letras) e manda em cada
@@ -510,6 +553,7 @@ async function perguntar(q,{abertura=false}={}){
     const mm=corpoF.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
     const texto=limparFala((mm?corpoF.slice(0,mm.index):corpoF).replace(/⚠️/g,''));
     if(!texto)throw new Error('falhou');
+    if(!abertura){ultimaResp=texto;ultimaPerg=q;$('anota').hidden=false;$('anota').textContent='Anota isso'}
     if(mm)gravarMem(mm[1].replace(/\*+/g,'').trim().slice(0,800));
     if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:texto});hist=hist.slice(-20);
     try{localStorage.setItem('jarvis_hist_v1',JSON.stringify(hist.slice(-12)))}catch(e){}
