@@ -85,7 +85,7 @@ class RequestRelativo extends Request {
 const caixa = {
   self: self_, caches: new CachesFalso(), fetch: fetchFalso,
   Request: RequestRelativo, Response, URL, Promise, console, clients: self_.clients,
-  setTimeout, TypeError,
+  setTimeout, clearTimeout, TypeError,
 };
 caixa.globalThis = caixa;
 vm.createContext(caixa);

@@ -96,6 +96,31 @@ function checarScriptsEmbutidos() {
   passou(`scripts embutidos conferidos: ${n}`);
 }
 
+/* ── 1c. CSS SEM SOBRAS ─────────────────────────────────────────────────
+   06/12/2026: uma linha solta (sobra de um bloco apagado) no radar.css fez
+   o navegador ignorar a regra seguinte, e a barra de baixo ficou creme com
+   os botões brancos invisíveis. Aqui: chaves balanceadas e nenhuma
+   declaração fora de um seletor.                                          */
+function checarCss() {
+  const arquivos = execSync('git ls-files public', { cwd: RAIZ }).toString().trim().split(/\r?\n/).filter(f => f.endsWith('.css'));
+  for (const f of arquivos) {
+    const linhas = ler(f).split(/\r?\n/);
+    let prof = 0, coment = false, ruim = '';
+    linhas.forEach((l, i) => {
+      if (ruim) return;
+      let s = l.replace(/\/\*.*?\*\//g, '');
+      if (coment) { if (s.includes('*/')) { coment = false; s = s.split('*/').pop(); } else return; }
+      if (s.includes('/*')) { coment = !s.includes('*/'); s = s.split('/*')[0]; }
+      const tt = s.trim();
+      if (prof === 0 && tt && /^[a-z-]+\s*:[^{]*;/.test(tt) && !tt.includes('{')) ruim = `linha ${i + 1}: declaração solta fora de seletor`;
+      for (const ch of s) { if (ch === '{') prof++; else if (ch === '}') prof--; }
+      if (prof < 0 && !ruim) ruim = `linha ${i + 1}: chave } a mais`;
+    });
+    if (!ruim && prof !== 0) ruim = `chaves desbalanceadas (sobram ${prof})`;
+    if (ruim) falha(`CSS QUEBRADO em ${f} → ${ruim}`); else passou(`css ok: ${f}`);
+  }
+}
+
 /* ── 2. OS ARQUIVOS QUE NÃO PODEM SUMIR ────────────────────────────────────
    Sem um destes o app não é app. Já aconteceu de um índice sumir num
    `git clean` e ninguém ver até o irmão abrir a busca.                      */
@@ -343,6 +368,7 @@ function main() {
   console.log('\n🚦 TRAVA DO RADAR — conferindo antes de publicar\n');
   checarSintaxe();
   checarScriptsEmbutidos();
+  checarCss();
   checarBotoesSumidos();
   checarEssenciais();
   const marcosAgora = checarCrescimento();

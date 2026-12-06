@@ -1,4 +1,4 @@
-const V='radar-v393';               // cache do SHELL — troca a cada versão do app
+const V='radar-v394';               // cache do SHELL — troca a cada versão do app
 const PACOTE='radar-pacote-v1';     // pacote que o irmão baixou de propósito — NUNCA apagado ao subir versão
 // ⚠️ 27/09/2026 — POR QUE ESTE CACHE EXISTE (bug real: "clico na mensagem e não abre"):
 // o `activate` apagava o cache da versão anterior a CADA subida de versão. Como as
@@ -130,6 +130,16 @@ function jsonOffline(msg){
 // A REGRA CERTA: para PÁGINA, ler só do cache do SHELL (V) — que é trocado a
 // cada versão. O pacote continua valendo, mas só quando a rede cai de verdade.
 // Assim a velocidade fica igual e a versão nova chega.
+// ═══ PRAZO PARA A REDE (06/12/2026) ═══
+// Wi-Fi fraco ou "pendurado" não dá erro: fica esperando para sempre, e a tela parecia TRAVADA.
+// Agora toda espera tem prazo; vencido o prazo, vale a cópia guardada no aparelho.
+function comPrazo(p,ms){
+  return new Promise((ok,falha)=>{
+    const t=setTimeout(()=>falha(new Error('prazo')),ms);
+    p.then(v=>{clearTimeout(t);ok(v);},e=>{clearTimeout(t);falha(e);});
+  });
+}
+
 function documento(req){
   return caches.open(V).then(c=>c.match(req,{ignoreSearch:true})).then(guardado=>{
     const rede=fetch(req).then(r=>{
@@ -150,7 +160,15 @@ function documento(req){
       || caches.open(CONTEUDO).then(c=>c.match(req,{ignoreSearch:true}))
            .then(p=>p||daDespensa(req)).then(p=>p||paginaOffline()).catch(()=>paginaOffline())
     );
-    return guardado||rede;   // tem guardado do shell? desenha JÁ. Não tem? espera a rede.
+    if(guardado){ rede.catch(()=>{}); return guardado; }   // tem guardado do shell? desenha JÁ.
+    // Não está no shell (acontece em toda versão nova): dá 3 s para a rede. Se a internet estiver
+    // lenta, serve a cópia persistente (CONTEUDO/pacote) na hora e a rede atualiza por trás.
+    // Sem cópia nenhuma, espera a rede até 25 s e então mostra a página de "sem internet".
+    return comPrazo(rede,3000).catch(()=>
+      caches.open(CONTEUDO).then(c=>c.match(req,{ignoreSearch:true}))
+        .then(p=>p||daDespensa(req))
+        .then(p=>p||comPrazo(rede,25000).catch(()=>paginaOffline()))
+        .catch(()=>paginaOffline()));
   });
 }
 
@@ -164,18 +182,21 @@ const API_NUNCA_GUARDA=/^\/api\/(ws-ouvir|acesso|verify-otp|send-otp|assinar|cad
 function api(req,url){
   // MÚSICAS (27/10): a biblioteca da pessoa (fn=musicas) e a busca/link do player (fn=disco)
   // sempre vêm da rede — o app já guarda a cópia dele no próprio celular.
-  const guardavel=!API_NUNCA_GUARDA.test(url.pathname) && !/[?&]fn=musicas/.test(url.search) && url.pathname!=='/api/disco';
-  return fetch(req).then(r=>{
+  const guardavel=!API_NUNCA_GUARDA.test(url.pathname) && !/[?&]fn=musicas\b/.test(url.search) && url.pathname!=='/api/disco';
+  const rede=fetch(req).then(r=>{
     if(r && r.ok && guardavel){
       const clone=r.clone();
       caches.open(V).then(c=>c.put(req,clone)).catch(()=>{});
     }
     return r;
-  }).catch(()=>{
-    if(!guardavel) return jsonOffline('Sem internet: esta parte precisa do servidor.');
-    return caches.match(req).then(guardado=>
-      guardado||jsonOffline('Sem internet: esta parte precisa do servidor.'));
   });
+  rede.catch(()=>{});
+  const semRede=()=>jsonOffline('Sem internet: esta parte precisa do servidor.');
+  // login/cobrança/voz: sempre da rede, mas com prazo (antes podia esperar para sempre)
+  if(!guardavel) return comPrazo(rede,25000).catch(semRede);
+  // o resto: 8 s para a rede; depois, a última resposta boa guardada (e a rede segue tentando)
+  return comPrazo(rede,8000).catch(()=>caches.match(req).then(guardado=>
+    guardado||comPrazo(rede,20000).catch(semRede)));
 }
 
 function recurso(req,guardavel){
@@ -189,7 +210,11 @@ function recurso(req,guardavel){
       }
       return resp;
     }).catch(()=>guardado||respostaSemRede(req));
-    return guardado||rede;
+    if(guardado){ rede.catch(()=>{}); return guardado; }
+    // fonte do Google sem cópia: no máximo 4 s; depois segue sem ela (a letra do sistema serve)
+    if(/(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(new URL(req.url).hostname))
+      return comPrazo(rede,4000).catch(()=>respostaSemRede(req));
+    return rede;
   });
 }
 

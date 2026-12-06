@@ -1488,7 +1488,6 @@ html body #home.nh .home-scroll{background:transparent;display:block;overflow-y:
 .nh-vtxt{font-family:'Lora',Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.35;color:var(--nh-txt)}
 .nh-vref{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--nh-ouro);margin-top:6px}
 
-  background:radial-gradient(circle at 12% 50%,rgba(233,181,76,.16),rgba(233,181,76,0) 46%),var(--nh-card);border:1px solid rgba(233,181,76,.45);transition:transform .12s,border-color .12s}
 
 /* barra de baixo */
 html body #home.nh .nav-bottom{background:rgba(8,18,33,.97);border-top:1px solid var(--nh-borda);box-shadow:0 -4px 18px rgba(0,0,0,.35);padding:8px 0 max(env(safe-area-inset-bottom),8px)}
