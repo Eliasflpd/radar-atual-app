@@ -71,6 +71,18 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .tec{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
 .tec button{height:64px;border-radius:16px;font-size:26px}
 .linha{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.leg .fr{transition:opacity .3s,color .3s}
+.leg .fr.ok{opacity:.42}
+.leg .fr.on{color:#fff;text-shadow:0 0 14px rgba(76,201,255,.85)}
+.leg button.vref{display:inline-block;height:auto;min-height:0;padding:0 8px;margin:0 2px;border-radius:8px;font:inherit;font-size:inherit;color:#d6f2ff;border:1px solid var(--cy);background:rgba(26,109,255,.25)}
+.painel{position:fixed;left:0;right:0;top:0;height:62vh;z-index:7;display:flex;flex-direction:column;background:#041026;border-bottom:1px solid var(--cy);box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.painel .pt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.painel .pt b{font:700 clamp(15px,2.4vw,20px)/1.2 Orbitron,sans-serif;letter-spacing:.06em;color:#fff}
+.painel .pt button{height:44px;padding:0 16px;font-size:16px}
+.painel .pc{flex:1;overflow:auto;padding:14px 18px 22px;font-size:20px;line-height:1.5;color:var(--ink)}
+.painel .pc p.vv{margin:0 0 10px}
+.painel .pc sup{color:var(--cy);font-size:14px;font-weight:700}
+.painel iframe{flex:1;width:100%;border:0;background:#fff}
 @media(max-width:600px){.bar button.t{display:none}.cfg span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -103,6 +115,8 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button class="t" type="submit">Enviar</button>
   <button type="button" id="parar" hidden>Parar</button>
 </form>
+
+<div class="painel" id="painel" hidden><div class="pt"><b id="pTitP"></b><button type="button" id="pFecha">Fechar ✕</button></div><div class="pc" id="pCont"></div></div>
 
 <!-- PORTÃO: rosto (cadastro / entrada) e PIN -->
 <div class="portao" id="portao">
@@ -204,7 +218,88 @@ function quadro(t){
 requestAnimationFrame(quadro);
 
 function estado(txt,cls){$('estado').textContent=txt;$('dot').className='dot'+(cls?' '+cls:'')}
-function legenda(resp,perg){const l=$('leg');l.textContent='';if(perg){const s=document.createElement('span');s.className='voce';s.textContent='Elias: '+perg;l.appendChild(s)}l.appendChild(document.createTextNode(resp));l.scrollTop=0}
+/* ================= LEGENDA QUE ACOMPANHA A FALA (07/12/2026) ================= */
+// Cada frase vira um trecho. A que está sendo falada acende, as já faladas apagam. Referências bíblicas
+// (faladas por extenso ou em número) viram botões: tocar abre o versículo num painel do próprio Jarvis.
+let legSp=[],legAtiva=-1,legTxt='',legPerg='';
+function legenda(resp,perg){legPerg=perg||'';legTxt=String(resp||'');desenharLeg()}
+function desenharLeg(){
+  const l=$('leg');l.textContent='';legSp=[];
+  if(legPerg){const s=document.createElement('span');s.className='voce';s.textContent='Elias: '+legPerg;l.appendChild(s)}
+  for(const f of frasesDe(legTxt)){const sp=document.createElement('span');sp.className='fr';pintaRefs(sp,f);l.appendChild(sp);l.appendChild(document.createTextNode(' '));legSp.push(sp)}
+  marcarLeg();
+}
+function marcarLeg(){
+  legSp.forEach((sp,i)=>{sp.className='fr'+(i<legAtiva?' ok':i===legAtiva?' on':'')});
+  const l=$('leg'),sp=legSp[legAtiva];l.scrollTop=sp?Math.max(0,sp.offsetTop-l.clientHeight/3):0;
+}
+function marcarPos(i){legAtiva=i;marcarLeg()}
+// ---- Bíblia: reconhece "João três, dezesseis", "1 João 3:16" e "primeira carta de João 3 16" ----
+const LIVROS=['Gênesis','Êxodo','Levítico','Números','Deuteronômio','Josué','Juízes','Rute','1 Samuel','2 Samuel','1 Reis','2 Reis','1 Crônicas','2 Crônicas','Esdras','Neemias','Ester','Jó','Salmos','Provérbios','Eclesiastes','Cantares','Isaías','Jeremias','Lamentações','Ezequiel','Daniel','Oseias','Joel','Amós','Obadias','Jonas','Miqueias','Naum','Habacuque','Sofonias','Ageu','Zacarias','Malaquias','Mateus','Marcos','Lucas','João','Atos','Romanos','1 Coríntios','2 Coríntios','Gálatas','Efésios','Filipenses','Colossenses','1 Tessalonicenses','2 Tessalonicenses','1 Timóteo','2 Timóteo','Tito','Filemom','Hebreus','Tiago','1 Pedro','2 Pedro','1 João','2 João','3 João','Judas','Apocalipse'];
+const ALIAS_LIVRO={salmo:'salmos',filemon:'filemom',oseias:'oseias'};
+const normTxt=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const baseLivro=n=>n.replace(/^\d\s+/,''), numLivro=n=>/^\d/.test(n)?parseInt(n,10):0;
+const ORD_LIVRO={'1':1,'2':2,'3':3,primeira:1,primeiro:1,segunda:2,segundo:2,terceira:3,terceiro:3};
+const NUMV={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cento:100,cem:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+function numPT(s){s=String(s).toLowerCase().trim();if(/^\d+$/.test(s))return parseInt(s,10);let v=0;for(const w of s.split(/\s+/))if(w!=='e')v+=NUMV[w]||0;return v}
+const PAL_UN='um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove',PAL_TEEN='dezesseis|dezessete|dezoito|dezenove|quatorze|catorze|quinze|doze|treze|onze|dez',PAL_DEZ='vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa',PAL_CEN='cento|cem|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos';
+const PAL_PEQ=`(?:${PAL_DEZ})(?:\\s+e\\s+(?:${PAL_UN}))?|${PAL_TEEN}|${PAL_UN}`;
+const PAL_NUM=`(?:(?:${PAL_CEN})(?:\\s+e\\s+(?:${PAL_PEQ}))?|${PAL_PEQ})`;
+const BASES_LIVRO=[...new Set([...LIVROS.map(baseLivro),'Salmo','Filémon','Oséias'])].sort((a,b)=>b.length-a.length).join('|');
+const RE_LIVRO=new RegExp(`(?<![\\p{L}\\d])(?:(\\d|primeir[ao]|segund[ao]|terceir[ao])\\s+(?:carta\\s+(?:de\\s+|aos\\s+|a\\s+)?|livro\\s+de\\s+|de\\s+)?)?(?<![\\p{L}])(${BASES_LIVRO})(?![\\p{L}])`,'giu');
+const RE_CAPVERS=new RegExp(`^\\s+(${PAL_NUM}|\\d{1,3})(?:\\s*[:,.]\\s*|\\s+(?:e\\s+|vers[ií]culos?\\s+|v\\.?\\s*)?)(${PAL_NUM}|\\d{1,3})(?:\\s*(?:-|–|a|até)\\s*(${PAL_NUM}|\\d{1,3}))?(?![\\p{L}\\d])`,'iu');
+function livroDe(base,pref){
+  const b=normTxt(base),b2=ALIAS_LIVRO[b]||b;
+  const c=LIVROS.map((n,i)=>({i,b:normTxt(baseLivro(n)),num:numLivro(n)})).filter(x=>x.b===b2);
+  if(!c.length)return -1;
+  const p=pref?(ORD_LIVRO[normTxt(pref)]||parseInt(pref,10)||0):0;
+  const exato=c.find(x=>x.num===p)||c.find(x=>x.num===0);
+  return (exato||c[0]).i;
+}
+function achaRefs(t){
+  const out=[];RE_LIVRO.lastIndex=0;let m;
+  while((m=RE_LIVRO.exec(t))){
+    const fimNome=m.index+m[0].length;
+    const cv=RE_CAPVERS.exec(t.slice(fimNome));
+    if(!cv){continue}
+    const livro=livroDe(m[2],m[1]),cap=numPT(cv[1]),vers=numPT(cv[2]),vfim=cv[3]?numPT(cv[3]):0;
+    const fim=fimNome+cv[0].length;
+    if(livro<0||!cap||!vers||cap>150||vers>176){RE_LIVRO.lastIndex=fimNome;continue}
+    out.push({ini:m.index,fim,livro,cap,vers,vfim});RE_LIVRO.lastIndex=fim;
+  }
+  return out;
+}
+function pintaRefs(el,t){
+  let pos=0;
+  for(const r of achaRefs(t)){
+    if(r.ini>pos)el.appendChild(document.createTextNode(t.slice(pos,r.ini)));
+    const b=document.createElement('button');b.type='button';b.className='vref';b.textContent=t.slice(r.ini,r.fim);
+    b.onclick=()=>abrirVersiculo(r);el.appendChild(b);pos=r.fim;
+  }
+  if(pos<t.length)el.appendChild(document.createTextNode(t.slice(pos)));
+}
+// A Bíblia é a mesma do RADAR (public/biblia.json, Almeida), carregada uma vez e guardada na memória do Jarvis
+let BIB=null;
+async function abrirVersiculo(r){
+  const tit=LIVROS[r.livro]+' '+r.cap+':'+r.vers+(r.vfim>r.vers?'-'+r.vfim:'');
+  abrirPainel(tit,'Abrindo o texto, Elias…');
+  try{
+    if(!BIB)BIB=await fetch('/biblia.json').then(x=>{if(!x.ok)throw new Error('bib');return x.json()});
+    const cap=BIB[r.livro]&&BIB[r.livro].chapters[r.cap-1];
+    if(!cap||!cap[r.vers-1])return abrirPainel(tit,'Não encontrei esse versículo na Bíblia, Elias.');
+    const box=document.createElement('div');
+    for(let v=r.vers;v<=(r.vfim>r.vers?r.vfim:r.vers)&&cap[v-1];v++){const p=document.createElement('p');p.className='vv';const n=document.createElement('sup');n.textContent=v+' ';p.appendChild(n);p.appendChild(document.createTextNode(cap[v-1]));box.appendChild(p)}
+    abrirPainel(tit,box);
+  }catch(e){abrirPainel(tit,'Não consegui abrir a Bíblia agora, Elias. Verifique a internet.')}
+}
+// PAINEL por cima do Jarvis (a conversa continua embaixo): texto ou página do RADAR num iframe
+function abrirPainel(tit,conteudo){
+  $('pTitP').textContent=tit;const c=$('pCont');c.textContent='';
+  if(typeof conteudo==='string')c.textContent=conteudo;else if(conteudo)c.appendChild(conteudo);
+  $('painel').hidden=false;
+}
+function fecharPainel(){$('painel').hidden=true;$('pCont').textContent=''}
+$('pFecha').onclick=fecharPainel;
 
 /* ================= VOZ ================= */
 let vozTab=null,falando=false,fonteAtual=null,geracao=0;
@@ -219,7 +314,7 @@ function pedirAudio(t){
   cacheVoz.set(t,p);if(cacheVoz.size>40)cacheVoz.delete(cacheVoz.keys().next().value);
   return p;
 }
-function tocarPCM(b64,taxa){
+function tocarPCM(b64,taxa,onp){
   return new Promise(ok=>{
     try{
       if(!actx)liberarAudio();
@@ -227,14 +322,15 @@ function tocarPCM(b64,taxa){
       for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
       if(!analisador){analisador=actx.createAnalyser();analisador.fftSize=512;dadosOnda=new Uint8Array(analisador.fftSize);analisador.connect(actx.destination)}
       const s=actx.createBufferSource();s.buffer=buf;s.connect(analisador);fonteAnalisada=true;
-      s.onended=()=>{fonteAtual=null;ok()};fonteAtual=s;s.start();
+      const t0=actx.currentTime,dur=buf.duration||1,iv=onp?setInterval(()=>onp(Math.min(1,(actx.currentTime-t0)/dur)),80):0;
+      s.onended=()=>{clearInterval(iv);if(onp)onp(1);fonteAtual=null;ok()};fonteAtual=s;s.start();
     }catch(e){ok()}
   });
 }
-function falarTablet(t){return new Promise(ok=>{
+function falarTablet(t,onp){return new Promise(ok=>{
   if(!('speechSynthesis' in window))return ok();
   speechSynthesis.cancel();fonteAnalisada=false;envTab=.6;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(vozTab)u.voice=vozTab;u.rate=.92;u.pitch=.8;
-  u.onboundary=()=>{envTab=1};u.onend=u.onerror=()=>ok();speechSynthesis.speak(u);
+  u.onboundary=e=>{envTab=1;if(onp)onp(Math.min(1,(e.charIndex||0)/t.length))};u.onend=u.onerror=()=>{if(onp)onp(1);ok()};speechSynthesis.speak(u);
 })}
 function pedacos(t){ // primeira frase sozinha (sai rápido), o resto junto
   const f=t.match(/[^.!?…]+[.!?…]*\s*/g)||[t];if(f.length<2)return [t];
@@ -245,11 +341,11 @@ function limparFala(t){return String(t||'').replace(/[*_#`>|]+/g,' ').replace(/^
 // e o pedaço longo do fim às vezes demorava tanto que ele "parava no meio". Agora cada frase vira voz assim que
 // chega; enquanto uma toca, as próximas duas já estão sendo preparadas. Se a voz grave demorar mais de 7 s numa
 // frase, aquela frase sai na voz do tablet e a seguinte volta para a grave — nunca fica mudo.
-function novaFila(){
-  const g=geracao,modo=$('voz').value,itens=[];let fim=false,acorda=null;
+function novaFila(leg=false){
+  const g=geracao,modo=$('voz').value,itens=[];let fim=false,acorda=null,cont=0;
   const pede=k=>{const it=itens[k];if(it&&modo==='jarvis'&&!it.a)it.a=pedirAudio(it.t)};
   const fila={
-    empurrar(x){x=limparFala(x);if(!x||modo==='mudo')return;itens.push({t:x,a:null});if(itens.length<=2)pede(itens.length-1);if(acorda){const f=acorda;acorda=null;f()}},
+    empurrar(x){x=limparFala(x);if(!x||modo==='mudo')return;const n=leg?Math.max(1,frasesDe(x).length):1;itens.push({t:x,a:null,ini:cont,n});cont+=n;if(itens.length<=2)pede(itens.length-1);if(acorda){const f=acorda;acorda=null;f()}},
     fechar(){fim=true;if(acorda){const f=acorda;acorda=null;f()}},
     fim:null
   };
@@ -261,9 +357,12 @@ function novaFila(){
       if(i>=itens.length){if(fim)break;await new Promise(r=>acorda=r);continue}
       pede(i);pede(i+1);pede(i+2);
       const it=itens[i++];let a=null;
+      if(leg)marcarPos(it.ini);
       if(it.a)a=await Promise.race([it.a,new Promise(r=>setTimeout(()=>r(null),7000))]);
       if(g!==geracao)return;
-      if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa);else await falarTablet(it.t);
+      const cb=leg?p=>marcarPos(it.ini+Math.min(it.n-1,Math.floor(p*it.n))):null;
+      if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa,cb);else await falarTablet(it.t,cb);
+      if(leg&&g===geracao)marcarPos(it.ini+it.n);
     }
     if(g===geracao){falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true}
   })();
@@ -297,7 +396,7 @@ document.querySelectorAll('#atalhos [data-p]').forEach(b=>b.onclick=()=>{liberar
 async function perguntar(q,{abertura=false}={}){
   q=q.trim();if(!q||!liberado)return;
   calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
-  estado('Pensando','on');alvoPulso=.4;setModo('pensando');legenda('…',abertura?'':q);formar('...');
+  estado('Pensando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',abertura?'':q);formar('...');
   let fila=null;
   try{
     const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
@@ -305,7 +404,7 @@ async function perguntar(q,{abertura=false}={}){
     if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
     const rd=r.body.getReader(),dec=new TextDecoder();
     let tudo='',palavra='',corpo='',falado=0,cab=false,pend='';
-    fila=novaFila();
+    fila=novaFila(true);
     const MEMRE=/\n\s*\**\s*MEM[OÓ]RIA:/i;
     const soltar=(final)=>{ // manda para a voz as frases completas que ainda não foram faladas
       const m=corpo.search(MEMRE);const fala=(m>=0?corpo.slice(0,m):corpo);
