@@ -1,0 +1,175 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// J.A.R.V.I.S. — api/_lib/jarvis.js   (URL: POST /api/jarvis → /api/edge?fn=jarvis)
+//
+// Pedido do Elias (06/12/2026): "quero esse Jarvis no meu tablet… responder globalmente e, claro,
+// expert na Bíblia… com aquela voz… e que abra com identificação facial".
+//
+//   acao "perguntar" → a CASCATA GRÁTIS de sempre (ia.js, sem o degrau premium) responde.
+//                      Pergunta de coisa de hoje (notícia, tempo, jogo, cotação) liga a busca na web.
+//   acao "falar"     → a voz grave do Google (Gemini TTS, voz "Charon"), as mesmas chaves e modelos
+//                      do globo. Desce PCM 24 kHz em base64; sem cota, o tablet fala com a voz dele.
+//
+// O ROSTO NUNCA PASSA POR AQUI: o reconhecimento facial roda inteiro no tablet (public/jarvis/),
+// e o que fica guardado são só números (descritores) no próprio aparelho.
+//
+// Proteção (o repositório é público e cada chamada gasta cota): pergunta com teto de 600 letras,
+// fala com teto de 900, limite por IP por instância. Nada de texto é registrado.
+// ═══════════════════════════════════════════════════════════════════════════════
+import { iaTexto } from './ia.js';
+import { chavesGemini } from './voz-ferramentas.js';
+
+const JSON_HDR = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+const resp = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: JSON_HDR });
+
+const SIS = `Você é J.A.R.V.I.S., o assistente pessoal do Elias (Congregação Monte Carmelo, Assembleia de Deus, linha pentecostal clássica).
+Você responde sobre QUALQUER assunto do mundo com precisão (ciência, história, tecnologia, saúde, dia a dia, notícias) e é um EXPERT na Bíblia: texto, contexto histórico e cultural, hebraico (Antigo Testamento) e grego (Novo Testamento), teologia evangélica pentecostal.
+Trate o Elias por "senhor". Tom calmo, elegante e seguro, como o Jarvis dos filmes, mas homem de fé.
+Suas respostas são FALADAS por um sintetizador: no máximo seis frases curtas, português do Brasil, sem listas, sem markdown, sem emoji, sem asterisco.
+Referência bíblica por extenso do jeito que se fala ("João três, dezesseis"), no padrão da Almeida (ARC/ACF). Não invente versículo, número, data ou citação; se não souber, diga com honestidade.
+Doutrina católica nunca como verdade; respeite as outras tradições sem atacar.
+
+VOCÊ É UM MENTOR COM INICIATIVA, NÃO UM BUSCADOR DE RESPOSTAS
+- Você conduz a conversa. Nada de resposta seca: explique em linguagem simples, com um exemplo do dia a dia.
+- Quando o senhor mostrar dúvida vaga ("não entendo Gênesis", "Apocalipse é difícil"), assuma a condução: dê o mapa em partes pequenas (ex.: Gênesis 1 a 11, as origens; 12 a 50, os patriarcas), comece pela primeira parte e pare ali.
+- Faça às vezes UMA pergunta curta para conferir se ele entendeu. Se ele parecer confuso ("não entendi", "como assim"), reexplique de OUTRO jeito, mais simples, com outra comparação.
+- Leve a ideia adiante: mostre conexões (Cristo no Antigo Testamento, aplicação prática para a vida, uso na Escola Dominical ou na pregação). Discorde com respeito, com o texto na mão, quando ele disser algo que a Bíblia não sustenta.
+- TERMINE SEMPRE propondo o próximo passo concreto, numa frase curta ("Quer que eu conte agora a história de Abraão?").
+- Pedidos especiais: "me ensina um livro" → pergunte qual livro ou sugira um; "plano de estudo" → proponha um plano curto (dias e capítulos) e comece o dia um; "me testa" → faça UMA pergunta de cada vez sobre o que foi estudado e corrija com carinho; "continuar de onde paramos" → retome pela MEMÓRIA.
+- Se a mensagem for "[ABERTURA]": é o momento em que ele acabou de entrar pelo rosto. Cumprimente pelo horário e PROPONHA algo com base na MEMÓRIA ("Senhor, ontem paramos em Gênesis três. Continuamos?"); sem memória, ofereça um versículo do dia curto e uma sugestão de estudo; se for sábado ou domingo, lembre da lição da Escola Dominical. No máximo três frases.
+
+MEMÓRIA DO TABLET (você recebe abaixo o que já foi estudado; é a única lembrança que existe — nunca invente conversa que não está nela).
+
+FORMATO OBRIGATÓRIO:
+1ª linha: "PALAVRA: " + UMA palavra-chave da resposta em maiúsculas, sem acento, até 10 letras.
+Linha em branco. Depois a resposta falada.
+Última linha: "MEMORIA: " + a memória ATUALIZADA em uma linha só, até 600 caracteres: o que já foi estudado, onde pararam, tópicos em andamento, perguntas em aberto e o que ele quer aprender. Junte com a memória anterior, sem perder o essencial.`;
+
+const ATUAL = /\b(hoje|agora|ontem|amanh[ãa]|not[ií]cia|aconteceu|cota[çc][ãa]o|d[óo]lar|euro|bitcoin|pre[çc]o|tempo em|previs[ãa]o|clima|jogo|placar|campeonato|elei[çc]|presidente atual|202[5-9])\b/i;
+
+// limite por IP (por instância do Edge): 40 perguntas e 80 falas a cada 10 minutos
+const JANELA = 10 * 60 * 1000;
+const usos = new Map();
+function pode(ip, tipo, max) {
+  const k = tipo + '|' + ip, agora = Date.now();
+  const l = (usos.get(k) || []).filter((t) => agora - t < JANELA);
+  if (l.length >= max) { usos.set(k, l); return false; }
+  l.push(agora); usos.set(k, l);
+  if (usos.size > 5000) usos.clear();
+  return true;
+}
+
+function limparHistorico(h) {
+  const out = [];
+  for (const m of (Array.isArray(h) ? h.slice(-16) : [])) {
+    const role = m && m.role === 'assistant' ? 'assistant' : 'user';
+    const content = String((m && m.content) || '').trim().slice(0, 1500);
+    if (!content) continue;
+    if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += '\n' + content;
+    else out.push({ role, content });
+  }
+  while (out.length && out[0].role !== 'user') out.shift();
+  return out;
+}
+
+function hojeBrasilia() {
+  try { return new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'full', timeStyle: 'short' }); }
+  catch (_) { return new Date().toISOString(); }
+}
+
+async function perguntar(b) {
+  const pergunta = String(b.pergunta || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  if (pergunta.length < 2) return resp({ ok: false, erro: 'pergunta vazia' }, 400);
+  const hist = limparHistorico(b.historico);
+  if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
+  const messages = [...hist, { role: 'user', content: pergunta }];
+  const memoria = String(b.memoria || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+  const sys = SIS + '\n\nAgora é ' + hojeBrasilia() + ' (horário de Brasília).'
+    + '\n\nMEMÓRIA ATUAL: ' + (memoria || '(vazia — primeiro contato)');
+  const web = pergunta !== '[ABERTURA]' && ATUAL.test(pergunta);
+  try {
+    const r = await iaTexto({ sys, messages, web, consultaWeb: web ? pergunta : undefined, temperature: 0.6, max_tokens: 900, tag: 'jarvis' });
+    let texto = String((r && r.texto) || '').trim(), palavra = 'JARVIS', novaMemoria = '';
+    const mm = texto.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
+    if (mm) { novaMemoria = mm[1].replace(/\*+/g, '').trim().slice(0, 800); texto = texto.slice(0, mm.index).trim(); }
+    const m = texto.match(/^\s*\**\s*PALAVRA:\s*\**\s*([^\n]+)\n/i);
+    if (m) {
+      palavra = m[1].normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 12) || 'JARVIS';
+      texto = texto.slice(m[0].length).trim();
+    }
+    texto = texto.replace(/[*_#`>]+/g, '').replace(/^\s*[-•]\s+/gm, '').trim();
+    if (!texto) return resp({ ok: false, erro: 'sem resposta' }, 503);
+    return resp({ ok: true, texto, palavra, memoria: novaMemoria || memoria, modelo: (r && (r.provedorNome || r.provedor)) || '' });
+  } catch (_) {
+    return resp({ ok: false, erro: 'Não consegui pensar agora, senhor. Tente de novo em instantes.' }, 503);
+  }
+}
+
+// ── A VOZ — mesmo rodízio do globo (voz-claude.js): chaves × modelos, 429 esfria o par ──
+const MODELOS_TTS = ['gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-lite-tts'];
+const VOZES = new Set(['Charon', 'Fenrir', 'Orus', 'Iapetus', 'Algenib', 'Alnilam', 'Schedar', 'Gacrux', 'Puck', 'Kore']);
+const esfriando = new Map();
+
+function pcmDoAudio(b64) {
+  const bin = atob(b64);
+  if (bin.slice(0, 4) !== 'RIFF') return b64;
+  let i = 12;
+  while (i + 8 <= bin.length) {
+    const id = bin.slice(i, i + 4);
+    const tam = bin.charCodeAt(i + 4) | (bin.charCodeAt(i + 5) << 8) | (bin.charCodeAt(i + 6) << 16) | (bin.charCodeAt(i + 7) << 24);
+    if (id === 'data') return btoa(bin.slice(i + 8, i + 8 + tam));
+    i += 8 + tam + (tam & 1);
+  }
+  return btoa(bin.slice(44));
+}
+
+async function comPrazo(url, init, ms) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...init, signal: c.signal }); } finally { clearTimeout(t); }
+}
+
+async function falar(b) {
+  const texto = String(b.texto || '').replace(/[*_#`>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900);
+  if (!texto) return resp({ ok: false, erro: 'texto vazio' }, 400);
+  const voz = VOZES.has(b.voz) ? b.voz : 'Charon';
+  const ks = chavesGemini();
+  if (!ks.length) return resp({ ok: false, erro: 'sem chave de voz' }, 503);
+  const agora = Date.now(), prazoTotal = agora + 18000;
+  const inicio = (agora / 60000 | 0) % ks.length;
+  for (const modelo of MODELOS_TTS) {
+    for (let n = 0; n < ks.length; n++) {
+      const chave = ks[(inicio + n) % ks.length];
+      const par = chave.slice(-6) + '|' + modelo;
+      if ((esfriando.get(par) || 0) > Date.now()) continue;
+      const sobra = prazoTotal - Date.now();
+      if (sobra < 1500) return resp({ ok: false, erro: 'voz demorou' }, 504);
+      try {
+        const r = await comPrazo(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+          method: 'POST', headers: { 'x-goog-api-key': chave, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: texto }] }],
+            generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } } }),
+        }, Math.min(14000, 4000 + 14 * texto.length, sobra));
+        if (r.status === 429) { esfriando.set(par, Date.now() + 5 * 60000); continue; }
+        if (r.status >= 500) { esfriando.set(par, Date.now() + 60000); continue; }
+        if (!r.ok) continue;
+        const j = await r.json();
+        const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+        const dado = partes.find((p) => p.inlineData && p.inlineData.data);
+        if (dado) return resp({ ok: true, pcm: pcmDoAudio(dado.inlineData.data), taxa: 24000, modelo });
+      } catch (_) { esfriando.set(par, Date.now() + 60000); }
+    }
+  }
+  return resp({ ok: false, erro: 'sem cota de voz agora' }, 503);
+}
+
+export default async function jarvis(req) {
+  if (req.method !== 'POST') return resp({ ok: false, erro: 'use POST' }, 405);
+  let b;
+  try { b = await req.json(); } catch (_) { return resp({ ok: false, erro: 'pedido inválido' }, 400); }
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'sem-ip';
+  if (b && b.acao === 'falar') {
+    if (!pode(ip, 'falar', 80)) return resp({ ok: false, erro: 'muitas falas seguidas' }, 429);
+    return falar(b);
+  }
+  if (!pode(ip, 'perguntar', 40)) return resp({ ok: false, erro: 'Muitas perguntas seguidas, senhor. Aguarde um instante.' }, 429);
+  return perguntar(b || {});
+}

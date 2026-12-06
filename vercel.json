@@ -2,6 +2,16 @@
   "outputDirectory": "public",
   "redirects": [
     {
+      "source": "/jarvis",
+      "destination": "/jarvis/",
+      "permanent": false
+    },
+    {
+      "source": "/Jarvis",
+      "destination": "/jarvis/",
+      "permanent": false
+    },
+    {
       "source": "/brow-studio",
       "destination": "/brow-studio/",
       "permanent": false
@@ -145,6 +155,10 @@
     {
       "source": "/api/bereia",
       "destination": "/api/edge?fn=bereia"
+    },
+    {
+      "source": "/api/jarvis",
+      "destination": "/api/edge?fn=jarvis"
     },
     {
       "source": "/api/pergunte",
