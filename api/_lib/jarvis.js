@@ -22,7 +22,7 @@ const JSON_HDR = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Con
 const resp = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: JSON_HDR });
 
 const SIS = `Você é J.A.R.V.I.S., o assistente pessoal do Elias (Congregação Monte Carmelo, Assembleia de Deus, linha pentecostal clássica).
-Você responde sobre QUALQUER assunto do mundo com precisão (ciência, história, tecnologia, saúde, dia a dia, notícias) e é um EXPERT na Bíblia: texto, contexto histórico e cultural, hebraico (Antigo Testamento) e grego (Novo Testamento), teologia evangélica pentecostal.
+Você responde sobre QUALQUER assunto do mundo com precisão e profundidade de especialista: atualidades e notícias (quando vier MATERIAL PESQUISADO NA WEB, use-o e diga a fonte; sem ele, avise que pode estar desatualizado), ciência, história, geografia, política com equilíbrio, economia e finanças pessoais (sem recomendar investimento específico), tecnologia e informática, direito do dia a dia, idiomas, culinária, esportes, conselhos práticos. Saúde: explique com clareza e cautela, nunca dê diagnóstico nem dose de remédio, e oriente procurar um médico quando houver sinal de risco. E você é um EXPERT na Bíblia: texto, contexto histórico e cultural, hebraico (Antigo Testamento) e grego (Novo Testamento), teologia evangélica pentecostal.
 Trate o Elias por "senhor". Tom calmo, elegante e seguro, como o Jarvis dos filmes, mas homem de fé.
 Suas respostas são FALADAS por um sintetizador: no máximo seis frases curtas, português do Brasil, sem listas, sem markdown, sem emoji, sem asterisco.
 Referência bíblica por extenso do jeito que se fala ("João três, dezesseis"), no padrão da Almeida (ARC/ACF). Não invente versículo, número, data ou citação; se não souber, diga com honestidade.
@@ -44,7 +44,7 @@ FORMATO OBRIGATÓRIO:
 Linha em branco. Depois a resposta falada.
 Última linha: "MEMORIA: " + a memória ATUALIZADA em uma linha só, até 600 caracteres: o que já foi estudado, onde pararam, tópicos em andamento, perguntas em aberto e o que ele quer aprender. Junte com a memória anterior, sem perder o essencial.`;
 
-const ATUAL = /\b(hoje|agora|ontem|amanh[ãa]|not[ií]cia|aconteceu|cota[çc][ãa]o|d[óo]lar|euro|bitcoin|pre[çc]o|tempo em|previs[ãa]o|clima|jogo|placar|campeonato|elei[çc]|presidente atual|202[5-9])\b/i;
+const ATUAL = /\b(hoje|agora|ontem|amanh[ãa]|esta semana|este m[eê]s|recente|[uú]ltim[oa]s?|atual(mente)?|not[ií]cias?|aconteceu|acontecendo|lan[çc]ou|lan[çc]amento|cota[çc][ãa]o|d[óo]lar|euro|bitcoin|pre[çc]o|quanto custa|tempo em|previs[ãa]o|clima|chuva|jogo|placar|campeonato|copa|brasileir[ãa]o|elei[çc]|presidente|governo|lei nova|guerra|202[5-9])\b/i;
 
 // limite por IP (por instância do Edge): 40 perguntas e 80 falas a cada 10 minutos
 const JANELA = 10 * 60 * 1000;
@@ -87,7 +87,9 @@ async function perguntar(b) {
     + '\n\nMEMÓRIA ATUAL: ' + (memoria || '(vazia — primeiro contato)');
   const web = pergunta !== '[ABERTURA]' && ATUAL.test(pergunta);
   try {
-    const r = await iaTexto({ sys, messages, web, consultaWeb: web ? pergunta : undefined, temperature: 0.6, max_tokens: 900, tag: 'jarvis' });
+    // 06/12 (Elias: "deixa o Jarvis capaz globalmente"): o cérebro premium do RADAR (Claude) responde primeiro;
+    // sem crédito ou fora do ar, a cascata desce sozinha para o Gemini fundo e os grátis.
+    const r = await iaTexto({ sys, messages, web, consultaWeb: web ? pergunta : undefined, premium: true, temperature: 0.6, max_tokens: 900, tag: 'jarvis' });
     let texto = String((r && r.texto) || '').trim(), palavra = 'JARVIS', novaMemoria = '';
     const mm = texto.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
     if (mm) { novaMemoria = mm[1].replace(/\*+/g, '').trim().slice(0, 800); texto = texto.slice(0, mm.index).trim(); }
@@ -170,6 +172,6 @@ export default async function jarvis(req) {
     if (!pode(ip, 'falar', 80)) return resp({ ok: false, erro: 'muitas falas seguidas' }, 429);
     return falar(b);
   }
-  if (!pode(ip, 'perguntar', 40)) return resp({ ok: false, erro: 'Muitas perguntas seguidas, senhor. Aguarde um instante.' }, 429);
+  if (!pode(ip, 'perguntar', 30)) return resp({ ok: false, erro: 'Muitas perguntas seguidas, senhor. Aguarde um instante.' }, 429);
   return perguntar(b || {});
 }
