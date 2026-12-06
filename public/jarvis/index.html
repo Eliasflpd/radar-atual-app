@@ -148,6 +148,10 @@ function liberarAudio(){
 /* ================= PARTÍCULAS ================= */
 const cv=$('cv'),cx=cv.getContext('2d');
 let W=0,H=0,P=[],pulso=0,alvoPulso=0,atual='JARVIS';
+// ANIMAÇÃO (07/12/2026): modoVis diz o estado (parado · ouvindo · pensando · falando). Na voz grave o AnalyserNode
+// mede a amplitude real do áudio; na voz do tablet (sem áudio analisável) usa um envelope pelos eventos de palavra.
+let modoVis='parado',nivelVoz=0,envTab=0,analisador=null,dadosOnda=null,fonteAnalisada=false;
+function setModo(m){modoVis=m}
 function tam(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(()=>{tam();formar(atual)}).observe(cv);
 const N=innerWidth<700?900:1500;
@@ -163,20 +167,37 @@ function formar(pal){
   P.forEach((p,i)=>{const q=pts[i];if(q){p.tx=q[0];p.ty=q[1]}else p.tx=null});
 }
 function quadro(t){
-  cx.clearRect(0,0,W,H);pulso+=(alvoPulso-pulso)*.08;
-  const R=Math.min(W,H)*.36;
+  cx.clearRect(0,0,W,H);
+  const falando=modoVis==='falando',pensando=modoVis==='pensando',ouvindo=modoVis==='ouvindo';
+  let amp=0;
+  if(falando){
+    if(fonteAnalisada&&analisador){ // voz grave: nível real do áudio, sílaba a sílaba
+      analisador.getByteTimeDomainData(dadosOnda);let s=0;for(let i=0;i<dadosOnda.length;i++){const x=(dadosOnda[i]-128)/128;s+=x*x}
+      amp=Math.min(1,Math.sqrt(s/dadosOnda.length)*3.5);
+    }else{ // voz do tablet: envelope pelos eventos de palavra (onboundary) + leve oscilação
+      envTab*=.93;amp=Math.min(1,.18+envTab*.7+.1*Math.abs(Math.sin(t/160)));
+    }
+  }
+  nivelVoz+=(amp-nivelVoz)*.3;
+  // ouvindo: pulso calmo e lento (o microfone fica com o reconhecimento de voz; não dá para medir sem conflito no Android)
+  const alvo=falando?nivelVoz:ouvindo?.18+.1*Math.sin(t/420):alvoPulso;
+  pulso+=(alvo-pulso)*.1;
+  const R=Math.min(W,H)*.36,RGB=pensando?'255,206,110':ouvindo?'110,190,255':'76,201,255';
   cx.save();cx.translate(W/2,H/2);
-  for(let k=0;k<3;k++){cx.beginPath();cx.strokeStyle=`rgba(76,201,255,${.18+.12*k+pulso*.25})`;cx.lineWidth=k==1?2:1;
-    const rr=R*(1+k*.08)+pulso*10*Math.sin(t/120+k);cx.setLineDash(k==0?[4,10]:k==2?[40,14]:[]);cx.rotate((k%2?-1:1)*t/9000);cx.arc(0,0,rr,0,6.283);cx.stroke()}
+  for(let k=0;k<3;k++){cx.beginPath();cx.strokeStyle=`rgba(${RGB},${.18+.12*k+pulso*.25})`;cx.lineWidth=k==1?2:1;
+    const rr=R*(1+k*.08)+pulso*10*Math.sin(t/120+k);cx.setLineDash(k==0?[4,10]:k==2?[40,14]:[]);cx.rotate((k%2?-1:1)*t/(pensando?1500:9000));cx.arc(0,0,rr,0,6.283);cx.stroke()}
   cx.setLineDash([]);
-  if(pulso>.05){cx.beginPath();for(let a=0;a<=6.3;a+=.05){const rr=R*.82+Math.sin(a*8+t/90)*pulso*16*Math.random();cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.strokeStyle=`rgba(120,220,255,${.5*pulso})`;cx.stroke()}
+  if(falando){ // ondas saindo da esfera, mais fortes quando a voz está alta
+    for(let k=0;k<3;k++){cx.beginPath();for(let a=0;a<=6.3;a+=.06){const rr=R*(1.04+k*.1)+nivelVoz*R*.1*Math.sin(a*7-t/(110+k*30));cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.strokeStyle=`rgba(200,240,255,${(.35-k*.1)*(.3+nivelVoz)})`;cx.lineWidth=1.4;cx.stroke()}
+  }else if(pulso>.05){cx.beginPath();for(let a=0;a<=6.3;a+=.05){const rr=R*.82+Math.sin(a*8+t/90)*pulso*16*Math.random();cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.strokeStyle=`rgba(120,220,255,${.5*pulso})`;cx.stroke()}
   cx.restore();
+  const cLivre=`rgba(${RGB},.35)`;
   for(const p of P){
     if(p.tx!=null){p.vx+=(p.tx-p.x)*.012;p.vy+=(p.ty-p.y)*.012}else{p.a+=.01;p.vx+=Math.cos(p.a)*.04;p.vy+=Math.sin(p.a)*.04}
     if(pulso>.05){p.vx+=(Math.random()-.5)*pulso*1.2;p.vy+=(Math.random()-.5)*pulso*1.2}
     p.vx*=.86;p.vy*=.86;p.x+=p.vx;p.y+=p.vy;
     if(p.tx==null){if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0}
-    cx.fillStyle=p.tx!=null?'rgba(200,240,255,.95)':'rgba(76,201,255,.35)';cx.fillRect(p.x,p.y,p.r,p.r);
+    cx.fillStyle=p.tx!=null?'rgba(200,240,255,.95)':cLivre;cx.fillRect(p.x,p.y,p.r,p.r);
   }
   requestAnimationFrame(quadro);
 }
@@ -204,13 +225,16 @@ function tocarPCM(b64,taxa){
       if(!actx)liberarAudio();
       const bin=atob(b64),n=bin.length>>1,buf=actx.createBuffer(1,n,taxa||24000),ch=buf.getChannelData(0);
       for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
-      const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.onended=()=>{fonteAtual=null;ok()};fonteAtual=s;s.start();
+      if(!analisador){analisador=actx.createAnalyser();analisador.fftSize=512;dadosOnda=new Uint8Array(analisador.fftSize);analisador.connect(actx.destination)}
+      const s=actx.createBufferSource();s.buffer=buf;s.connect(analisador);fonteAnalisada=true;
+      s.onended=()=>{fonteAtual=null;ok()};fonteAtual=s;s.start();
     }catch(e){ok()}
   });
 }
 function falarTablet(t){return new Promise(ok=>{
   if(!('speechSynthesis' in window))return ok();
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(vozTab)u.voice=vozTab;u.rate=.92;u.pitch=.8;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u);
+  speechSynthesis.cancel();fonteAnalisada=false;envTab=.6;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(vozTab)u.voice=vozTab;u.rate=.92;u.pitch=.8;
+  u.onboundary=()=>{envTab=1};u.onend=u.onerror=()=>ok();speechSynthesis.speak(u);
 })}
 function pedacos(t){ // primeira frase sozinha (sai rápido), o resto junto
   const f=t.match(/[^.!?…]+[.!?…]*\s*/g)||[t];if(f.length<2)return [t];
@@ -231,7 +255,7 @@ function novaFila(){
   };
   fila.fim=(async()=>{
     if(modo==='mudo'){return}
-    falando=true;alvoPulso=1;$('parar').hidden=false;let i=0;
+    falando=true;alvoPulso=1;setModo('falando');$('parar').hidden=false;let i=0;
     while(true){
       if(g!==geracao)return;
       if(i>=itens.length){if(fim)break;await new Promise(r=>acorda=r);continue}
@@ -241,7 +265,7 @@ function novaFila(){
       if(g!==geracao)return;
       if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa);else await falarTablet(it.t);
     }
-    if(g===geracao){falando=false;alvoPulso=0;$('parar').hidden=true}
+    if(g===geracao){falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true}
   })();
   return fila;
 }
@@ -252,7 +276,7 @@ async function falar(t,{rapido=false}={}){
   for(const s of frasesDe(t)){bloco=bloco?bloco+' '+s:s;if(bloco.length>=90){f.empurrar(bloco);bloco=''}}
   if(bloco)f.empurrar(bloco);f.fechar();await f.fim;
 }
-function calar(){geracao++;try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;$('parar').hidden=true}
+function calar(){geracao++;try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true}
 $('parar').onclick=calar;
 try{const v=localStorage.getItem('jarvis_voz');if(v)$('voz').value=v}catch(e){}
 $('voz').onchange=()=>{try{localStorage.setItem('jarvis_voz',$('voz').value)}catch(e){}};
@@ -273,7 +297,7 @@ document.querySelectorAll('#atalhos [data-p]').forEach(b=>b.onclick=()=>{liberar
 async function perguntar(q,{abertura=false}={}){
   q=q.trim();if(!q||!liberado)return;
   calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
-  estado('Pensando','on');alvoPulso=.4;legenda('…',abertura?'':q);formar('...');
+  estado('Pensando','on');alvoPulso=.4;setModo('pensando');legenda('…',abertura?'':q);formar('...');
   let fila=null;
   try{
     const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
@@ -321,7 +345,7 @@ async function perguntar(q,{abertura=false}={}){
     if(e&&e.name==='AbortError')return;
     if(fila)fila.fechar();
     const msg=(e&&e.message&&e.message!=='falhou')?e.message:'Não consegui responder agora, Elias. Tente de novo.';
-    legenda(msg,q);formar('ERRO');alvoPulso=0;estado('Online','on');
+    legenda(msg,q);formar('ERRO');alvoPulso=0;setModo('parado');estado('Online','on');
   }
 }
 $('form').addEventListener('submit',e=>{e.preventDefault();const q=$('txt').value;$('txt').value='';perguntar(q)});
@@ -337,10 +361,10 @@ $('mic').onclick=()=>{
 function ouvir(){
   if(!SR||ouvindo||!liberado)return;
   calar();rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;let fin='';
-  rec.onstart=()=>{ouvindo=true;$('mic').classList.add('on');estado('Ouvindo','ouv')};
+  rec.onstart=()=>{ouvindo=true;setModo('ouvindo');$('mic').classList.add('on');estado('Ouvindo','ouv')};
   rec.onresult=e=>{let par='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}$('txt').value=(fin+' '+par).trim()};
   rec.onerror=e=>{if(e.error==='not-allowed')legenda('O microfone foi bloqueado, Elias. Libere o microfone para este site nas configurações do Chrome.')};
-  rec.onend=()=>{ouvindo=false;$('mic').classList.remove('on');estado('Online','on');const q=$('txt').value.trim();if(q){$('txt').value='';perguntar(q)}};
+  rec.onend=()=>{ouvindo=false;setModo('parado');$('mic').classList.remove('on');estado('Online','on');const q=$('txt').value.trim();if(q){$('txt').value='';perguntar(q)}};
   try{rec.start()}catch(e){}
 }
 
