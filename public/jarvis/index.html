@@ -108,6 +108,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" data-p="Me testa sobre o que já estudamos, uma pergunta de cada vez.">Me testa</button>
   <button type="button" data-p="Vamos continuar de onde paramos.">Continuar de onde paramos</button>
   <button type="button" class="conv" id="conv" aria-pressed="true">Conversa contínua: ligada</button>
+  <button type="button" class="conv off" id="maos" aria-pressed="false">Mãos livres: desligada</button>
 </div>
 <form class="bar" id="form">
   <button type="button" class="mic" id="mic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -352,6 +353,7 @@ function novaFila(leg=false){
   fila.fim=(async()=>{
     if(modo==='mudo'){return}
     falando=true;alvoPulso=1;setModo('falando');$('parar').hidden=false;let i=0;
+    vigiar(); // com mãos livres, escuta "pare" e "Jarvis" enquanto fala
     while(true){
       if(g!==geracao)return;
       if(i>=itens.length){if(fim)break;await new Promise(r=>acorda=r);continue}
@@ -364,7 +366,7 @@ function novaFila(leg=false){
       if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa,cb);else await falarTablet(it.t,cb);
       if(leg&&g===geracao)marcarPos(it.ini+it.n);
     }
-    if(g===geracao){falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true}
+    if(g===geracao){falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true;if(!sessao||sessao.modo==='palavra')mostrarVigia()}
   })();
   return fila;
 }
@@ -375,7 +377,7 @@ async function falar(t,{rapido=false}={}){
   for(const s of frasesDe(t)){bloco=bloco?bloco+' '+s:s;if(bloco.length>=90){f.empurrar(bloco);bloco=''}}
   if(bloco)f.empurrar(bloco);f.fechar();await f.fim;
 }
-function calar(){geracao++;try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true}
+function calar(){geracao++;try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true;if(typeof sessao!=='undefined'&&(!sessao||sessao.modo==='palavra'))mostrarVigia()}
 $('parar').onclick=calar;
 try{const v=localStorage.getItem('jarvis_voz');if(v)$('voz').value=v}catch(e){}
 $('voz').onchange=()=>{try{localStorage.setItem('jarvis_voz',$('voz').value)}catch(e){}};
@@ -440,9 +442,11 @@ async function perguntar(q,{abertura=false}={}){
     await fila.fim;
     if(meu!==ctrl)return;
     if(conversa&&liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);
+    else setTimeout(vigiar,400);
   }catch(e){
     if(e&&e.name==='AbortError')return;
     if(fila)fila.fechar();
+    setTimeout(vigiar,600);
     const msg=(e&&e.message&&e.message!=='falhou')?e.message:'Não consegui responder agora, Elias. Tente de novo.';
     legenda(msg,q);formar('ERRO');alvoPulso=0;setModo('parado');estado('Online','on');
   }
@@ -450,22 +454,86 @@ async function perguntar(q,{abertura=false}={}){
 $('form').addEventListener('submit',e=>{e.preventDefault();const q=$('txt').value;$('txt').value='';perguntar(q)});
 
 /* ================= OUVIDO (Web Speech do Chrome) ================= */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ouvindo=false;
+// MÃOS LIVRES (07/12/2026): com a chave ligada, o Jarvis fica ouvindo a palavra "Jarvis" enquanto está parado
+// e abre a pergunta sozinho. Enquanto fala, só aceita "Jarvis" ou "pare" (interrompe). Uma sessão por vez.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let ouvindo=false,sessao=null,maosLivres=false,pausaBateria=false,ultimaInteracao=Date.now(),erros=0;
+try{maosLivres=localStorage.getItem('jarvis_maos')==='1'}catch(e){}
+function pintarMaos(){const b=$('maos');b.classList.toggle('off',!maosLivres);b.textContent='Mãos livres: '+(maosLivres?'ligada':'desligada');b.setAttribute('aria-pressed',String(maosLivres))}
+pintarMaos();
+const norm2=s=>normTxt(s).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const ACORDA_RE=/(?:^|\s)(?:d?jarvis|jarves|jarvi)(?=\s|$)/;   // o Chrome escreve de jeitos diferentes
+function restoDepoisAcorda(t){const n=norm2(t),m=n.match(ACORDA_RE);return m?n.slice(m.index+m[0].length).trim():null}
+function textoDe(e,desde){let s='';for(let i=desde;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';return s.trim()}
+function fraseAgoraTemPara(){const sp=legSp[legAtiva];return !!sp&&/(?:^|\s)para(?:\s|$)/.test(norm2(sp.textContent))}  // eco: "para" da própria fala não conta
+function bipe(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.12)}catch(e){}}
+function mostrarOuvindo(){ouvindo=true;setModo('ouvindo');$('mic').classList.add('on');estado('Ouvindo','ouv')}
+function mostrarVigia(){ouvindo=false;$('mic').classList.remove('on');if(modoVis==='ouvindo')setModo('parado');if(!falando&&modoVis!=='pensando')estado(maosLivres&&!pausaBateria?'Escutando “Jarvis”':'Online','on')}
+function acordar(s,resto){
+  s.acordou=true;
+  if(/^(pare|para)$/.test(resto||'')){if(falando)calar();s.modo='palavra';mostrarVigia();return}
+  s.modo='pergunta';if(falando)calar();bipe();mostrarOuvindo();$('txt').value=resto||'';
+}
+function ouvir(modoPedido='pergunta'){
+  if(!SR||!liberado)return;
+  if(sessao){ // já há uma sessão: pedir a pergunta troca o modo sem reabrir o microfone
+    if(modoPedido==='pergunta'&&sessao.modo==='palavra'){sessao.modo='pergunta';sessao.acordou=true;calar();bipe();mostrarOuvindo()}
+    return;
+  }
+  if(modoPedido==='pergunta')calar();
+  const s={rec:new SR(),modo:modoPedido,acordou:false};sessao=s;
+  s.rec.lang='pt-BR';s.rec.interimResults=true;s.rec.continuous=true;
+  s.rec.onstart=()=>{erros=0;if(s.modo==='pergunta')mostrarOuvindo();else mostrarVigia()};
+  s.rec.onresult=e=>{
+    if(s.modo==='palavra'){
+      const novo=textoDe(e,e.resultIndex),r=restoDepoisAcorda(novo);
+      if(r!==null){ultimaInteracao=Date.now();acordar(s,r)}
+      else if(falando){const n=norm2(novo);if(/(?:^| )pare(?: |$)/.test(n)||(n==='para'&&!fraseAgoraTemPara()))calar()}   // interrompe a fala
+    }else{
+      const todo=textoDe(e,0);
+      $('txt').value=(s.acordou?(restoDepoisAcorda(todo)??todo):todo).trim();
+    }
+    // trecho final com texto = a pergunta acabou: encerra a sessão e manda (não espera o Chrome desligar)
+    if(s.modo==='pergunta'&&e.results[e.results.length-1].isFinal&&$('txt').value.trim()){try{s.rec.stop()}catch(x){}}
+  };
+  s.rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){maosLivres=false;try{localStorage.setItem('jarvis_maos','0')}catch(x){}pintarMaos();legenda('O microfone foi bloqueado, Elias. Libere o microfone para este site nas configurações do Chrome.');return}
+    erros++;
+  };
+  s.rec.onend=()=>{
+    if(sessao===s)sessao=null;
+    if(s.modo==='pergunta'){
+      const q=$('txt').value.trim();$('txt').value='';mostrarVigia();
+      if(q){ultimaInteracao=Date.now();perguntar(q);return}
+    }
+    mostrarVigia();
+    setTimeout(vigiar,erros>3?30000:400);   // se o Chrome encerrar sem ouvir nada, espera mais antes de reabrir
+  };
+  try{s.rec.start()}catch(e){sessao=null;mostrarVigia()}
+}
+// Volta a ouvir a palavra quando o modo está ligado, o Jarvis está aberto e a tela está acesa. Depois de 10 min
+// sem nenhuma interação, pausa para poupar bateria (o toque no microfone ou no botão retoma).
+function vigiar(){
+  if(!SR||!maosLivres||!liberado||document.hidden||sessao||pausaBateria)return;
+  if(Date.now()-ultimaInteracao>10*60000){pausaBateria=true;mostrarVigia();legenda('Mãos livres em pausa para poupar a bateria, Elias. Toque no microfone para voltar a ouvir.');return}
+  ouvir('palavra');
+}
 $('mic').onclick=()=>{
   liberarAudio();
   if(!SR){$('txt').focus();legenda('Este navegador não ouve, Elias. Digite ou use o microfone do teclado.');return}
-  if(ouvindo){rec&&rec.stop();return}
-  ouvir();
+  ultimaInteracao=Date.now();pausaBateria=false;
+  if(ouvindo){sessao&&sessao.rec.stop();return}
+  ouvir('pergunta');
 };
-function ouvir(){
-  if(!SR||ouvindo||!liberado)return;
-  calar();rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;let fin='';
-  rec.onstart=()=>{ouvindo=true;setModo('ouvindo');$('mic').classList.add('on');estado('Ouvindo','ouv')};
-  rec.onresult=e=>{let par='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}$('txt').value=(fin+' '+par).trim()};
-  rec.onerror=e=>{if(e.error==='not-allowed')legenda('O microfone foi bloqueado, Elias. Libere o microfone para este site nas configurações do Chrome.')};
-  rec.onend=()=>{ouvindo=false;setModo('parado');$('mic').classList.remove('on');estado('Online','on');const q=$('txt').value.trim();if(q){$('txt').value='';perguntar(q)}};
-  try{rec.start()}catch(e){}
-}
+$('maos').onclick=()=>{
+  liberarAudio();
+  if(!SR){legenda('Este navegador não ouve, Elias. Use o microfone do teclado.');return}
+  maosLivres=!maosLivres;try{localStorage.setItem('jarvis_maos',maosLivres?'1':'0')}catch(e){}
+  pintarMaos();ultimaInteracao=Date.now();pausaBateria=false;
+  if(maosLivres){legenda('Mãos livres ligadas, Elias. Diga "Jarvis" quando quiser falar.');vigiar()}
+  else{if(sessao&&sessao.modo==='palavra')sessao.rec.stop();legenda('Mãos livres desligadas, Elias.')}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sessao)try{sessao.rec.stop()}catch(e){}}else setTimeout(vigiar,500)});
 
 /* ================= ROSTO (tudo no tablet) ================= */
 let modelos=false,stream=null,rodando=false;
@@ -615,7 +683,7 @@ function abrir(frase){
   // INICIATIVA: fala o "bem-vindo" na hora e, em seguida, o Jarvis PROPÕE algo pela memória
   falar(frase,{rapido:true}).then(()=>perguntar('[ABERTURA]',{abertura:true}));
 }
-function bloquear(){calar();liberado=false;hist=[];$('menu').hidden=true;estado('Bloqueado');legenda('Bloqueado.');formar('JARVIS');
+function bloquear(){calar();liberado=false;if(sessao)try{sessao.rec.abort()}catch(e){};hist=[];$('menu').hidden=true;estado('Bloqueado');legenda('Bloqueado.');formar('JARVIS');
   mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S bloqueado','Toque em Entrar e olhe para a câmera.');}
 
 $('pPin').onclick=entrarPin;
