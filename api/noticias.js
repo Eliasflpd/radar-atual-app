@@ -41,15 +41,15 @@ export default async function handler(req) {
   if (!arts.length) return new Response(JSON.stringify({ ok:false,items:[],error:'no_articles' }), { headers: CORS });
   let result = arts.map(a => ({ ...a, titulo_pt:a.title, resumo_pt:a.desc, ancora:'', categoria:'Sociedade', emoji:'🌍' }));
   {
-    const titles = arts.map((a,i) => (i+1)+'. '+a.title).join(' | ');
-    const prompt = 'Traduza cada título para PORTUGUÊS DO BRASIL e adicione versículo bíblico relacionado. Retorne SOMENTE um JSON array com ' + arts.length + ' objetos no formato: [{"t":"TITULO EM PORTUGUES","a":"Livro cap:v","c":"Categoria","e":"emoji"},...] Categorias válidas: Profecia|Arqueologia|Política|Povo Judeu|Conflito|Sociedade. IMPORTANTE: campo "t" deve ser o título TRADUZIDO para português, NÃO o original em inglês. Títulos: ' + titles;
+    const titles = arts.map((a,i) => (i+1)+'. '+a.title+(a.desc && a.desc!==a.title ? ' — '+a.desc.slice(0,200) : '')).join(' | ');
+    const prompt = 'Traduza cada título para PORTUGUÊS DO BRASIL e adicione versículo bíblico relacionado. Retorne SOMENTE um JSON array com ' + arts.length + ' objetos no formato: [{"t":"TITULO EM PORTUGUES","r":"RESUMO DE UMA FRASE EM PORTUGUES","a":"Livro cap:v","c":"Categoria","e":"emoji"},...] Categorias válidas: Profecia|Arqueologia|Política|Povo Judeu|Conflito|Sociedade. IMPORTANTE: campo "t" deve ser o título TRADUZIDO para português, NÃO o original em inglês. Títulos: ' + titles;
     try {
-      const d = await iaTexto({ user: prompt, max_tokens: 800, temperature: 0.1, tag: 'noticias' });
+      const d = await iaTexto({ user: prompt, max_tokens: 1400, temperature: 0.1, tag: 'noticias' });
       const raw = (d.texto || '').trim();
       const s = raw.indexOf('['), e = raw.lastIndexOf(']')+1;
       if (s>=0 && e>s) {
         const tr = JSON.parse(raw.slice(s,e));
-        result = arts.map((a,i) => { const t=tr[i]||{},cat=t.c||'Sociedade'; return {...a,titulo_pt:t.t||a.title,resumo_pt:a.desc,ancora:t.a||'',categoria:cat,emoji:t.e||CAT[cat]||'🌍'}; });
+        result = arts.map((a,i) => { const t=tr[i]||{},cat=t.c||'Sociedade'; return {...a,titulo_pt:t.t||a.title,resumo_pt:t.r||'',ancora:t.a||'',categoria:cat,emoji:t.e||CAT[cat]||'🌍'}; });
       }
     } catch(err) {}
   }

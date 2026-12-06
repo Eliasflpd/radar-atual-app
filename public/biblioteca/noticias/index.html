@@ -55,7 +55,7 @@
   function nota(x){
     return '<a class="nota" href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'
       +'<div class="meta"><span class="veiculo">'+esc(x.fonte)+'</span>'
-      +(x.idioma==='en'?'<span class="en">em inglês</span>':'')
+      +(x.idioma==='en'?(x.traduzido?'<span class="en">traduzido do inglês</span>':'<span class="en">em inglês</span>'):'')
       +'<span>'+esc(quando(x.data))+'</span></div>'
       +'<div class="tt">'+esc(x.titulo)+'</div>'
       +(x.resumo?'<div class="rs">'+esc(x.resumo)+'</div>':'')+'</a>';
