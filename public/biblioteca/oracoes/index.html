@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1729">
+<title>Orações de Guerra — RADAR ATUAL</title>
+<style>
+/* ORAÇÕES DE GUERRA (06/12/2026, pedido do Elias: "crie um módulo pra ela, sempre que eu precisar vou lá").
+   Lista em oracoes.json. Ao abrir, guarda cada oração e a capa no aparelho (cache radar-conteudo-v1),
+   para abrirem mesmo sem internet. */
+:root{--az:#0A1729;--az2:#11233B;--ouro:#E9B54C;--ouro2:#F3C969;--txt:#F1F4F8;--sub:#A9B6C6;--fogo:#e0703a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:radial-gradient(120% 50% at 50% 0%,#3a1a12 0%,#14294a 35%,var(--az) 70%) fixed,var(--az);min-height:100vh}
+.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 4px}
+.voltar{background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);border-radius:10px;height:40px;padding:0 14px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
+h1{font:800 30px/1.15 Georgia,'Times New Roman',serif;margin:14px 0 6px}
+h1 em{color:var(--ouro);font-style:italic}
+.traco{width:48px;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--fogo),var(--ouro));margin:0 0 14px}
+.intro{font:400 17px/1.55 Georgia,serif;color:var(--sub);margin:0 0 18px}
+.card{display:block;width:100%;text-align:left;background:var(--az2);border:1px solid rgba(233,181,76,.35);border-radius:16px;overflow:hidden;margin:0 0 16px;color:var(--txt);cursor:pointer;padding:0;font-family:inherit;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#1b1410}
+.card .sem-capa{aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#3a1a12,#0A1729)}
+.card .corpo{padding:14px 16px 16px}
+.card b{display:block;font:800 21px/1.25 Georgia,serif}
+.card .ref{display:block;font:700 13.5px/1.35 system-ui,sans-serif;color:var(--ouro2);margin-top:6px;letter-spacing:.3px}
+.card small{display:block;font:italic 400 15.5px/1.5 Georgia,serif;color:var(--sub);margin-top:8px}
+.card .rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.ler{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:11px;background:linear-gradient(180deg,#F3C969,#d39a32);color:#0A1729;font:800 15px/1 system-ui,sans-serif}
+.guardada{font:600 12.5px/1.3 system-ui,sans-serif;color:#7fd3a0}
+.dica{font:400 14px/1.5 system-ui,sans-serif;color:var(--sub);border-top:1px solid rgba(160,185,215,.18);padding-top:12px;margin-top:6px}
+@media(min-width:1000px){.lista{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{margin:0}}
+</style>
+</head>
+<body>
+<div class="topo"><button class="voltar" id="btn-voltar">← Voltar</button></div>
+<main>
+  <h1>Orações <em>de Guerra</em></h1>
+  <div class="traco"></div>
+  <p class="intro">Orações para ler no culto, no púlpito ou de joelhos em casa. Ficam guardadas no aparelho e abrem até sem internet.</p>
+  <div class="lista" id="lista"></div>
+  <p class="dica">🔆 Com a oração aberta, a tela não apaga. Use A− e A+ para ajustar o tamanho da letra.</p>
+</main>
+<script>
+(function(){
+  var CACHE='radar-conteudo-v1';
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  document.getElementById('btn-voltar').onclick=function(){ if(history.length>1) history.back(); else location.href='/'; };
+  function guardar(x){
+    if(!('caches' in window)) return;
+    caches.open(CACHE).then(function(c){
+      return Promise.all([x.arquivo,x.capa].map(function(u){
+        return c.match(u,{ignoreSearch:true}).then(function(tem){ return tem || fetch(u).then(function(r){ if(r.ok) return c.put(u,r); }); });
+      }));
+    }).then(function(){ var e=document.getElementById('g-'+x.id); if(e) e.textContent='✓ Guardada no aparelho'+(x.minutos?' · '+x.minutos+' min':''); }).catch(function(){});
+  }
+  function mostrar(lst){
+    document.getElementById('lista').innerHTML=lst.map(function(x){
+      return '<button class="card" data-href="'+esc(x.arquivo)+'">'+
+        '<img src="'+esc(x.capa)+'" alt="'+esc(x.titulo)+'" onerror="this.outerHTML=\'<div class=sem-capa>🔥</div>\'">'+
+        '<div class="corpo"><b>'+esc(x.titulo)+'</b><span class="ref">'+esc(x.ref)+'</span><small>'+esc(x.desc)+'</small>'+
+        '<div class="rodape"><span class="ler">🔥 Abrir oração</span><span class="guardada" id="g-'+esc(x.id)+'">'+(x.minutos?('cerca de '+x.minutos+' min'):'')+'</span></div></div></button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.card'),function(b){ b.onclick=function(){ location.href=b.getAttribute('data-href'); }; });
+    lst.forEach(guardar);
+  }
+  fetch('oracoes.json').then(function(r){return r.json();}).then(function(j){ mostrar(j.oracoes||[]); })
+    .catch(function(){ document.getElementById('lista').innerHTML='<p class="intro">Não consegui abrir a lista agora. Tente de novo em instantes.</p>'; });
+})();
+</script>
+<script src="/_uso.js?v=1" defer></script>
+</body>
+</html>

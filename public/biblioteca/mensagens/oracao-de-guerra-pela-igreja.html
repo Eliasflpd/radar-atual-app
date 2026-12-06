@@ -19,16 +19,22 @@
   .divisor{height:3px;width:64px;background:var(--dourado);border-radius:3px;margin:8px auto 26px}
   p{font-size:1.18rem;margin:0 0 20px;text-align:justify;text-justify:inter-word}
   p.amem{text-align:center;font-family:Georgia,serif;font-weight:800;color:var(--vinho);font-size:1.35rem}
+  .capa-wrap{margin:0 -14px 16px;border-radius:0 0 14px 14px;overflow:hidden;background:#0A1729}
+  .capa-top{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+  .acesa{text-align:center;font:600 13px/1.3 system-ui,sans-serif;color:#5b6b92;margin:-14px 0 22px}
+  @media(min-width:700px){.capa-wrap{margin:0 0 18px;border-radius:14px}}
 </style>
 </head>
 <body>
 <div class="topo">
-  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/biblioteca/mensagens/'}">‹ Voltar</button>
+  <button class="voltar" onclick="if(history.length>1){history.back()}else{location.href='/biblioteca/oracoes/'}">‹ Voltar</button>
   <div class="tam"><button onclick="tam(-1)" aria-label="Letra menor">A−</button><button onclick="tam(1)" aria-label="Letra maior">A+</button></div>
 </div>
+<div class="capa-wrap"><img class="capa-top" src="capas/oracao-de-guerra-pela-igreja-titulo.jpg?v=1" alt="Oração de Guerra pela Igreja — Elias no monte Carmelo, fogo descendo sobre o altar" onerror="this.parentNode.remove()"></div>
 <div class="selo">Oração</div>
 <h1>Oração de Guerra pela Igreja</h1>
 <div class="divisor"></div>
+<div class="acesa" id="acesa" hidden>🔆 A tela fica acesa enquanto você ora</div>
 
 <p>Senhor nosso Deus, Pai Santo, Pai Eterno, aqui estamos nós. Entramos pelas tuas portas com gratidão e pelos teus átrios com louvor, e viemos para te louvar e bendizer o teu nome. Não chegamos aqui por merecimento, Pai. Chegamos porque tu nos chamaste, e por isso nos achegamos com confiança ao trono da graça, para alcançarmos misericórdia e acharmos graça, a fim de sermos socorridos em tempo oportuno. E o tempo oportuno, Senhor, é hoje, é esta noite, é agora.</p>
 
@@ -83,6 +89,10 @@
 <script>
   function tam(d){var h=document.documentElement,s=parseFloat(getComputedStyle(h).fontSize)+d*2;s=Math.max(15,Math.min(31,s));h.style.fontSize=s+'px';try{localStorage.setItem('oracao.tam',s)}catch(e){}}
   try{var t=localStorage.getItem('oracao.tam');if(t)document.documentElement.style.fontSize=t+'px'}catch(e){}
+  // tela acesa enquanto a oração está aberta (para ler no púlpito sem o tablet apagar) — 06/12/2026
+  (function(){var trava=null;function pede(){if(!('wakeLock' in navigator)||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(function(w){trava=w;var a=document.getElementById('acesa');if(a)a.hidden=false;}).catch(function(){});}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pede();});pede();})();
 </script>
+<script src="/_uso.js?v=1" defer></script>
 </body>
 </html>
