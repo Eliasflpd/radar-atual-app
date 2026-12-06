@@ -163,8 +163,24 @@ async function falar(b) {
   return resp({ ok: false, erro: 'sem cota de voz agora' }, 503);
 }
 
+// TRAVA DO APARELHO (06/12/2026, Elias: "pode travar o Jarvis só pro meu tablet"). O tablet guarda uma chave
+// aleatória (recebida pelo link de pareamento, no #fragmento) e manda no cabeçalho x-jarvis-chave. Aqui fica
+// SÓ o SHA-256 dela — a chave nunca entra no repositório. Para trocar: gere outra chave, ponha o hash novo
+// abaixo (ou em JARVIS_CHAVE_HASH na Vercel) e pareie o tablet de novo.
+const CHAVE_HASH = ((typeof process !== 'undefined' && process.env && process.env.JARVIS_CHAVE_HASH) || '8b51af1d000d8925c562c786c8d52bcfed89fa20ef5e82912cb6312ebfedc53e').toLowerCase();
+async function chaveOk(req) {
+  const c = String(req.headers.get('x-jarvis-chave') || '').trim();
+  if (c.length < 32 || c.length > 200) return false;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c));
+  const hex = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  let dif = hex.length ^ CHAVE_HASH.length;
+  for (let i = 0; i < Math.min(hex.length, CHAVE_HASH.length); i++) dif |= hex.charCodeAt(i) ^ CHAVE_HASH.charCodeAt(i);
+  return dif === 0;
+}
+
 export default async function jarvis(req) {
   if (req.method !== 'POST') return resp({ ok: false, erro: 'use POST' }, 405);
+  if (!(await chaveOk(req))) return resp({ ok: false, erro: 'aparelho não autorizado' }, 401);
   let b;
   try { b = await req.json(); } catch (_) { return resp({ ok: false, erro: 'pedido inválido' }, 400); }
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'sem-ip';

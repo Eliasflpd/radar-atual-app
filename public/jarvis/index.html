@@ -128,6 +128,17 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 const ROSTO='jarvis_rosto_v1', LIMIAR=0.45;
+// TRAVA DO APARELHO: a chave chega uma vez pelo link de pareamento (#chave=...), fica só neste tablet
+// e vai no cabeçalho de cada pedido. O fragmento é apagado da barra na hora.
+const CHAVE='jarvis_chave_v1';
+(()=>{const m=location.hash.match(/(?:^#|&)chave=([A-Za-z0-9_\-]{32,200})/);
+  if(m){try{localStorage.setItem(CHAVE,m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+const lerChave=()=>{try{return localStorage.getItem(CHAVE)||''}catch(e){return ''}};
+const CAB=()=>({'Content-Type':'application/json','x-jarvis-chave':lerChave()});
+function naoAutorizado(){
+  liberado=false;try{localStorage.removeItem(CHAVE)}catch(e){}
+  desligarCamera();calar();mostrar([]);portao('Aparelho não autorizado','Este J.A.R.V.I.S. é pessoal e só abre no tablet do Elias.');
+}
 let actx=null;                        // áudio liberado no primeiro toque (exigência do Android)
 function liberarAudio(){
   try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}
@@ -182,8 +193,8 @@ if('speechSynthesis' in window){escolherVoz();speechSynthesis.onvoiceschanged=es
 const cacheVoz=new Map();
 function pedirAudio(t){
   if(cacheVoz.has(t))return cacheVoz.get(t);
-  const p=fetch('/api/jarvis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'falar',texto:t,voz:'Charon'})})
-    .then(r=>r.ok?r.json():null).then(j=>j&&j.ok?j:null).catch(()=>null);
+  const p=fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'falar',texto:t,voz:'Charon'})})
+    .then(r=>{if(r.status===401){naoAutorizado();return null}return r.ok?r.json():null}).then(j=>j&&j.ok?j:null).catch(()=>null);
   cacheVoz.set(t,p);if(cacheVoz.size>40)cacheVoz.delete(cacheVoz.keys().next().value);
   return p;
 }
@@ -243,7 +254,8 @@ async function perguntar(q,{abertura=false}={}){
   calar();ctrl&&ctrl.abort();ctrl=new AbortController();
   estado('Pensando','on');alvoPulso=.4;legenda('…',abertura?'':q);formar('...');
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'perguntar',pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:ctrl.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',pergunta:q,historico:hist.slice(-16),memoria:lerMem()})});
+    if(r.status===401){naoAutorizado();return}
     const j=await r.json().catch(()=>null);
     if(!j||!j.ok)throw new Error((j&&j.erro)||'falhou');
     if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:j.texto});hist=hist.slice(-20);
@@ -438,8 +450,10 @@ $('bloq').onclick=bloquear;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&liberado&&!falando){/* fica liberado só enquanto a tela está aberta */setTimeout(()=>{if(document.hidden)bloquear()},120000)}});
 
 // Início: o 1º toque libera câmera + som (o Chrome exige um gesto)
-formar('JARVIS');carregarModelos();
-if(!window.isSecureContext||!navigator.mediaDevices){portao('Abra pelo endereço seguro (https).','A câmera só funciona em página segura.');mostrar(['pPin'])}
+formar('JARVIS');
+if(lerChave())carregarModelos();
+if(!lerChave())naoAutorizado();
+else if(!window.isSecureContext||!navigator.mediaDevices){portao('Abra pelo endereço seguro (https).','A câmera só funciona em página segura.');mostrar(['pPin'])}
 else if(lerRosto()&&lerRosto().descritores&&lerRosto().descritores.length){mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S','Toque em Entrar e olhe para a câmera, senhor.')}
 else telaCadastro();
 }
