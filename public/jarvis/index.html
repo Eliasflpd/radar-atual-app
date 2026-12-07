@@ -201,6 +201,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="tarefasM">Tarefas</button>
   <button type="button" id="rostoBt">Rosto: Jarvis</button>
   <button type="button" id="comentBt">Comentários em voz: desligado</button>
+  <button type="button" id="liveBt">Voz ao vivo: ligada</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
@@ -787,6 +788,7 @@ function acompanharMissao(id){
 }
 async function anunciarMissao(m){
   misMarcar(m.id);
+  if(liveAtivo()){L.ws.send(JSON.stringify({realtimeInput:{text:'[AVISO DO SISTEMA, não é o Elias falando] A missão #'+m.id+' '+(m.status==='feita'?'terminou':'deu erro')+'. Resumo: '+(m.resumo||'sem resumo')+'. Conte isso ao Elias agora, em uma ou duas frases.'}}));if(m.anexo_nome&&m.status==='feita')verAnexo(m.id);return}
   const r=(m.resumo||'').trim();
   const fala=m.status==='feita'?('Elias, a missão terminou. '+(r||'Está tudo no painel Missões no PC.')):(m.status==='erro'?('Elias, a missão não deu certo. '+(r||'Veja o painel Missões no PC.')):'');
   if(!fala)return;
@@ -1605,6 +1607,186 @@ async function abrirInadimplentes(q){
   legenda(fala,q);setUltima('Conferiu os inadimplentes no Gestor ('+venc.length+' vencidos)');
   await falar(fala);
 }
+
+/* ================= AO VIVO: VOZ NATIVA (07/12/2026) ================= */
+// O salto pedido pelo Elias: conversa de verdade. O tablet abre uma linha direta com o Gemini Live (voz nativa,
+// áudio↔áudio) usando um token de uso único que o servidor assina (/api/jarvis acao live_token; a chave nunca desce).
+// Resposta em ~1 s, uma voz só (Charon no Jarvis, Kore na Kara), ele pode cortar falando por cima, e as funções do
+// Jarvis são FERRAMENTAS que o modelo chama sozinho (Bíblia, Harpa, Gestor, tarefas, missões, memória, pesquisa,
+// pensar a fundo com o Claude, trocar de rosto). A voz sai pelo mesmo AnalyserNode do rosto: a boca segue o som.
+// No alto-falante a conversa é meio-duplex (o microfone fecha enquanto ele fala, senão ele se ouve e se corta),
+// com corte local: voz forte e seguida por 250 ms cala o assistente na hora. Com fone, full-duplex.
+// Sem fala por 90 s, a linha fecha sozinha (poupa bateria e cota). Desligável no menu: volta o jeito antigo.
+const LIVE_KEY='jarvis_live_v1';
+function liveLigado(){try{return localStorage.getItem(LIVE_KEY)!=='0'}catch(e){return true}}
+const L={ws:null,ativo:false,abrindo:false,handle:null,modelo:'principal',stream:null,ctxMic:null,noMic:null,worklet:null,
+  fontes:[],tFila:0,ganho:null,falandoIA:false,eu:'',ia:'',iaFim:false,ultFala:0,tentativas:0,mudoAte:0,corteMs:0,meio:true,descartar:false,porDespedida:false};
+const LIVE_IDLE_MS=90000,LIMIAR_CORTE_LIVE=.09,CORTE_MS_LIVE=250;
+function liveAtivo(){return !!(L.ativo&&L.ws&&L.ws.readyState===1)}
+function b64DeU8(u8){let t='';for(let i=0;i<u8.length;i+=0x8000)t+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(t)}
+const WORKLET_LIVE='class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1600);this.i=0}process(e){const c=e[0]&&e[0][0];if(!c)return true;for(let k=0;k<c.length;k++){this.b[this.i++]=c[k];if(this.i===this.b.length){this.port.postMessage(this.b.slice(0));this.i=0}}return true}}registerProcessor("cap-live",P);';
+async function abrirMicLive(){
+  if(L.stream)return;
+  try{L.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){if(/Overconstrained|NotReadable/i.test(e.name||''))L.stream=await navigator.mediaDevices.getUserMedia({audio:true});else throw e}
+  const AC=window.AudioContext||window.webkitAudioContext;L.ctxMic=new AC({sampleRate:16000});if(L.ctxMic.state==='suspended')await L.ctxMic.resume();
+  L.noMic=L.ctxMic.createMediaStreamSource(L.stream);
+  const url=URL.createObjectURL(new Blob([WORKLET_LIVE],{type:'application/javascript'}));await L.ctxMic.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+  L.worklet=new AudioWorkletNode(L.ctxMic,'cap-live');L.worklet.port.onmessage=e=>micLive(e.data);
+  L.noMic.connect(L.worklet);const g=L.ctxMic.createGain();g.gain.value=0;L.worklet.connect(g);g.connect(L.ctxMic.destination);
+  const lab=((L.stream.getAudioTracks()[0]||{}).label)||'';
+  L.meio=!/headphone|headset|fone|earbud|airpod|bluetooth|\bbt\b|hands.?free|wired/i.test(lab); // fone = sem eco = pode falar por cima
+}
+function micLive(f32){
+  if(!liveAtivo())return;
+  const n=f32.length,pcm=new Int16Array(n);let q=0;
+  for(let i=0;i<n;i++){let v=f32[i];v=v>1?1:v<-1?-1:v;pcm[i]=v<0?v*32768:v*32767;q+=v*v}
+  const rms=Math.sqrt(q/n),dur=n/16;
+  if(L.meio&&(L.falandoIA||Date.now()<L.mudoAte)){
+    if(rms>LIMIAR_CORTE_LIVE)L.corteMs+=dur;else L.corteMs=0;
+    if(L.corteMs>=CORTE_MS_LIVE){L.corteMs=0;L.descartar=true;calarLive()} // ele falou por cima: cala e escuta
+    return;
+  }
+  L.corteMs=0;
+  try{L.ws.send(JSON.stringify({realtimeInput:{audio:{data:b64DeU8(new Uint8Array(pcm.buffer)),mimeType:'audio/pcm;rate=16000'}}}))}catch(e){}
+}
+function tocarLive(b64){
+  if(!actx)liberarAudio();if(!actx)return;
+  const bin=atob(b64),n=bin.length>>1;if(!n)return;
+  const buf=actx.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
+  if(!analisador){analisador=actx.createAnalyser();analisador.fftSize=512;dadosOnda=new Uint8Array(analisador.fftSize);analisador.connect(actx.destination)}
+  if(!L.ganho){L.ganho=actx.createGain();L.ganho.connect(analisador)}
+  const src=actx.createBufferSource();src.buffer=buf;src.connect(L.ganho);fonteAnalisada=true;
+  const agora=actx.currentTime;if(L.tFila<agora+.03)L.tFila=agora+.06;
+  src.start(L.tFila);L.tFila+=buf.duration;L.fontes.push(src);
+  src.onended=()=>{L.fontes=L.fontes.filter(x=>x!==src);
+    if(!L.fontes.length){L.falandoIA=false;L.mudoAte=Date.now()+350;if(liveAtivo()){setModo('ouvindo');estado('Ao vivo · pode falar','ouv')}if(L.porDespedida)fecharLive('tchau')}};
+  if(!L.falandoIA){L.falandoIA=true;setModo('falando');estado('Falando','on')}
+}
+function calarLive(){for(const x of L.fontes){try{x.onended=null;x.stop()}catch(e){}}L.fontes=[];L.tFila=0;L.falandoIA=false;L.mudoAte=Date.now()+200;
+  if(L.ganho){try{L.ganho.disconnect()}catch(e){}L.ganho=null}if(liveAtivo()){setModo('ouvindo');estado('Ao vivo · pode falar','ouv')}}
+let legLiveT=0;function legendaLive(){clearTimeout(legLiveT);legLiveT=setTimeout(()=>legenda(L.ia.trim()||'…',L.eu.trim()),90)}
+async function pedirTokenLive(){
+  const contexto=[ctxCentral(),pessoasCtx(),typeof ctxTexto==='string'?ctxTexto:''].filter(Boolean).join('\n').slice(0,3800);
+  const r=await fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'live_token',persona:rostoTipo()==='f'?'kara':'jarvis',memoria:lerMem(),contexto,hoje:hojeISO(),handle:L.handle||undefined,retomando:!!L.handle,modelo:L.modelo})});
+  if(r.status===401){naoAutorizado();throw new Error('401')}
+  const j=await r.json().catch(()=>null);if(!j||!j.ok)throw new Error((j&&j.erro)||'token');return j;
+}
+async function abrirLive(primeiro){
+  if(L.ativo||L.abrindo||!liberado)return;
+  liberarAudio();calar();L.abrindo=true;liveOcupado=true;L.porDespedida=false;L.eu='';L.ia='';L.iaFim=false;
+  if(sessao){try{sessao.rec.abort()}catch(e){}sessao=null}
+  estado('Conectando…','on');setModo('pensando');$('mic').classList.add('on');
+  try{await abrirMicLive()}catch(e){L.abrindo=false;liveOcupado=false;$('mic').classList.remove('on');setModo('parado');estado('Online','on');legenda('Não consegui abrir o microfone, Elias. Libere o microfone para este site nas configurações do Chrome.');return}
+  conectarLive(primeiro||'');
+}
+function conectarLive(primeiro){
+  pedirTokenLive().then(t=>{
+    const ws=new WebSocket(t.url+'?access_token='+encodeURIComponent(t.token));L.ws=ws;let pronto=false;
+    ws.onopen=()=>{try{ws.send(JSON.stringify({setup:{}}))}catch(e){}};
+    ws.onmessage=async ev=>{
+      let m;try{m=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text())}catch(e){return}
+      if(L.ws!==ws)return;
+      if(m.setupComplete){pronto=true;L.ativo=true;L.abrindo=false;L.tentativas=0;L.ultFala=Date.now();marcarInteracao();
+        setModo('ouvindo');estado('Ao vivo · pode falar','ouv');
+        if(primeiro){try{ws.send(JSON.stringify({realtimeInput:{text:primeiro}}))}catch(e){}}
+        else if(!L.retomou)legenda('Pode falar, Elias. Estou ouvindo.');
+        L.retomou=false;return}
+      liveMensagem(m);
+    };
+    ws.onerror=()=>{};
+    ws.onclose=ev=>{
+      if(L.ws!==ws)return;L.ws=null;
+      if(!pronto&&L.modelo==='principal'&&L.tentativas<1){L.tentativas++;L.modelo='reserva';conectarLive(primeiro);return}
+      if(pronto&&L.handle&&L.tentativas<3){L.tentativas++;L.ativo=false;L.retomou=true;estado('Reconectando…','on');setTimeout(()=>{if(liveOcupado)conectarLive('')},400);return}
+      fecharLive(pronto?'caiu':'falhou');
+    };
+  }).catch(e=>{fecharLive('falhou')});
+}
+function liveMensagem(m){
+  if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.newHandle)L.handle=m.sessionResumptionUpdate.newHandle;
+  if(m.goAway){try{L.ws&&L.ws.close(4000,'goAway')}catch(e){}return}
+  if(m.toolCall){for(const fc of (m.toolCall.functionCalls||[]))executarLive(fc);return}
+  const sc=m.serverContent;if(!sc)return;
+  if(sc.interrupted){L.descartar=false;calarLive();return}
+  if(sc.inputTranscription&&sc.inputTranscription.text){if(L.iaFim){L.eu='';L.ia='';L.iaFim=false}L.eu+=sc.inputTranscription.text;L.ultFala=Date.now();marcarInteracao();legendaLive()}
+  if(sc.outputTranscription&&sc.outputTranscription.text){if(L.iaFim){L.eu='';L.ia='';L.iaFim=false}L.ia+=sc.outputTranscription.text;legendaLive()}
+  for(const pt of ((sc.modelTurn&&sc.modelTurn.parts)||[]))if(pt.inlineData&&pt.inlineData.data&&!L.descartar){tocarLive(pt.inlineData.data);L.ultFala=Date.now()}
+  if(sc.turnComplete){L.descartar=false;L.iaFim=true;const ia=L.ia.trim(),eu=L.eu.trim();
+    if(ia){setUltima(ia.slice(0,200));try{hist.push({role:'user',content:eu||'(voz)'},{role:'assistant',content:ia});hist=hist.slice(-12);localStorage.setItem('jarvis_hist_v1',JSON.stringify(hist))}catch(e){}}}
+}
+async function liveServ(nome,args){
+  const r=await fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'live_ferramenta',nome,args,persona:rostoTipo()==='f'?'kara':'jarvis'})});
+  const j=await r.json().catch(()=>null);return j&&j.ok?j.resposta:{erro:'não consegui agora'};
+}
+function painelGestor(j){
+  const cs=j.clientes||[],venc=cs.filter(c=>c.grupo==='vencido').sort((a,b)=>b.atraso-a.atraso),hj=cs.filter(c=>c.grupo==='hoje'),br=cs.filter(c=>c.grupo==='breve');
+  const box=document.createElement('div');box.className='cad';
+  const sec=(tit,arr,fx)=>{if(!arr.length)return;const h=document.createElement('h3');h.textContent=tit;box.appendChild(h);
+    for(const c of arr){const d=document.createElement('div');d.className='cadit';const b=document.createElement('b');b.textContent=c.nome+' · '+realBR(c.valor);d.appendChild(b);
+      const p=document.createElement('p');p.textContent=(c.plataforma==='claude'?'Claude':'ChatGPT')+' · '+fx(c)+(c.ultimo?' · último pagamento '+dataBR(c.ultimo):'');d.appendChild(p);box.appendChild(d)}};
+  sec('Vencidos ('+venc.length+') · '+realBR(j.total_vencido),venc,c=>'venceu '+dataBR(c.vence)+', '+c.atraso+(c.atraso===1?' dia':' dias')+' de atraso');
+  sec('Vencem hoje',hj,()=>'vence hoje');sec('Próximos 3 dias',br,c=>'vence '+dataBR(c.vence));
+  if(!cs.length){const p=document.createElement('p');p.className='cadd';p.textContent='Ninguém vencido nem vencendo nos próximos dias.';box.appendChild(p)}
+  abrirPainel('Quem está devendo',box);
+}
+const FERR_LIVE_TAB={
+  async abrir_biblia(a){
+    const r=comandoBiblia('abre '+String(a.referencia||''));if(!r)return {erro:'Não entendi a referência.'};
+    const B=await carregarBiblia(),cap=B[r.livro]&&B[r.livro].chapters[r.cap-1];if(!cap)return {erro:'Esse capítulo não existe.'};
+    const va=r.vers||0,vb=r.vfim||r.vers||0;if(va&&!cap[va-1])return {erro:'Esse versículo não existe.'};
+    mostrarCapitulo(r.livro,r.cap,va,vb);const nome=LIVROS[r.livro]+' '+r.cap+(va?':'+va+(vb>va?'-'+vb:''):'');
+    const vs=[];for(let v=va||1;v<=(va?vb:cap.length)&&cap[v-1];v++)vs.push(v+' '+cap[v-1]);
+    setUltima('Abriu '+nome);return {referencia:nome,versao:'Almeida',mostrado_na_tela:true,texto:vs.join(' ').slice(0,3500)};
+  },
+  async abrir_hino(a){
+    const H=await carregarHarpa();let h=null;if(a.numero)h=H.find(x=>x.n===Number(a.numero));
+    if(!h&&a.titulo){const toks=norm2(a.titulo).split(' ').filter(w=>w.length>=3);let pts=0;for(const x of H){const tt=norm2(x.t),pp=toks.filter(w=>tt.includes(w)).length;if(pp>pts){pts=pp;h=x}}if(pts<Math.max(1,Math.ceil(toks.length*.6)))h=null}
+    if(!h)return {erro:'Não achei esse hino na Harpa.'};mostrarHino(h);setUltima('Abriu o hino '+h.n+' da Harpa: '+h.t);
+    return {numero:h.n,titulo:h.t,mostrado_na_tela:true};
+  },
+  async quem_esta_devendo(){
+    const r=await fetch(GESTOR_FN,{method:'POST',headers:{'Content-Type':'application/json','x-jarvis-chave':lerChave()},body:'{}'});const j=await r.json().catch(()=>null);
+    if(!j||!j.ok)return {erro:'Não consegui abrir o Gestor agora.'};painelGestor(j);setUltima('Conferiu os inadimplentes no Gestor');
+    return {hoje:j.hoje,total_vencido:j.total_vencido,clientes:(j.clientes||[]).map(c=>({nome:nomeFala(c.nome),servico:c.plataforma,valor:c.valor,situacao:c.grupo,dias_atraso:c.atraso,vence:c.vence}))};
+  },
+  anotar_tarefa(a){const m=String(a.quando||'').trim().match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);return {ok:true,aviso:salvarTarefaFala({texto:a.texto,quando:m?m[1]+(m[2]?'T'+m[2]:''):''})}},
+  ver_tarefas(){return {tarefas:tarefasOrdem().slice(0,10).map(t=>({texto:t.texto,quando:t.quando?quandoTxt(t.quando):''}))}},
+  async mandar_missao_pc(a){const pd=String(a.pedido||'').trim();if(!pd)return {erro:'pedido vazio'};const j=await misApi({acao:'criar',pedido:pd});acompanharMissao(j.missao.id);
+    let pc=true;try{const l=await misApi({acao:'lista'});pc=!!pontePerto(l.ponte_visto_em)}catch(e){}setUltima('Mandou a missão #'+j.missao.id+' para o PC');return {ok:true,id:j.missao.id,pc_ligado:pc}},
+  async ver_missoes(){const j=await misApi({acao:'lista'});return {pc_ligado:!!pontePerto(j.ponte_visto_em),missoes:(j.missoes||[]).slice(0,6).map(m=>({id:m.id,status:m.status,etapa:m.etapa||'',pedido:String(m.pedido||'').slice(0,120),resumo:String(m.resumo||'').slice(0,200)}))}},
+  guardar_memoria(a){const f=String(a.fato||'').replace(/\s+/g,' ').trim().slice(0,200);if(!f)return {erro:'vazio'};let m=lerMem();m=(m?m+' | ':'')+f;if(m.length>1200)m=m.slice(m.length-1200);gravarMem(m);return {ok:true}},
+  pensar_a_fundo(a){return liveServ('pensar_a_fundo',a)},
+  pesquisar_agora(a){return liveServ('pesquisar_agora',a)},
+  trocar_rosto(a){const tp=a.quem==='kara'?'f':a.quem==='desligado'?'0':'m';
+    if(tp==='0'){trocarRosto('0');return {ok:true}}
+    if(rostoTipo()===tp)return {ok:true,ja_era:true};
+    return {ok:true,_depois:()=>setTimeout(()=>{fecharLive('troca');trocarRosto(tp);setTimeout(()=>abrirLive('[Você acabou de assumir a conversa no lugar do outro assistente. Apresente-se numa frase curta e pergunte em que pode ajudar.]'),500)},2500)}},
+  encerrar_conversa(){L.porDespedida=true;return {ok:true,_depois:()=>setTimeout(()=>{if(liveOcupado&&!L.falandoIA)fecharLive('tchau')},7000)}},
+};
+async function executarLive(fc){
+  let r;try{const f=FERR_LIVE_TAB[fc.name];r=f?await f(fc.args||{}):{erro:'ferramenta desconhecida'}}catch(e){r={erro:'falhou: '+String((e&&e.message)||e).slice(0,80)}}
+  if(liveAtivo()){try{L.ws.send(JSON.stringify({toolResponse:{functionResponses:[{id:fc.id,name:fc.name,response:r}]}}))}catch(e){}}
+  if(r&&typeof r._depois==='function')r._depois();
+}
+function fecharLive(motivo){
+  const ws=L.ws;L.ws=null;L.ativo=false;L.abrindo=false;try{ws&&ws.close(1000,'fim')}catch(e){}
+  calarLive();
+  try{L.worklet&&L.worklet.disconnect()}catch(e){}try{L.noMic&&L.noMic.disconnect()}catch(e){}
+  try{L.stream&&L.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{L.ctxMic&&L.ctxMic.close()}catch(e){}
+  L.stream=L.ctxMic=L.noMic=L.worklet=null;L.handle=null;L.modelo='principal';L.tentativas=0;L.porDespedida=false;liveOcupado=false;
+  $('mic').classList.remove('on');setModo('parado');estado('Online','on');
+  if(motivo==='silencio')legenda('Encerrei a conversa ao vivo depois de um tempo em silêncio, Elias. Toque no microfone'+(maosLivres?' ou diga “'+nomeAssist()+'”':'')+' para falar de novo.');
+  else if(motivo==='falhou')legenda('Não consegui abrir a voz ao vivo agora, Elias. Tente de novo, ou desligue "Voz ao vivo" no menu para usar o jeito antigo.');
+  else if(motivo==='caiu')legenda('A conexão da voz ao vivo caiu, Elias. Toque no microfone para voltar.');
+  setTimeout(()=>{if(!liveOcupado)vigiar()},700);
+}
+setInterval(()=>{if(liveAtivo()&&!L.falandoIA&&Date.now()-L.ultFala>LIVE_IDLE_MS)fecharLive('silencio')},2000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOcupado)fecharLive('oculto')});
+function pintarLiveBt(){const on=liveLigado();$('liveBt').textContent='Voz ao vivo: '+(on?'ligada':'desligada');$('liveBt').classList.toggle('off',!on)}
+$('liveBt').onclick=()=>{try{localStorage.setItem(LIVE_KEY,liveLigado()?'0':'1')}catch(e){}if(!liveLigado()&&liveOcupado)fecharLive('menu');pintarLiveBt()};
+pintarLiveBt();
 async function mudarRostoFala(tp,q){
   calar();ctrl&&ctrl.abort();
   const ja=rostoTipo()===tp;trocarRosto(tp);
@@ -1723,7 +1905,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     legenda(msg,rot);formar('ERRO');alvoPulso=0;setModo('parado');estado('Online','on');
   }
 }
-$('form').addEventListener('submit',e=>{e.preventDefault();const q=$('txt').value;$('txt').value='';perguntar(q)});
+$('form').addEventListener('submit',e=>{e.preventDefault();const q=$('txt').value;$('txt').value='';if(q.trim()&&liveAtivo()){L.ws.send(JSON.stringify({realtimeInput:{text:q.trim()}}));L.eu=q.trim();L.ia='';L.iaFim=false;legendaLive();return}perguntar(q)});
 
 /* ================= OUVIDO (Web Speech do Chrome) ================= */
 // MÃOS LIVRES (07/12/2026): com a chave ligada, o Jarvis fica ouvindo a palavra "Jarvis" enquanto está parado
@@ -1745,6 +1927,7 @@ function mostrarVigia(){ouvindo=false;$('mic').classList.remove('on');if(modoVis
 function acordar(s,resto){
   s.acordou=true;
   if(/^(pare|para)$/.test(resto||'')){if(falando)calar();s.modo='palavra';mostrarVigia();return}
+  if(liveLigado()&&navigator.mediaDevices){s.irLive=resto||'';s.modo='live';if(falando)calar();try{s.rec.stop()}catch(e){}return}
   s.modo='pergunta';if(falando)calar();bipe();mostrarOuvindo();$('txt').value=resto||'';
 }
 function ouvir(modoPedido='pergunta'){
@@ -1775,6 +1958,7 @@ function ouvir(modoPedido='pergunta'){
   };
   s.rec.onend=()=>{
     if(sessao===s)sessao=null;
+    if(s.irLive!==undefined){bipe();abrirLive(s.irLive);return}
     if(s.modo==='pergunta'){
       const q=$('txt').value.trim();$('txt').value='';mostrarVigia();
       if(q){ultimaInteracao=Date.now();perguntar(q);return}
@@ -1786,13 +1970,15 @@ function ouvir(modoPedido='pergunta'){
 }
 // Volta a ouvir a palavra quando o modo está ligado, o Jarvis está aberto e a tela está acesa. Depois de 10 min
 // sem nenhuma interação, pausa para poupar bateria (o toque no microfone ou no botão retoma).
+var liveOcupado=false;
 function vigiar(){
-  if(!SR||!maosLivres||!liberado||document.hidden||sessao||pausaBateria)return;
+  if(!SR||!maosLivres||!liberado||document.hidden||sessao||pausaBateria||liveOcupado)return;
   if(Date.now()-ultimaInteracao>10*60000){pausaBateria=true;mostrarVigia();legenda('Mãos livres em pausa para poupar a bateria, Elias. Toque no microfone para voltar a ouvir.');return}
   ouvir('palavra');
 }
 $('mic').onclick=()=>{
   liberarAudio();
+  if(liveLigado()&&liberado&&navigator.mediaDevices&&window.AudioWorkletNode){ultimaInteracao=Date.now();pausaBateria=false;if(L.ativo||L.abrindo){fecharLive('botao');return}if(sessao){try{sessao.rec.abort()}catch(e){}sessao=null}abrirLive('');return}
   if(!SR){$('txt').focus();legenda('Este navegador não ouve, Elias. Digite ou use o microfone do teclado.');return}
   ultimaInteracao=Date.now();pausaBateria=false;
   if(ouvindo){sessao&&sessao.rec.stop();return}
