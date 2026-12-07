@@ -195,7 +195,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="pessoas">Pessoas da igreja</button>
   <button type="button" id="missoes">Central de missões</button>
   <button type="button" id="tarefasM">Tarefas</button>
-  <button type="button" id="rostoBt">Rosto do Jarvis: ligado</button>
+  <button type="button" id="rostoBt">Rosto do Jarvis: masculino</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
@@ -1345,7 +1345,7 @@ if('speechSynthesis' in window){escolherVoz();speechSynthesis.onvoiceschanged=es
 const cacheVoz=new Map();
 function pedirAudio(t){
   if(cacheVoz.has(t))return cacheVoz.get(t);
-  const p=fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'falar',texto:t,voz:'Charon'})})
+  const p=fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'falar',texto:t,voz:rostoTipo()==='f'?'Kore':'Charon'})})
     .then(r=>{if(r.status===401){naoAutorizado();return null}return r.ok?r.json():null}).then(j=>j&&j.ok?j:null).catch(()=>null);
   cacheVoz.set(t,p);if(cacheVoz.size>40)cacheVoz.delete(cacheVoz.keys().next().value);
   return p;
@@ -1426,13 +1426,15 @@ $('tarefasM').onclick=()=>{$('menu').hidden=true;if(liberado)abrirTarefas()};
 // Rosto próprio do Jarvis (pessoa fictícia, gerada por IA). Dois vídeos em laço: parado (pisca e respira)
 // e falando. Troca pelo estado da voz (setModo). Pode desligar no menu: volta o núcleo de partículas.
 var avOn=false;
-function rostoLigado(){try{return localStorage.getItem('jarvis_avatar_v1')!=='0'}catch(e){return true}}
+// jarvis_avatar_v1: '0' desligado · 'f' feminino (voz Kore) · outro valor = masculino (voz Charon)
+function rostoTipo(){let v=null;try{v=localStorage.getItem('jarvis_avatar_v1')}catch(e){}return v==='0'?'':v==='f'?'f':'m'}
+function rostoLigado(){return !!rostoTipo()}
 function ajustarAvatar(){const a=$('avatar');if(!a)return;const d=Math.round(Math.min(cv.clientWidth,cv.clientHeight)*.36*2*.9);a.style.width=a.style.height=d+'px'}
-let avFonte=false;
+let avFonte='';
 function aplicarAvatar(){
   avOn=rostoLigado();const a=$('avatar'),vi=$('avIdle'),vf=$('avFala');
-  a.hidden=!avOn;$('rostoBt').textContent='Rosto do Jarvis: '+(avOn?'ligado':'desligado');$('rostoBt').classList.toggle('off',!avOn);
-  if(avOn){if(!avFonte){avFonte=true;vi.src='/jarvis/avatar/parado.mp4';vf.src='/jarvis/avatar/falando.mp4'}ajustarAvatar();vi.play().catch(()=>{});rostoModo(modoVis)}
+  const tp=rostoTipo();a.hidden=!avOn;{const o=$('voz').querySelector('option[value="jarvis"]');if(o)o.textContent=tp==='f'?'Jarvis (voz feminina)':'Jarvis (grave)'}$('rostoBt').textContent='Rosto do Jarvis: '+(tp==='f'?'feminino':tp==='m'?'masculino':'desligado');$('rostoBt').classList.toggle('off',!avOn);
+  if(avOn){if(avFonte!==tp){avFonte=tp;const pre='/jarvis/avatar/'+(tp==='f'?'f-':'');a.style.backgroundImage='url('+pre+'rosto.jpg)';a.classList.remove('fala');vi.src=pre+'parado.mp4';vf.src=pre+'falando.mp4'}ajustarAvatar();vi.play().catch(()=>{});rostoModo(modoVis)}
   else{vi.pause();vf.pause()}
   formar(atual);
 }
@@ -1443,7 +1445,7 @@ function rostoModo(m){
   else{a.classList.remove('fala');vi.play().catch(()=>{});setTimeout(()=>{if(modoVis!=='falando')vf.pause()},350)}
 }
 new ResizeObserver(ajustarAvatar).observe(cv);
-$('rostoBt').onclick=()=>{try{localStorage.setItem('jarvis_avatar_v1',rostoLigado()?'0':'1')}catch(e){}aplicarAvatar()};
+$('rostoBt').onclick=()=>{const tp=rostoTipo();try{localStorage.setItem('jarvis_avatar_v1',tp==='m'?'f':tp==='f'?'0':'1')}catch(e){}aplicarAvatar()};
 document.addEventListener('visibilitychange',()=>{if(!avOn)return;if(document.hidden){$('avIdle').pause();$('avFala').pause()}else rostoModo(modoVis)});
 aplicarAvatar();
 
