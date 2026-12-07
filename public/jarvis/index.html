@@ -863,10 +863,17 @@ function pintarMC(j,forcar){
     box.appendChild(d);
   }
 }
+// PRIVACIDADE (norma do Elias, 07/12/2026): livros, PDFs e pesquisas ficam SÓ no PC e no tablet. O servidor apaga o
+// arquivo assim que entrega; a cópia fica aqui, no próprio tablet (IndexedDB), e abre de novo sem internet.
+const idbArq=()=>new Promise((ok,er)=>{const r=indexedDB.open('jarvis-arquivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
+async function arqLocal(id,val){const db=await idbArq();return new Promise((ok,er)=>{const tx=db.transaction('a',val?'readwrite':'readonly'),st=tx.objectStore('a'),q=val?st.put(val,id):st.get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)})}
 async function verAnexo(id){
   abrirPainel('Arquivo da missão #'+id,'Abrindo…');
   try{
-    const x=await misApi({acao:'ver',id,anexo:true}),m=x.missao;if(!m||!m.anexo_b64)return abrirPainel('Arquivo','Arquivo não encontrado.');
+    let m=null;try{m=await arqLocal(id)}catch(e){}
+    if(!m||!m.anexo_b64){const x=await misApi({acao:'ver',id,anexo:true});m=x.missao;
+      if(m&&m.anexo_b64)try{await arqLocal(id,{anexo_nome:m.anexo_nome,anexo_tipo:m.anexo_tipo,anexo_b64:m.anexo_b64})}catch(e){}}
+    if(!m||!m.anexo_b64)return abrirPainel('Arquivo','Este arquivo já saiu do servidor (fica só de passagem). A cópia está no seu PC, na pasta da missão.');
     const bin=atob(m.anexo_b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const url=URL.createObjectURL(new Blob([u8],{type:m.anexo_tipo}));
     if(m.anexo_tipo.startsWith('image/')){const c=document.createElement('div');c.className='cad';const im=document.createElement('img');im.src=url;im.className='mc-img';im.alt=m.anexo_nome;c.appendChild(im);abrirPainel(m.anexo_nome,c)}

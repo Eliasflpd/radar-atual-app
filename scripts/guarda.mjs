@@ -364,6 +364,30 @@ function checarBotoesSumidos() {
 }
 
 /* ── relatório ─────────────────────────────────────────────────────────── */
+/* ── ROSTO DO JARVIS / KARA: INTOCÁVEL (norma do Elias, 07/12/2026) ─────────
+   "Ele conversava antes. Tem que fazer, salvar, fazer backup e colocar como obrigatório
+   não mexer mais." O rosto parou porque eu APAGUEI os vídeos que a página antiga (ainda
+   aberta no tablet) usava. Nunca mais: nenhum arquivo do avatar sai, e o coração do
+   rosto que fala (boca pela voz, piscar, atualizar sozinho) não pode sumir do código.
+   Backup: tag git jarvis-rosto-ok-2026-12-07 e D:\BACKUP\JARVIS-ROSTO\.            */
+function checarRostoJarvis() {
+  const A = 'public/jarvis/avatar/';
+  const arqs = ['m-base.jpg', 'm-bocas.webp', 'm-olho.webp', 'f-base.jpg', 'f-bocas.webp', 'f-olho.webp',
+    'parado.mp4', 'falando.mp4', 'rosto.jpg', 'f-parado.mp4', 'f-falando.mp4', 'f-rosto.jpg',
+    ...['m', 'f'].flatMap(t => ['olhar', 'impac', 'boceja', 'curioso', 'ansioso'].map(k => `hum/${t}-${k}.mp4`))];
+  let falt = 0;
+  for (const f of arqs) { if (tamanho(A + f) < 2000) { falt++; falha(`ROSTO DO JARVIS É INTOCÁVEL: sumiu ${A + f} (norma do Elias, 07/12/2026). Devolva o arquivo.`); } }
+  if (!falt) passou(`rosto do Jarvis/Kara: ${arqs.length} arquivos no lugar`);
+  const h = existsSync(join(RAIZ, 'public/jarvis/index.html')) ? ler('public/jarvis/index.html') : '';
+  const coracao = ['function quadroRosto(', 'function ampVoz(', 'function carregarRosto(', 'function aplicarAvatar(', 'function tocarHumor(',
+    "m:{boca:[196,372,404,536],ol:[165,240,435,322],niv:[[0],[2,4],[6,5],[7,9],[8,10]]}",
+    "f:{boca:[214,372,386,508],ol:[185,255,415,332],niv:[[0],[4],[5,7],[8,7],[9,10]]}",
+    'speechSynthesis.speaking', 'async function conferirVersao(', 'async function recarregarNova(', 'fonteAnalisada=true'];
+  const sumiu = coracao.filter(x => !h.includes(x));
+  if (sumiu.length) falha(`ROSTO DO JARVIS É INTOCÁVEL: sumiu do public/jarvis/index.html → ${sumiu.join(' | ')}. Só o Elias pode mandar mexer.`);
+  else passou('rosto do Jarvis: boca pela voz, piscar e atualização sozinha no código');
+}
+
 function main() {
   console.log('\n🚦 TRAVA DO RADAR — conferindo antes de publicar\n');
   checarSintaxe();
@@ -371,6 +395,7 @@ function main() {
   checarCss();
   checarBotoesSumidos();
   checarEssenciais();
+  checarRostoJarvis();
   const marcosAgora = checarCrescimento();
   checarVersao();
   checarSegredos();

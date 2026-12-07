@@ -35,6 +35,9 @@ async function ensure(c){
   await c.query(`alter table jarvis_missoes add column if not exists anexo_nome text default ''`);
   await c.query(`alter table jarvis_missoes add column if not exists anexo_tipo text default ''`);
   await c.query(`alter table jarvis_missoes add column if not exists anexo_b64 text default ''`);
+  // PRIVACIDADE (norma do Elias, 07/12/2026): livros, PDFs e pesquisas são SÓ do PC e do tablet. O servidor é só
+  // passagem: o arquivo é apagado assim que o tablet recebe e, se ninguém buscar, em 24 h.
+  await c.query(`update jarvis_missoes set anexo_b64='' where anexo_b64<>'' and atualizado_em < now() - interval '24 hours'`);
   await c.query(`create table if not exists jarvis_ponte(
     id int primary key default 1,
     visto_em timestamptz default now(),
@@ -73,6 +76,8 @@ module.exports = async (req, res) => {
     if((tablet || ponte) && acao === 'ver'){
       const r = await c.query(`select id,pedido,status,etapa,resumo,resultado,passos,anexo_nome,anexo_tipo,${b.anexo ? 'anexo_b64,' : ''}criado_em,atualizado_em from jarvis_missoes where id=$1`, [id]);
       const p = await c.query(`select visto_em from jarvis_ponte where id=1`);
+      // entregue ao tablet = apagado do servidor (o tablet guarda a cópia dele)
+      if(b.anexo && tablet && r.rows[0] && r.rows[0].anexo_b64) await c.query(`update jarvis_missoes set anexo_b64='' where id=$1`, [id]);
       res.json({ ok:true, missao:r.rows[0] || null, ponte_visto_em: p.rows[0] ? p.rows[0].visto_em : null }); return;
     }
     if((tablet || ponte) && acao === 'lista'){
