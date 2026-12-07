@@ -28,6 +28,11 @@ h1{margin:0;font:700 clamp(22px,4.2vw,40px)/1 Orbitron,sans-serif;letter-spacing
 /* ROSTO QUE FALA (07/12/2026): rosto + boca comandada pelo som, dentro do anel */
 .avatar{position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none;background:#071426 url(/jarvis/avatar/m-base.jpg) center/cover;box-shadow:0 0 42px rgba(76,201,255,.38)}
 .avatar canvas{position:absolute;inset:0;width:100%;height:100%}
+.avatar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s ease}
+.avatar.hum video{opacity:1}
+/* balão do comentário solto (humor), embaixo do rosto */
+.balao{position:absolute;left:50%;bottom:0;transform:translateX(-50%) translateY(6px);max-width:min(78%,460px);z-index:3;pointer-events:none;background:rgba(3,14,32,.9);border:1px solid rgba(76,201,255,.55);border-radius:16px;padding:8px 14px;font:600 16px/1.35 Rajdhani,sans-serif;color:#e8f6ff;text-align:center;opacity:0;transition:opacity .35s ease,transform .35s ease;box-shadow:0 0 18px rgba(76,201,255,.25)}
+.balao.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(76,201,255,.6),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .avatar.pensa::after{box-shadow:inset 0 0 0 2px rgba(255,206,110,.75),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .leg{margin:0 clamp(14px,4vw,48px);padding:12px 18px;min-height:96px;max-height:30vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:rgba(3,14,32,.72);backdrop-filter:blur(6px);
@@ -195,13 +200,15 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="missoes">Central de missões</button>
   <button type="button" id="tarefasM">Tarefas</button>
   <button type="button" id="rostoBt">Rosto: Jarvis</button>
+  <button type="button" id="comentBt">Comentários em voz: desligado</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
 <div class="saud"><div class="sx"><h2 id="saudT">Olá, Elias</h2><p id="saudS">Pronto para ajudar.</p></div>
   <button type="button" class="clima" id="climaCard" aria-label="Previsão do tempo"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 8 19z" stroke="#bfe6ff"/></svg><b id="climaT">--°</b><small id="climaC">toque para ver o tempo</small></button></div>
 <div class="palco"><canvas id="cv"></canvas>
-  <div class="avatar" id="avatar" hidden aria-hidden="true"><canvas id="avCv"></canvas></div>
+  <div class="avatar" id="avatar" hidden aria-hidden="true"><canvas id="avCv"></canvas><video id="avHum" muted playsinline preload="none"></video></div>
+  <div class="balao" id="balao" aria-live="polite"></div>
   <button type="button" class="tile t1" id="tAgenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2"/></svg><b>Agenda<br>do dia</b></button>
   <button type="button" class="tile t2" id="tMsg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><b>Mensagens</b></button>
   <button type="button" class="tile t3" id="tProj"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><b>Projetos</b></button>
@@ -1486,7 +1493,7 @@ function aplicarAvatar(){
   }
   formar(atual);
 }
-function rostoModo(m){if(!avOn)return;const a=$('avatar');if(a)a.classList.toggle('pensa',m==='pensando');if(m!=='falando')ampB=0}
+function rostoModo(m){if(m!=='parado'&&!falaHumor)marcarInteracao();if(!avOn)return;const a=$('avatar');if(a)a.classList.toggle('pensa',m==='pensando');if(m!=='falando')ampB=0}
 function trocarRosto(tp){try{localStorage.setItem('jarvis_avatar_v1',tp==='f'?'f':tp==='0'?'0':'1')}catch(e){}aplicarAvatar()}
 new ResizeObserver(ajustarAvatar).observe(cv);
 $('rostoBt').onclick=()=>{const tp=rostoTipo();trocarRosto(tp==='m'?'f':tp==='f'?'0':'m')};
@@ -1505,6 +1512,61 @@ function comandoRosto(q){
   if(ach.length>1&&ach[0].i===0)ach.shift(); // "Jarvis, troca para a Kara": o primeiro nome é só chamado
   return ach[ach.length-1].f?'f':'m';
 }
+
+/* ================= HUMOR E PERSONALIDADE (07/12/2026) ================= */
+// Elias: "que tal a Kara e o Jarvis se mostrarem impacientes, indiferentes, ansiosos enquanto não conversam;
+// personalidades reais, humanas". Parado, o rosto reage sozinho (vídeos curtos do Grok que começam e terminam no
+// rosto parado): olha em volta, suspira, fica ansioso, sorri curioso, boceja à noite. Quanto mais tempo sem
+// conversa, mais impaciente. Às vezes solta um comentário num balão. EM VOZ só se ele ligar no menu (e só das 7h
+// às 22h), para nunca falar sozinho no meio de uma oração ou do culto.
+var ultInter=Date.now(),proxHumor=Date.now()+30000,humorTocando=false,humoresSeguidos=0,falaHumor=false;
+function marcarInteracao(){ultInter=Date.now();humoresSeguidos=0;proxHumor=Date.now()+25000+Math.random()*20000;pararHumor()}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,marcarInteracao,{passive:true}));
+const FRASES={
+  m:{olhar:['Tudo calmo por aqui, Elias.','Sigo de prontidão.','Silêncio produtivo, imagino.'],
+     impac:['Ainda está aí, Elias?','Posso ajudar em algo, ou estamos só apreciando o silêncio?','Tenho a Bíblia, a Harpa e o seu dia nas mãos. É só pedir.'],
+     ansioso:['Tem alguma missão para mim?','Fiquei pensando se esqueci algo da sua agenda.'],
+     curioso:['Tive uma ideia de estudo para hoje. Quer ouvir?','Que tal um versículo para começar?'],
+     boceja:['Já é tarde, Elias. Descanse um pouco.','Até um assistente sente o peso da hora.']},
+  f:{olhar:['Tudo tranquilo por aqui!','Estou por aqui, viu?'],
+     impac:['Elias, ainda está aí?','Que silêncio... fala comigo!','Estou pronta quando você quiser.'],
+     ansioso:['Tem alguma coisa que eu possa fazer por você?','Será que esqueci de te lembrar de algo?'],
+     curioso:['Pensei num estudo bonito para hoje. Quer ver?','Posso te contar uma curiosidade da Bíblia?'],
+     boceja:['Já está tarde. Que tal descansar?','Ufa, que dia! Vai dormir cedo hoje?']}};
+const sorteia=a=>a[(Math.random()*a.length)|0];
+function escolherHumor(){
+  const h=new Date().getHours(),parado=(Date.now()-ultInter)/1000;
+  if((h>=22||h<6)&&Math.random()<.6)return 'boceja';
+  if(parado<75)return sorteia(['curioso','olhar','olhar']);
+  if(parado<200)return sorteia(['olhar','ansioso','curioso']);
+  return sorteia(['impac','impac','olhar','ansioso']);
+}
+function balao(txt){const b=$('balao');b.textContent=txt;b.classList.add('on');clearTimeout(balao.t);balao.t=setTimeout(()=>b.classList.remove('on'),6000)}
+function pararHumor(){if(!humorTocando)return;humorTocando=false;const a=$('avatar'),v=$('avHum');a.classList.remove('hum');setTimeout(()=>{if(!humorTocando)try{v.pause()}catch(e){}},220)}
+function comentVozLigado(){try{return localStorage.getItem('jarvis_coment_voz_v1')==='1'}catch(e){return false}}
+function tocarHumor(k){
+  const tp=rostoTipo();if(!tp)return;const a=$('avatar'),v=$('avHum');
+  humorTocando=true;v.onended=()=>pararHumor();
+  v.oncanplay=()=>{v.oncanplay=null;if(!humorTocando)return;v.play().then(()=>a.classList.add('hum')).catch(()=>pararHumor())};
+  v.src='/jarvis/avatar/hum/'+tp+'-'+k+'.mp4';v.load();
+  humoresSeguidos++;
+  const parado=(Date.now()-ultInter)/1000;
+  if(parado>60&&(Math.random()<.55||k==='boceja')){
+    const fr=sorteia(FRASES[tp][k]);
+    setTimeout(()=>{if(!humorTocando&&modoVis!=='parado')return;balao(fr);
+      const h=new Date().getHours();if(comentVozLigado()&&h>=7&&h<22&&modoVis==='parado'){falaHumor=true;Promise.resolve(falar(fr,{rapido:true})).finally(()=>{falaHumor=false})}},1400);
+  }
+}
+setInterval(()=>{
+  if(!avOn||document.hidden||!liberado||modoVis!=='parado'||!$('painel').hidden||!$('menu').hidden||humorTocando)return;
+  if(Date.now()<proxHumor)return;
+  if(humoresSeguidos>=6){proxHumor=Date.now()+10*60000;return} // depois de 6 reações seguidas, sossega por 10 min
+  tocarHumor(escolherHumor());
+  proxHumor=Date.now()+(humoresSeguidos<2?35000:50000)+Math.random()*40000;
+},1000);
+function pintarComentBt(){const on=comentVozLigado();$('comentBt').textContent='Comentários em voz: '+(on?'ligados':'desligados');$('comentBt').classList.toggle('off',!on)}
+$('comentBt').onclick=()=>{try{localStorage.setItem('jarvis_coment_voz_v1',comentVozLigado()?'0':'1')}catch(e){}pintarComentBt()};
+pintarComentBt();
 async function mudarRostoFala(tp,q){
   calar();ctrl&&ctrl.abort();
   const ja=rostoTipo()===tp;trocarRosto(tp);
