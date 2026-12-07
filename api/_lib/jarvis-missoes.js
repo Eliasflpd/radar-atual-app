@@ -30,6 +30,11 @@ async function ensure(c){
     criado_em timestamptz default now(),
     atualizado_em timestamptz default now()
   )`);
+  // 07/12: o que cada agente da equipe fez (uma linha por passo) e um arquivo para o tablet ver (imagem ou PDF)
+  await c.query(`alter table jarvis_missoes add column if not exists passos text default ''`);
+  await c.query(`alter table jarvis_missoes add column if not exists anexo_nome text default ''`);
+  await c.query(`alter table jarvis_missoes add column if not exists anexo_tipo text default ''`);
+  await c.query(`alter table jarvis_missoes add column if not exists anexo_b64 text default ''`);
   await c.query(`create table if not exists jarvis_ponte(
     id int primary key default 1,
     visto_em timestamptz default now(),
@@ -66,12 +71,12 @@ module.exports = async (req, res) => {
       res.json({ ok:true, missao:r.rows[0] }); return;
     }
     if((tablet || ponte) && acao === 'ver'){
-      const r = await c.query(`select id,pedido,status,etapa,resumo,resultado,criado_em,atualizado_em from jarvis_missoes where id=$1`, [id]);
+      const r = await c.query(`select id,pedido,status,etapa,resumo,resultado,passos,anexo_nome,anexo_tipo,${b.anexo ? 'anexo_b64,' : ''}criado_em,atualizado_em from jarvis_missoes where id=$1`, [id]);
       const p = await c.query(`select visto_em from jarvis_ponte where id=1`);
       res.json({ ok:true, missao:r.rows[0] || null, ponte_visto_em: p.rows[0] ? p.rows[0].visto_em : null }); return;
     }
     if((tablet || ponte) && acao === 'lista'){
-      const r = await c.query(`select id,pedido,status,etapa,resumo,criado_em,atualizado_em from jarvis_missoes order by id desc limit 15`);
+      const r = await c.query(`select id,pedido,status,etapa,resumo,right(passos,600) as passos,anexo_nome,criado_em,atualizado_em from jarvis_missoes order by id desc limit 20`);
       const p = await c.query(`select visto_em from jarvis_ponte where id=1`);
       res.json({ ok:true, missoes:r.rows, ponte_visto_em: p.rows[0] ? p.rows[0].visto_em : null }); return;
     }
@@ -94,13 +99,16 @@ module.exports = async (req, res) => {
         res.json({ ok:true, missao:r.rows[0] || null }); return;
       }
       if(acao === 'progresso'){
-        await c.query(`update jarvis_missoes set etapa=$2, atualizado_em=now() where id=$1 and status='rodando'`, [id, String(b.etapa || '').slice(0, 300)]);
+        const et = String(b.etapa || '').slice(0, 300);
+        await c.query(`update jarvis_missoes set etapa=$2, passos=right(coalesce(passos,'') || to_char(now() at time zone 'America/Sao_Paulo','HH24:MI') || ' ' || $2 || E'\n', 6000), atualizado_em=now() where id=$1 and status='rodando'`, [id, et]);
         res.json({ ok:true }); return;
       }
       if(acao === 'concluir'){
         const st = b.status === 'erro' ? 'erro' : 'feita';
-        await c.query(`update jarvis_missoes set status=$2, resumo=$3, resultado=$4, etapa='', atualizado_em=now() where id=$1`,
-          [id, st, String(b.resumo || '').slice(0, 2000), String(b.resultado || '').slice(0, 20000)]);
+        const b64 = String(b.anexo_b64 || '');
+        await c.query(`update jarvis_missoes set status=$2, resumo=$3, resultado=$4, etapa='', anexo_nome=$5, anexo_tipo=$6, anexo_b64=$7, atualizado_em=now() where id=$1`,
+          [id, st, String(b.resumo || '').slice(0, 2000), String(b.resultado || '').slice(0, 20000),
+           b64.length <= 6000000 ? String(b.anexo_nome || '').slice(0, 200) : '', b64.length <= 6000000 ? String(b.anexo_tipo || '').slice(0, 60) : '', b64.length <= 6000000 ? b64 : '']);
         res.json({ ok:true }); return;
       }
     }
