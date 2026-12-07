@@ -379,13 +379,15 @@ function checarRostoJarvis() {
   for (const f of arqs) { if (tamanho(A + f) < 2000) { falt++; falha(`ROSTO DO JARVIS É INTOCÁVEL: sumiu ${A + f} (norma do Elias, 07/12/2026). Devolva o arquivo.`); } }
   if (!falt) passou(`rosto do Jarvis/Kara: ${arqs.length} arquivos no lugar`);
   const h = existsSync(join(RAIZ, 'public/jarvis/index.html')) ? ler('public/jarvis/index.html') : '';
-  const coracao = ['function quadroRosto(', 'function ampVoz(', 'function carregarRosto(', 'function aplicarAvatar(', 'function tocarHumor(',
-    "m:{boca:[196,372,404,536],ol:[165,240,435,322],niv:[[0],[2,4],[6,5],[7,9],[8,10]]}",
-    "f:{boca:[214,372,386,508],ol:[185,255,415,332],niv:[[0],[4],[5,7],[8,7],[9,10]]}",
-    'speechSynthesis.speaking', 'async function conferirVersao(', 'async function recarregarNova(', 'fonteAnalisada=true'];
+  // v3 (07/12, pedido do Elias: rosto em VÍDEO realista, boca no ritmo da voz): o coração agora são os dois vídeos
+  // (parado/falando) de cada pessoa, a medida da voz (RMS), a troca por classe e o humor por cima quando parado.
+  const coracao = ['function vozSoando(', 'function atualizarFala(', 'function aplicarAvatar(', 'function tocarAvatar(',
+    'function pausarAvatar(', 'function tocarHumor(', "id=\"avIdle\"", "id=\"avFala\"", "id=\"avHum\"",
+    "pre+'parado.mp4'", "pre+'falando.mp4'", "+'rosto.jpg)'", "'parado.mp4'", "'falando.mp4'",
+    'speechSynthesis.speaking', 'fonteAnalisada&&analisador', 'LIMIAR_VOZ', 'async function conferirVersao(', 'async function recarregarNova(', 'fonteAnalisada=true'];
   const sumiu = coracao.filter(x => !h.includes(x));
   if (sumiu.length) falha(`ROSTO DO JARVIS É INTOCÁVEL: sumiu do public/jarvis/index.html → ${sumiu.join(' | ')}. Só o Elias pode mandar mexer.`);
-  else passou('rosto do Jarvis: boca pela voz, piscar e atualização sozinha no código');
+  else passou('rosto do Jarvis: vídeo parado/falando pela voz, humor por cima e atualização sozinha no código');
 }
 
 function main() {

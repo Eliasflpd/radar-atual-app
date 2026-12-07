@@ -25,11 +25,15 @@ h1{margin:0;font:700 clamp(22px,4.2vw,40px)/1 Orbitron,sans-serif;letter-spacing
 .dot.ouv{background:var(--err);box-shadow:0 0 12px var(--err)}
 .palco{position:relative}
 .palco canvas{position:absolute;inset:0;width:100%;height:100%}
-/* ROSTO QUE FALA (07/12/2026): rosto + boca comandada pelo som, dentro do anel */
-.avatar{position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none;background:#071426 url(/jarvis/avatar/m-base.jpg) center/cover;box-shadow:0 0 42px rgba(76,201,255,.38)}
-.avatar canvas{position:absolute;inset:0;width:100%;height:100%}
-.avatar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s ease}
-.avatar.hum video{opacity:1}
+/* ROSTO EM VÍDEO (07/12/2026, v3): parado e falando em laço, só um aparece por vez; humor por cima quando parado */
+.avatar{position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none;background:#071426 url(/jarvis/avatar/rosto.jpg) center/cover;box-shadow:0 0 42px rgba(76,201,255,.38)}
+.avatar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .16s ease}
+#avIdle{opacity:1}
+#avFala{opacity:0}
+.avatar.fala #avIdle{opacity:0}
+.avatar.fala #avFala{opacity:1}
+#avHum{opacity:0;transition:opacity .2s ease}
+.avatar.hum #avHum{opacity:1}
 /* balão do comentário solto (humor), embaixo do rosto */
 .balao{position:absolute;left:50%;bottom:0;transform:translateX(-50%) translateY(6px);max-width:min(78%,460px);z-index:3;pointer-events:none;background:rgba(3,14,32,.9);border:1px solid rgba(76,201,255,.55);border-radius:16px;padding:8px 14px;font:600 16px/1.35 Rajdhani,sans-serif;color:#e8f6ff;text-align:center;opacity:0;transition:opacity .35s ease,transform .35s ease;box-shadow:0 0 18px rgba(76,201,255,.25)}
 .balao.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -211,7 +215,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 <div class="saud"><div class="sx"><h2 id="saudT">Olá, Elias</h2><p id="saudS">Pronto para ajudar.</p></div>
   <button type="button" class="clima" id="climaCard" aria-label="Previsão do tempo"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 8 19z" stroke="#bfe6ff"/></svg><b id="climaT">--°</b><small id="climaC">toque para ver o tempo</small></button></div>
 <div class="palco"><canvas id="cv"></canvas>
-  <div class="avatar" id="avatar" hidden aria-hidden="true"><canvas id="avCv"></canvas><video id="avHum" muted playsinline preload="none"></video></div>
+  <div class="avatar" id="avatar" hidden aria-hidden="true"><video id="avIdle" muted loop playsinline preload="auto"></video><video id="avFala" muted loop playsinline preload="auto"></video><video id="avHum" muted playsinline preload="none"></video></div>
   <div class="balao" id="balao" aria-live="polite"></div>
   <button type="button" class="tile t1" id="tAgenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2"/></svg><b>Agenda<br>do dia</b></button>
   <button type="button" class="tile t2" id="tMsg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><b>Mensagens</b></button>
@@ -1452,57 +1456,41 @@ $('novid').onclick=()=>{liberarAudio();if(liberado)abrirNovidades()};
 $('pessoas').onclick=()=>{$('menu').hidden=true;if(liberado)abrirPessoas()};
 $('missoes').onclick=()=>{$('menu').hidden=true;if(liberado)abrirMissoes()};
 $('tarefasM').onclick=()=>{$('menu').hidden=true;if(liberado)abrirTarefas()};
-/* ================= ROSTO QUE FALA (07/12/2026, v2) ================= */
-// Elias: "a boca não fala de acordo com a voz". Não é mais vídeo em laço: é o rosto parado + bocas recortadas do
-// próprio vídeo do Grok (alinhadas ao rosto), escolhidas quadro a quadro pela FORÇA REAL do som (AnalyserNode da
-// voz do servidor; na voz do tablet, pelas palavras). Fecha nas pausas, abre nas sílabas. Pisca e respira sozinho.
-// Dois rostos (pessoas fictícias): JARVIS (voz Charon) e KARA (voz Kore). Troca no menu ou por voz.
+/* ================= ROSTO EM VÍDEO (07/12/2026, v3) ================= */
+// Elias (07/12): o rosto tem que ser REALISTA (vídeo de verdade, como na 1ª versão) e a boca tem que seguir a VOZ.
+// Dois vídeos em laço, sempre tocando: "parado" (pisca, respira) e "falando" (fala). Só um aparece por vez: o de fala
+// aparece enquanto há voz de verdade saindo pelo som (RMS do AnalyserNode na voz do servidor e do Gemini ao vivo;
+// na voz do tablet, speechSynthesis.speaking). Crossfade curto em opacity; nada é recarregado.
+// Dois rostos (pessoas fictícias): JARVIS (voz Charon: parado.mp4, falando.mp4, rosto.jpg) e KARA (voz Kore:
+// f-parado.mp4, f-falando.mp4, f-rosto.jpg). Troca no menu ou por voz. Os vídeos de humor (hum/) ficam por cima quando parado.
 var avOn=false;
+const LIMIAR_VOZ=.07, SOLTA_VOZ_MS=250; // RMS do som (0..1): acima disto é voz; solta só depois de 250 ms sem voz
+let vozUltima=0, falaAtiva=false, avPrefixo=null;
 // jarvis_avatar_v1: '0' desligado · 'f' Kara · outro valor = Jarvis
 function rostoTipo(){let v=null;try{v=localStorage.getItem('jarvis_avatar_v1')}catch(e){}return v==='0'?'':v==='f'?'f':'m'}
 function rostoLigado(){return !!rostoTipo()}
 function ajustarAvatar(){const a=$('avatar');if(!a)return;const d=Math.round(Math.min(cv.clientWidth,cv.clientHeight)*.36*2*.9);a.style.width=a.style.height=d+'px'}
-const ROSTOS={ // caixas no rosto de 600 px; niv = peças da folha de bocas para cada abertura (0 fechada … 4 bem aberta)
-  m:{boca:[196,372,404,536],ol:[165,240,435,322],niv:[[0],[2,4],[6,5],[7,9],[8,10]]},
-  f:{boca:[214,372,386,508],ol:[185,255,415,332],niv:[[0],[4],[5,7],[8,7],[9,10]]}};
-const rostoImgs={};let rostoAt=null;
-function carregarRosto(tp){
-  if(rostoImgs[tp])return rostoImgs[tp];
-  const pre='/jarvis/avatar/'+tp+'-',ld=u=>new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=u});
-  rostoImgs[tp]=Promise.all([ld(pre+'base.jpg'),ld(pre+'bocas.webp'),ld(pre+'olho.webp')])
-    .then(([base,bocas,olho])=>Object.assign({base,bocas,olho,tp},ROSTOS[tp])).catch(e=>{delete rostoImgs[tp];throw e});
-  return rostoImgs[tp];
+// há voz saindo agora? servidor/Gemini: nível real do AnalyserNode; tablet: o próprio speechSynthesis
+function vozSoando(){
+  if(fonteAnalisada&&analisador&&dadosOnda){
+    analisador.getByteTimeDomainData(dadosOnda);let q=0;for(let i=0;i<dadosOnda.length;i++){const x=(dadosOnda[i]-128)/128;q+=x*x}
+    return Math.sqrt(q/dadosOnda.length)>=LIMIAR_VOZ;
+  }
+  return !!(window.speechSynthesis&&speechSynthesis.speaking);
 }
-const avCv=$('avCv'),avX=avCv.getContext('2d');avCv.width=avCv.height=600;
-let bocaN=0,bocaP=0,bocaT=0,piscaFim=0,proxPisca=0,avLoop=false,ampB=0;
-function ampVoz(t){
-  if(modoVis!=='falando')return 0;
-  if(fonteAnalisada&&analisador&&dadosOnda){analisador.getByteTimeDomainData(dadosOnda);let q=0;for(let i=0;i<dadosOnda.length;i++){const x=(dadosOnda[i]-128)/128;q+=x*x}return Math.min(1,Math.sqrt(q/dadosOnda.length)*3.5)}
-  // voz do tablet (07/12, Elias: "a boca não mexe"): o Android quase nunca avisa as palavras (onboundary). Enquanto ela
-  // fala, a boca segue um ritmo de sílabas (~4 por segundo, com respiros entre frases); o aviso, quando vem, reforça.
-  const tts=!!(window.speechSynthesis&&speechSynthesis.speaking);
-  if(!tts&&envTab<=.08)return 0;
-  const s=t/1000,sil=.5+.5*Math.sin(s*27+Math.sin(s*3.1)*2),resp=(Math.sin(s*.9)+Math.sin(s*2.3))>-1.3?1:.1;
-  return Math.min(1,Math.max(envTab*.7,(.12+.55*sil)*resp)); // de fechada a meio aberta, como fala de verdade
+function atualizarFala(){
+  if(!avOn)return;
+  const agora=Date.now();
+  if(vozSoando())vozUltima=agora;
+  const f=agora-vozUltima<=SOLTA_VOZ_MS;
+  if(f!==falaAtiva){
+    falaAtiva=f;const a=$('avatar');if(a)a.classList.toggle('fala',f);
+    if(f)pararHumor(); // falou: o vídeo de humor sai e a boca (falando) aparece
+  }
 }
-function quadroRosto(t){
-  if(!avOn||document.hidden){avLoop=false;return}
-  requestAnimationFrame(quadroRosto);
-  const R=rostoAt;if(!R)return;
-  const a=ampVoz(t);ampB+=(a-ampB)*(a>ampB?.6:.35);
-  const alvo=ampB<.09?0:ampB<.2?1:ampB<.33?2:ampB<.48?3:4;
-  if(alvo!==bocaN&&t-bocaT>(alvo===0?45:65)){bocaN=alvo;bocaT=t;const op=R.niv[alvo];bocaP=op[(Math.random()*op.length)|0]}
-  if(!proxPisca)proxPisca=t+2500+Math.random()*3000;
-  if(t>proxPisca){piscaFim=t+140;proxPisca=t+(Math.random()<.15?380:2600+Math.random()*3800)}
-  const res=Math.sin(t/1500),bal=Math.sin(t/2700),k=1.035+.006*res;
-  avX.setTransform(1,0,0,1,0,0);avX.clearRect(0,0,600,600);
-  avX.setTransform(k,0,0,k,300-300*k+2.2*bal,300-300*k-2.5*res);
-  avX.drawImage(R.base,0,0,600,600);
-  const b=R.boca,bw=b[2]-b[0],bh=b[3]-b[1];
-  if(bocaP)avX.drawImage(R.bocas,bocaP*bw,0,bw,bh,b[0],b[1],bw,bh);
-  if(t<piscaFim){const o=R.ol;avX.drawImage(R.olho,o[0],o[1],o[2]-o[0],o[3]-o[1])}
-}
-function iniciarLoopRosto(){if(!avLoop&&avOn&&!document.hidden){avLoop=true;requestAnimationFrame(quadroRosto)}}
+setInterval(atualizarFala,60);
+function tocarAvatar(){if(document.hidden)return;['avIdle','avFala'].forEach(id=>{const v=$(id);if(v&&v.paused)v.play().catch(()=>{})})}
+function pausarAvatar(){['avIdle','avFala'].forEach(id=>{const v=$(id);if(v)v.pause()})}
 function aplicarAvatar(){
   avOn=rostoLigado();const a=$('avatar'),tp=rostoTipo(),kara=tp==='f';a.hidden=!avOn;
   {const o=$('voz').querySelector('option[value="jarvis"]');if(o)o.textContent=kara?'Kara (voz feminina)':'Jarvis (grave)'}
@@ -1511,18 +1499,19 @@ function aplicarAvatar(){
   $('rostoBt').textContent='Rosto: '+(kara?'Kara':tp==='m'?'Jarvis':'desligado');$('rostoBt').classList.toggle('off',!avOn);
   escolherVoz();
   if(avOn){
-    ajustarAvatar();a.style.backgroundImage='url(/jarvis/avatar/'+tp+'-base.jpg)';
-    if(!rostoAt||rostoAt.tp!==tp){rostoAt=null;avX.setTransform(1,0,0,1,0,0);avX.clearRect(0,0,600,600)}
-    carregarRosto(tp).then(R=>{if(rostoTipo()===R.tp){rostoAt=R;bocaN=0;bocaP=0}}).catch(()=>{});
-    iniciarLoopRosto();rostoModo(modoVis);
-  }
+    ajustarAvatar();
+    const pre='/jarvis/avatar/'+(kara?'f-':'');
+    if(avPrefixo!==pre){avPrefixo=pre;a.style.backgroundImage='url('+pre+'rosto.jpg)';$('avIdle').src=pre+'parado.mp4';$('avFala').src=pre+'falando.mp4'}
+    tocarAvatar();
+    a.classList.toggle('pensa',modoVis==='pensando');
+  }else pausarAvatar();
   formar(atual);
 }
-function rostoModo(m){if(m!=='parado'&&!falaHumor)marcarInteracao();if(!avOn)return;const a=$('avatar');if(a)a.classList.toggle('pensa',m==='pensando');if(m!=='falando')ampB=0}
+function rostoModo(m){if(m!=='parado'&&!falaHumor)marcarInteracao();if(!avOn)return;const a=$('avatar');if(a)a.classList.toggle('pensa',m==='pensando')}
 function trocarRosto(tp){try{localStorage.setItem('jarvis_avatar_v1',tp==='f'?'f':tp==='0'?'0':'1')}catch(e){}aplicarAvatar()}
 new ResizeObserver(ajustarAvatar).observe(cv);
 $('rostoBt').onclick=()=>{const tp=rostoTipo();trocarRosto(tp==='m'?'f':tp==='f'?'0':'m')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)iniciarLoopRosto()});
+document.addEventListener('visibilitychange',()=>{if(!avOn)return;if(document.hidden)pausarAvatar();else tocarAvatar()});
 // POR VOZ (Elias, 07/12): "troca para a Kara", "quero falar com a Kara", "volta pro Jarvis", "desliga o rosto".
 // O reconhecimento costuma escrever "Kara" como "cara"/"Clara": só vale com verbo de troca e "a/pra/com" antes.
 function comandoRosto(q){
