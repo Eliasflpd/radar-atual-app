@@ -304,7 +304,7 @@ let W=0,H=0,P=[],pulso=0,alvoPulso=0,atual='JARVIS';
 // ANIMAÇÃO (07/12/2026): modoVis diz o estado (parado · ouvindo · pensando · falando). Na voz grave o AnalyserNode
 // mede a amplitude real do áudio; na voz do tablet (sem áudio analisável) usa um envelope pelos eventos de palavra.
 let modoVis='parado',nivelVoz=0,envTab=0,analisador=null,dadosOnda=null,fonteAnalisada=false;
-function setModo(m){modoVis=m;rostoModo(m)}
+function setModo(m){modoVis=m;if(m!=='parado'&&typeof pararHumor==='function')pararHumor();rostoModo(m)} // falando: o vídeo de humor sai e a boca aparece
 function tam(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(()=>{tam();formar(atual)}).observe(cv);
 const N=innerWidth<700?900:1500;
@@ -811,6 +811,11 @@ async function avisarMissoes(g){
 }
 const EQUIPE=[['Chefe','divide a missão e confere'],['Pesquisador','internet e comparações'],['Professor','aulas e explicações'],['Programador','código e projetos'],['Escritor','textos e apresentações'],['Secretário','agenda, e-mails e arquivos'],['Bibliotecário','o cérebro: o que você já tem'],['Gestor','clientes do Gestor IA']];
 const semAc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+// links do relatório viram toque (pesquisas: o Elias abre a fonte ou baixa o PDF direto no tablet)
+function pintarComLinks(el,txt){el.textContent='';const re=/https?:\/\/[^\s<>"'()\]]+[^\s<>"'()\].,;:!?]/g;let i=0,m;
+  while((m=re.exec(txt))){el.append(txt.slice(i,m.index));const a=document.createElement('a');a.href=m[0];a.target='_blank';a.rel='noopener';
+    a.textContent=(/\.pdf(\?|#|$)/i.test(m[0])?'[PDF] ':'')+m[0];a.style.cssText='color:#7fd3ff;word-break:break-all;text-decoration:underline';el.append(a);i=m.index+m[0].length}
+  el.append(txt.slice(i))}
 async function abrirMissoes(){
   const box=document.createElement('div');box.className='cad';box.id='mcBox';
   box.innerHTML='<h3>Central de missões</h3><p class="cadd">Buscando…</p>';
@@ -851,7 +856,7 @@ function pintarMC(j,forcar){
     if(m.resumo){const r=document.createElement('p');r.textContent=m.resumo;r.style.opacity='.85';d.appendChild(r)}
     if(m.passos&&(m.status==='rodando'||m.status==='erro')){const ps=document.createElement('div');ps.className='mc-pass';ps.textContent=m.passos.trim();d.appendChild(ps);setTimeout(()=>ps.scrollTop=ps.scrollHeight,0)}
     const bb=document.createElement('div');bb.className='cadb';
-    if(m.status==='feita'||m.status==='erro')bb.appendChild(botao('Relatório completo',async()=>{try{const x=await misApi({acao:'ver',id:m.id});const c=document.createElement('div');c.className='cad';const tx=document.createElement('p');tx.style.whiteSpace='pre-wrap';tx.textContent=x.missao.resultado||x.missao.resumo||'Sem relatório.';c.append(tx);if((x.missao.passos||'').trim()){const pr=document.createElement('div');pr.className='mc-pass';pr.style.maxHeight='none';pr.textContent='Passos da equipe:\n'+x.missao.passos.trim();c.append(pr)}abrirPainel('Missão #'+m.id,c)}catch(e){}}));
+    if(m.status==='feita'||m.status==='erro')bb.appendChild(botao('Relatório completo',async()=>{try{const x=await misApi({acao:'ver',id:m.id});const c=document.createElement('div');c.className='cad';const tx=document.createElement('p');tx.style.whiteSpace='pre-wrap';pintarComLinks(tx,x.missao.resultado||x.missao.resumo||'Sem relatório.');c.append(tx);if((x.missao.passos||'').trim()){const pr=document.createElement('div');pr.className='mc-pass';pr.style.maxHeight='none';pr.textContent='Passos da equipe:\n'+x.missao.passos.trim();c.append(pr)}abrirPainel('Missão #'+m.id,c)}catch(e){}}));
     if(m.anexo_nome)bb.appendChild(botao('Ver arquivo: '+m.anexo_nome.slice(0,30),()=>verAnexo(m.id)));
     if(m.status==='nova')bb.appendChild(botao('Cancelar',async()=>{try{await misApi({acao:'cancelar',id:m.id});abrirMissoes()}catch(e){}}));
     if(bb.childNodes.length)d.appendChild(bb);
@@ -865,7 +870,10 @@ async function verAnexo(id){
     const bin=atob(m.anexo_b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const url=URL.createObjectURL(new Blob([u8],{type:m.anexo_tipo}));
     if(m.anexo_tipo.startsWith('image/')){const c=document.createElement('div');c.className='cad';const im=document.createElement('img');im.src=url;im.className='mc-img';im.alt=m.anexo_nome;c.appendChild(im);abrirPainel(m.anexo_nome,c)}
-    else if(m.anexo_tipo==='application/pdf'){const f=document.createElement('iframe');f.src=url;abrirPainel(m.anexo_nome,f)}
+    else if(m.anexo_tipo==='application/pdf'){ // o Chrome do Android não mostra PDF dentro da página: abre ou guarda no tablet
+      const c=document.createElement('div');c.className='cad';const p=document.createElement('p');p.textContent='PDF pronto: '+m.anexo_nome;c.appendChild(p);
+      c.appendChild(botao('Baixar no tablet',()=>{const a=document.createElement('a');a.href=url;a.download=m.anexo_nome;document.body.appendChild(a);a.click();a.remove()}));
+      c.appendChild(botao('Abrir o PDF',()=>window.open(url,'_blank')));abrirPainel(m.anexo_nome,c)}
     else abrirPainel(m.anexo_nome,new TextDecoder().decode(u8));
   }catch(e){abrirPainel('Arquivo','Não consegui abrir o arquivo agora.')}
 }
@@ -1463,7 +1471,12 @@ let bocaN=0,bocaP=0,bocaT=0,piscaFim=0,proxPisca=0,avLoop=false,ampB=0;
 function ampVoz(t){
   if(modoVis!=='falando')return 0;
   if(fonteAnalisada&&analisador&&dadosOnda){analisador.getByteTimeDomainData(dadosOnda);let q=0;for(let i=0;i<dadosOnda.length;i++){const x=(dadosOnda[i]-128)/128;q+=x*x}return Math.min(1,Math.sqrt(q/dadosOnda.length)*3.5)}
-  return envTab>.08?Math.min(1,envTab*(.35+.65*Math.abs(Math.sin(t/85)))):0; // voz do tablet: cada palavra acende
+  // voz do tablet (07/12, Elias: "a boca não mexe"): o Android quase nunca avisa as palavras (onboundary). Enquanto ela
+  // fala, a boca segue um ritmo de sílabas (~4 por segundo, com respiros entre frases); o aviso, quando vem, reforça.
+  const tts=!!(window.speechSynthesis&&speechSynthesis.speaking);
+  if(!tts&&envTab<=.08)return 0;
+  const s=t/1000,sil=.5+.5*Math.sin(s*27+Math.sin(s*3.1)*2),resp=(Math.sin(s*.9)+Math.sin(s*2.3))>-1.3?1:.1;
+  return Math.min(1,Math.max(envTab*.7,(.12+.55*sil)*resp)); // de fechada a meio aberta, como fala de verdade
 }
 function quadroRosto(t){
   if(!avOn||document.hidden){avLoop=false;return}
@@ -1551,7 +1564,7 @@ function pararHumor(){if(!humorTocando)return;humorTocando=false;const a=$('avat
 function comentVozLigado(){try{return localStorage.getItem('jarvis_coment_voz_v1')==='1'}catch(e){return false}}
 function tocarHumor(k){
   const tp=rostoTipo();if(!tp)return;const a=$('avatar'),v=$('avHum');
-  humorTocando=true;v.onended=()=>pararHumor();
+  humorTocando=true;tocarHumor.ini=Date.now();v.onended=()=>pararHumor();
   v.oncanplay=()=>{v.oncanplay=null;if(!humorTocando)return;v.play().then(()=>a.classList.add('hum')).catch(()=>pararHumor())};
   v.src='/jarvis/avatar/hum/'+tp+'-'+k+'.mp4';v.load();
   humoresSeguidos++;
@@ -1563,6 +1576,7 @@ function tocarHumor(k){
   }
 }
 setInterval(()=>{
+  if(humorTocando&&Date.now()-(tocarHumor.ini||0)>12000)pararHumor(); // vídeo travado (rede fraca) não fica por cima da boca
   if(!avOn||document.hidden||!liberado||modoVis!=='parado'||!$('painel').hidden||!$('menu').hidden||humorTocando)return;
   if(Date.now()<proxHumor)return;
   if(humoresSeguidos>=6){proxHumor=Date.now()+10*60000;return} // depois de 6 reações seguidas, sossega por 10 min
@@ -1759,6 +1773,11 @@ const FERR_LIVE_TAB={
   ver_tarefas(){return {tarefas:tarefasOrdem().slice(0,10).map(t=>({texto:t.texto,quando:t.quando?quandoTxt(t.quando):''}))}},
   async mandar_missao_pc(a){const pd=String(a.pedido||'').trim();if(!pd)return {erro:'pedido vazio'};const j=await misApi({acao:'criar',pedido:pd});acompanharMissao(j.missao.id);
     let pc=true;try{const l=await misApi({acao:'lista'});pc=!!pontePerto(l.ponte_visto_em)}catch(e){}setUltima('Mandou a missão #'+j.missao.id+' para o PC');return {ok:true,id:j.missao.id,pc_ligado:pc}},
+  async pesquisar_em_segundo_plano(a){const tema=String(a.tema||'').replace(/\s+/g,' ').trim();if(!tema)return {erro:'tema vazio'};
+    const pd='[PESQUISA] '+tema+(a.detalhes?'. Foco: '+String(a.detalhes).trim():'')+(a.baixar_pdfs===false?'. Só o relatório com os links, sem baixar PDFs.':'. Baixe os PDFs livres que valerem a pena.');
+    const j=await misApi({acao:'criar',pedido:pd.slice(0,1500)});acompanharMissao(j.missao.id);
+    let pc=true;try{const l=await misApi({acao:'lista'});pc=!!pontePerto(l.ponte_visto_em)}catch(e){}setUltima('Pesquisa #'+j.missao.id+': '+tema.slice(0,60));
+    return {ok:true,id:j.missao.id,pc_ligado:pc,aviso:pc?'O PC já começou a pesquisar. Leva de 5 a 20 minutos; quando terminar, você avisa.':'O PC está desligado: a pesquisa fica na fila e começa sozinha quando ele ligar.'}},
   async ver_missoes(){const j=await misApi({acao:'lista'});return {pc_ligado:!!pontePerto(j.ponte_visto_em),missoes:(j.missoes||[]).slice(0,6).map(m=>({id:m.id,status:m.status,etapa:m.etapa||'',pedido:String(m.pedido||'').slice(0,120),resumo:String(m.resumo||'').slice(0,200)}))}},
   async guardar_memoria(a){const f=String(a.fato||'').replace(/\s+/g,' ').trim().slice(0,300);if(!f)return {erro:'vazio'};const r=await memApi({acao:'guardar',texto:f,tipo:a.tipo||'fato'});memLongaT=0;return r&&r.ok?{ok:true}:{erro:(r&&r.erro)||'não consegui guardar'}},
   async esquecer_memoria(a){const r=await memApi({acao:'esquecer',q:String(a.assunto||'')});memLongaT=0;return r&&r.ok?{ok:true,apagados:r.apagados}:{erro:(r&&r.erro)||'não consegui'}},
@@ -2215,8 +2234,28 @@ $('pDeNovo').onclick=reconhecer;
 $('eng').onclick=()=>{if(liberado)$('menu').hidden=!$('menu').hidden};
 $('recad').onclick=()=>{$('menu').hidden=true;liberado=false;calar();telaCadastro()};
 $('trocapin').onclick=()=>{$('menu').hidden=true;definirPin()};
-$('bloq').onclick=bloquear;
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&liberado&&!falando){/* fica liberado só enquanto a tela está aberta */setTimeout(()=>{if(document.hidden)bloquear()},120000)}});
+$('bloq').onclick=()=>{if(versaoNova)return recarregarNova();bloquear()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&liberado&&!falando){/* fica liberado só enquanto a tela está aberta */setTimeout(()=>{if(document.hidden){if(versaoNova)return recarregarNova();bloquear()}},120000)}});
+
+/* ================= ATUALIZA SOZINHO (07/12/2026) ================= */
+// Elias: "a boca não mexe, é só uma foto parada". O tablet deixa o Jarvis aberto o dia inteiro e o service worker abre a
+// página guardada: ele ficava numa versão velha, cujos vídeos do rosto já tinham saído do ar. Agora a página compara o
+// próprio código com o que está no ar a cada 10 min (pedido com Range passa direto, sem o cache do SW). Versão nova:
+// no portão (bloqueado) recarrega na hora; liberado, espera a tela apagar ou ele tocar em Bloquear. Nunca no meio da conversa.
+const JV_MEU=(()=>{let m='';for(const s of document.scripts)if(!s.src&&s.textContent.length>m.length)m=s.textContent;return m})();
+let versaoNova=false;
+async function conferirVersao(){
+  if(versaoNova||!JV_MEU||!navigator.onLine)return;
+  try{const r=await fetch('/jarvis/?checar='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-'}});if(!r.ok)return;
+    const d=new DOMParser().parseFromString(await r.text(),'text/html');let m='';d.querySelectorAll('script:not([src])').forEach(x=>{if(x.textContent.length>m.length)m=x.textContent});
+    if(m.length>50000&&m!==JV_MEU){versaoNova=true;if(!liberado)recarregarNova()}}catch(e){}
+}
+async function recarregarNova(){
+  try{const n=+(sessionStorage.getItem('jv_recarga')||0);if(Date.now()-n<5*60000)return;sessionStorage.setItem('jv_recarga',String(Date.now()))}catch(e){}
+  try{for(const k of await caches.keys()){const c=await caches.open(k);for(const q of await c.keys()){const p=new URL(q.url).pathname;if(p==='/jarvis/'||p==='/jarvis'||p==='/jarvis/index.html')await c.delete(q)}}}catch(e){}
+  location.reload();
+}
+setTimeout(conferirVersao,8000);setInterval(conferirVersao,10*60000);
 
 // Início: o 1º toque libera câmera + som (o Chrome exige um gesto)
 formar('JARVIS');

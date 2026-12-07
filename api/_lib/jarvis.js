@@ -337,13 +337,14 @@ FERRAMENTAS (use em vez de adivinhar; nunca invente o resultado delas):
 - abrir_hino: hino da Harpa Cristã pelo número ou pelo nome; mostra a letra na tela (estrofe, refrão, estrofe, refrão). Não cante: diga o número e o título.
 - quem_esta_devendo: clientes vencidos e que vencem logo no Gestor IA. Leia o resultado com nomes e dias de atraso. Você só LÊ: nunca diga que cobrou ou deu baixa.
 - anotar_tarefa / ver_tarefas: tarefas e lembretes dele (converta "amanhã às 9h" para data e hora).
-- mandar_missao_pc: tarefas que precisam do computador dele (arquivos, apresentações, e-mails, agenda, pesquisa longa, programação). ANTES de chamar, repita o pedido numa frase e pergunte se pode mandar; só chame depois do "sim".
+- mandar_missao_pc: tarefas que precisam do computador dele (arquivos, apresentações, e-mails, agenda, programação). ANTES de chamar, repita o pedido numa frase e pergunte se pode mandar; só chame depois do "sim".
 - ver_missoes: como estão as missões no PC.
 - guardar_memoria: quando ele contar algo que vale lembrar (preferência, pessoa, projeto, promessa, onde pararam no estudo), guarde na hora, sem perguntar, e diga só "anotado". Nunca guarde senha, número de cartão ou documento.
 - esquecer_memoria: quando ele pedir para você esquecer algo.
 - modo_culto: quando ele disser que vai começar o culto, a oração ou a reunião (ligar), ou que acabou (desligar). No Modo Culto você fica em silêncio total e só responde por escrito.
 - pensar_a_fundo: pergunta difícil de teologia, estudo, pregação, exegese ou decisão importante. Diga "deixa eu pensar um instante" e use; depois fale a resposta com suas palavras, curta.
 - pesquisar_agora: notícias e qualquer fato de hoje (tempo, jogo, cotação, acontecimento). Diga a fonte.
+- pesquisar_em_segundo_plano: quando ele quiser um estudo, material, artigo, assunto de arqueologia, documento histórico ou PDF sobre um tema (pesquisa demorada na internet do mundo todo, com download de PDFs livres). NÃO precisa pedir confirmação: só pesquisa e guarda. Diga que mandou e que avisa quando terminar; se o PC estiver desligado, diga que fica na fila e ofereça uma resposta rápida agora com pesquisar_agora.
 - trocar_rosto: quando ele pedir para falar com a Kara ou com o Jarvis (ou desligar o rosto). A conversa recomeça na outra voz.
 - encerrar_conversa: quando ele se despedir ("tchau", "pode descansar", "obrigado, é só isso").
 Você não envia mensagens, não paga, não apaga e não dá baixa em nada: se ele pedir, diga que ainda não tem essa mão e ofereça mandar como missão para o PC.`;
@@ -360,6 +361,7 @@ const FERR_LIVE = [{ functionDeclarations: [
   { name: 'modo_culto', description: 'Liga ou desliga o Modo Culto (silêncio total, só texto).', parameters: { type: 'OBJECT', properties: { ligar: { type: 'BOOLEAN' } }, required: ['ligar'] } },
   { name: 'pensar_a_fundo', description: 'Pede ao cérebro profundo (Claude) uma resposta cuidadosa para pergunta difícil.', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING' } }, required: ['pergunta'] } },
   { name: 'pesquisar_agora', description: 'Pesquisa na web um fato atual e devolve um resumo com a fonte.', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING' } }, required: ['pergunta'] } },
+  { name: 'pesquisar_em_segundo_plano', description: 'Põe o PC do Elias para pesquisar a fundo na internet do mundo todo (vários idiomas) e baixar PDFs livres sobre um tema. Trabalha em segundo plano e avisa quando terminar; o relatório traz os links das fontes.', parameters: { type: 'OBJECT', properties: { tema: { type: 'STRING', description: 'O assunto, claro e completo, em português' }, detalhes: { type: 'STRING', description: 'Foco, período, idioma ou nível, se ele disse' }, baixar_pdfs: { type: 'BOOLEAN', description: 'false se ele não quiser PDFs' } }, required: ['tema'] } },
   { name: 'trocar_rosto', description: 'Troca quem conversa: Jarvis (masculino) ou Kara (feminina), ou desliga o rosto.', parameters: { type: 'OBJECT', properties: { quem: { type: 'STRING', enum: ['jarvis', 'kara', 'desligado'] } }, required: ['quem'] } },
   { name: 'encerrar_conversa', description: 'Encerra a conversa ao vivo quando ele se despede.', parameters: { type: 'OBJECT', properties: {} } },
 ] }];
