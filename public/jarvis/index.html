@@ -25,10 +25,9 @@ h1{margin:0;font:700 clamp(22px,4.2vw,40px)/1 Orbitron,sans-serif;letter-spacing
 .dot.ouv{background:var(--err);box-shadow:0 0 12px var(--err)}
 .palco{position:relative}
 .palco canvas{position:absolute;inset:0;width:100%;height:100%}
-/* ROSTO DO JARVIS (07/12/2026): vídeo parado / falando dentro do anel */
-.avatar{position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none;background:#071426 url(/jarvis/avatar/rosto.jpg) center/cover;box-shadow:0 0 42px rgba(76,201,255,.38)}
-.avatar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .28s ease}
-.avatar #avFala{opacity:0}.avatar.fala #avFala{opacity:1}
+/* ROSTO QUE FALA (07/12/2026): rosto + boca comandada pelo som, dentro do anel */
+.avatar{position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none;background:#071426 url(/jarvis/avatar/m-base.jpg) center/cover;box-shadow:0 0 42px rgba(76,201,255,.38)}
+.avatar canvas{position:absolute;inset:0;width:100%;height:100%}
 .avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(76,201,255,.6),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .avatar.pensa::after{box-shadow:inset 0 0 0 2px rgba(255,206,110,.75),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .leg{margin:0 clamp(14px,4vw,48px);padding:12px 18px;min-height:96px;max-height:30vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:rgba(3,14,32,.72);backdrop-filter:blur(6px);
@@ -195,14 +194,14 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="pessoas">Pessoas da igreja</button>
   <button type="button" id="missoes">Central de missões</button>
   <button type="button" id="tarefasM">Tarefas</button>
-  <button type="button" id="rostoBt">Rosto do Jarvis: masculino</button>
+  <button type="button" id="rostoBt">Rosto: Jarvis</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
 <div class="saud"><div class="sx"><h2 id="saudT">Olá, Elias</h2><p id="saudS">Pronto para ajudar.</p></div>
   <button type="button" class="clima" id="climaCard" aria-label="Previsão do tempo"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 8 19z" stroke="#bfe6ff"/></svg><b id="climaT">--°</b><small id="climaC">toque para ver o tempo</small></button></div>
 <div class="palco"><canvas id="cv"></canvas>
-  <div class="avatar" id="avatar" hidden aria-hidden="true"><video id="avIdle" muted loop playsinline preload="auto"></video><video id="avFala" muted loop playsinline preload="auto"></video></div>
+  <div class="avatar" id="avatar" hidden aria-hidden="true"><canvas id="avCv"></canvas></div>
   <button type="button" class="tile t1" id="tAgenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2"/></svg><b>Agenda<br>do dia</b></button>
   <button type="button" class="tile t2" id="tMsg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><b>Mensagens</b></button>
   <button type="button" class="tile t3" id="tProj"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><b>Projetos</b></button>
@@ -1156,7 +1155,7 @@ async function perguntarComFoto(q,b64){
   calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
   estado('Olhando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',q);formar('...');
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',pergunta:q,imagem:b64,hoje:hojeISO(),historico:hist.slice(-8),memoria:lerMem()})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',persona:rostoTipo()==='f'?'kara':'jarvis',pergunta:q,imagem:b64,hoje:hojeISO(),historico:hist.slice(-8),memoria:lerMem()})});
     if(r.status===401){naoAutorizado();return}
     const j=await r.json().catch(()=>null);
     if(!r.ok||!j||!j.ok)throw new Error((j&&j.erro)||'falhou');
@@ -1339,15 +1338,18 @@ function abrirConteudo(caminho){ // painel com a página do RADAR; a conversa co
 
 /* ================= VOZ ================= */
 let vozTab=null,falando=false,fonteAtual=null,geracao=0;
-function escolherVoz(){const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang));
-  vozTab=vs.find(v=>/antonio|daniel|male|mascul/i.test(v.name))||vs.find(v=>/google.*portugu/i.test(v.name))||vs.find(v=>/pt-BR/i.test(v.lang))||vs[0]||null}
+// (07/12) a voz do tablet acompanha o rosto: masculina para o Jarvis, feminina para a Kara
+function escolherVoz(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)),fem=rostoTipo()==='f';
+  const M=/antonio|daniel|ricardo|felipe|male\b|mascul|homem/i,F=/francisca|maria|luciana|vitoria|thalita|camila|female|feminin|mulher/i;
+  vozTab=(fem?vs.find(v=>F.test(v.name))||vs.find(v=>!M.test(v.name)&&/google.*portugu/i.test(v.name))||vs.find(v=>!M.test(v.name)):vs.find(v=>M.test(v.name))||vs.find(v=>/google.*portugu/i.test(v.name)))||vs.find(v=>/pt-BR/i.test(v.lang))||vs[0]||null}
 if('speechSynthesis' in window){escolherVoz();speechSynthesis.onvoiceschanged=escolherVoz}
 const cacheVoz=new Map();
 function pedirAudio(t){
-  if(cacheVoz.has(t))return cacheVoz.get(t);
-  const p=fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'falar',texto:t,voz:rostoTipo()==='f'?'Kore':'Charon'})})
+  const voz=rostoTipo()==='f'?'Kore':'Charon',ch=voz+'|'+t;
+  if(cacheVoz.has(ch))return cacheVoz.get(ch);
+  const p=fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'falar',texto:t,voz})})
     .then(r=>{if(r.status===401){naoAutorizado();return null}return r.ok?r.json():null}).then(j=>j&&j.ok?j:null).catch(()=>null);
-  cacheVoz.set(t,p);if(cacheVoz.size>40)cacheVoz.delete(cacheVoz.keys().next().value);
+  cacheVoz.set(ch,p);if(cacheVoz.size>40)cacheVoz.delete(cacheVoz.keys().next().value);
   return p;
 }
 function tocarPCM(b64,taxa,onp){
@@ -1365,7 +1367,7 @@ function tocarPCM(b64,taxa,onp){
 }
 function falarTablet(t,onp){return new Promise(ok=>{
   if(!('speechSynthesis' in window))return ok();
-  speechSynthesis.cancel();fonteAnalisada=false;envTab=.6;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(vozTab)u.voice=vozTab;u.rate=.92;u.pitch=.8;
+  speechSynthesis.cancel();fonteAnalisada=false;envTab=.6;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(vozTab)u.voice=vozTab;u.rate=.92;u.pitch=rostoTipo()==='f'?1.05:.8;
   u.onboundary=e=>{envTab=1;if(onp)onp(Math.min(1,(e.charIndex||0)/t.length))};u.onend=u.onerror=()=>{if(onp)onp(1);ok()};speechSynthesis.speak(u);
 })}
 function pedacos(t){ // primeira frase sozinha (sai rápido), o resto junto
@@ -1395,7 +1397,8 @@ function novaFila(leg=false){
       pede(i);pede(i+1);pede(i+2);
       const it=itens[i++];let a=null;
       if(leg)marcarPos(it.ini);
-      if(it.a)a=await Promise.race([it.a,new Promise(r=>setTimeout(()=>r(null),7000))]);
+      if(it.a){a=await Promise.race([it.a,new Promise(r=>setTimeout(()=>r(null),12000))]);
+        if(!a&&g===geracao){cacheVoz.delete((rostoTipo()==='f'?'Kore':'Charon')+'|'+it.t);a=await Promise.race([pedirAudio(it.t),new Promise(r=>setTimeout(()=>r(null),10000))])}}
       if(g!==geracao)return;
       const cb=leg?p=>marcarPos(it.ini+Math.min(it.n-1,Math.floor(p*it.n))):null;
       await esperaNarr(); // narração pausada: segura a próxima frase até "Continuar"
@@ -1422,31 +1425,93 @@ $('novid').onclick=()=>{liberarAudio();if(liberado)abrirNovidades()};
 $('pessoas').onclick=()=>{$('menu').hidden=true;if(liberado)abrirPessoas()};
 $('missoes').onclick=()=>{$('menu').hidden=true;if(liberado)abrirMissoes()};
 $('tarefasM').onclick=()=>{$('menu').hidden=true;if(liberado)abrirTarefas()};
-/* ================= ROSTO DO JARVIS (07/12/2026) ================= */
-// Rosto próprio do Jarvis (pessoa fictícia, gerada por IA). Dois vídeos em laço: parado (pisca e respira)
-// e falando. Troca pelo estado da voz (setModo). Pode desligar no menu: volta o núcleo de partículas.
+/* ================= ROSTO QUE FALA (07/12/2026, v2) ================= */
+// Elias: "a boca não fala de acordo com a voz". Não é mais vídeo em laço: é o rosto parado + bocas recortadas do
+// próprio vídeo do Grok (alinhadas ao rosto), escolhidas quadro a quadro pela FORÇA REAL do som (AnalyserNode da
+// voz do servidor; na voz do tablet, pelas palavras). Fecha nas pausas, abre nas sílabas. Pisca e respira sozinho.
+// Dois rostos (pessoas fictícias): JARVIS (voz Charon) e KARA (voz Kore). Troca no menu ou por voz.
 var avOn=false;
-// jarvis_avatar_v1: '0' desligado · 'f' feminino (voz Kore) · outro valor = masculino (voz Charon)
+// jarvis_avatar_v1: '0' desligado · 'f' Kara · outro valor = Jarvis
 function rostoTipo(){let v=null;try{v=localStorage.getItem('jarvis_avatar_v1')}catch(e){}return v==='0'?'':v==='f'?'f':'m'}
 function rostoLigado(){return !!rostoTipo()}
 function ajustarAvatar(){const a=$('avatar');if(!a)return;const d=Math.round(Math.min(cv.clientWidth,cv.clientHeight)*.36*2*.9);a.style.width=a.style.height=d+'px'}
-let avFonte='';
+const ROSTOS={ // caixas no rosto de 600 px; niv = peças da folha de bocas para cada abertura (0 fechada … 4 bem aberta)
+  m:{boca:[196,372,404,536],ol:[165,240,435,322],niv:[[0],[2,4],[6,5],[7,9],[8,10]]},
+  f:{boca:[214,372,386,508],ol:[185,255,415,332],niv:[[0],[4],[5,7],[8,7],[9,10]]}};
+const rostoImgs={};let rostoAt=null;
+function carregarRosto(tp){
+  if(rostoImgs[tp])return rostoImgs[tp];
+  const pre='/jarvis/avatar/'+tp+'-',ld=u=>new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=u});
+  rostoImgs[tp]=Promise.all([ld(pre+'base.jpg'),ld(pre+'bocas.webp'),ld(pre+'olho.webp')])
+    .then(([base,bocas,olho])=>Object.assign({base,bocas,olho,tp},ROSTOS[tp])).catch(e=>{delete rostoImgs[tp];throw e});
+  return rostoImgs[tp];
+}
+const avCv=$('avCv'),avX=avCv.getContext('2d');avCv.width=avCv.height=600;
+let bocaN=0,bocaP=0,bocaT=0,piscaFim=0,proxPisca=0,avLoop=false,ampB=0;
+function ampVoz(t){
+  if(modoVis!=='falando')return 0;
+  if(fonteAnalisada&&analisador&&dadosOnda){analisador.getByteTimeDomainData(dadosOnda);let q=0;for(let i=0;i<dadosOnda.length;i++){const x=(dadosOnda[i]-128)/128;q+=x*x}return Math.min(1,Math.sqrt(q/dadosOnda.length)*3.5)}
+  return envTab>.08?Math.min(1,envTab*(.35+.65*Math.abs(Math.sin(t/85)))):0; // voz do tablet: cada palavra acende
+}
+function quadroRosto(t){
+  if(!avOn||document.hidden){avLoop=false;return}
+  requestAnimationFrame(quadroRosto);
+  const R=rostoAt;if(!R)return;
+  const a=ampVoz(t);ampB+=(a-ampB)*(a>ampB?.6:.35);
+  const alvo=ampB<.09?0:ampB<.2?1:ampB<.33?2:ampB<.48?3:4;
+  if(alvo!==bocaN&&t-bocaT>(alvo===0?45:65)){bocaN=alvo;bocaT=t;const op=R.niv[alvo];bocaP=op[(Math.random()*op.length)|0]}
+  if(!proxPisca)proxPisca=t+2500+Math.random()*3000;
+  if(t>proxPisca){piscaFim=t+140;proxPisca=t+(Math.random()<.15?380:2600+Math.random()*3800)}
+  const res=Math.sin(t/1500),bal=Math.sin(t/2700),k=1.035+.006*res;
+  avX.setTransform(1,0,0,1,0,0);avX.clearRect(0,0,600,600);
+  avX.setTransform(k,0,0,k,300-300*k+2.2*bal,300-300*k-2.5*res);
+  avX.drawImage(R.base,0,0,600,600);
+  const b=R.boca,bw=b[2]-b[0],bh=b[3]-b[1];
+  if(bocaP)avX.drawImage(R.bocas,bocaP*bw,0,bw,bh,b[0],b[1],bw,bh);
+  if(t<piscaFim){const o=R.ol;avX.drawImage(R.olho,o[0],o[1],o[2]-o[0],o[3]-o[1])}
+}
+function iniciarLoopRosto(){if(!avLoop&&avOn&&!document.hidden){avLoop=true;requestAnimationFrame(quadroRosto)}}
 function aplicarAvatar(){
-  avOn=rostoLigado();const a=$('avatar'),vi=$('avIdle'),vf=$('avFala');
-  const tp=rostoTipo();a.hidden=!avOn;{const o=$('voz').querySelector('option[value="jarvis"]');if(o)o.textContent=tp==='f'?'Jarvis (voz feminina)':'Jarvis (grave)'}$('rostoBt').textContent='Rosto do Jarvis: '+(tp==='f'?'feminino':tp==='m'?'masculino':'desligado');$('rostoBt').classList.toggle('off',!avOn);
-  if(avOn){if(avFonte!==tp){avFonte=tp;const pre='/jarvis/avatar/'+(tp==='f'?'f-':'');a.style.backgroundImage='url('+pre+'rosto.jpg)';a.classList.remove('fala');vi.src=pre+'parado.mp4';vf.src=pre+'falando.mp4'}ajustarAvatar();vi.play().catch(()=>{});rostoModo(modoVis)}
-  else{vi.pause();vf.pause()}
+  avOn=rostoLigado();const a=$('avatar'),tp=rostoTipo(),kara=tp==='f';a.hidden=!avOn;
+  {const o=$('voz').querySelector('option[value="jarvis"]');if(o)o.textContent=kara?'Kara (voz feminina)':'Jarvis (grave)'}
+  document.querySelectorAll('h1').forEach(h=>{h.textContent=kara?'K.A.R.A':'J.A.R.V.I.S'});document.title=(kara?'K.A.R.A':'J.A.R.V.I.S')+' · RADAR';
+  {const q=$('txt');if(q)q.placeholder=kara?'Pergunte à Kara…':'Pergunte ao Jarvis…'}
+  $('rostoBt').textContent='Rosto: '+(kara?'Kara':tp==='m'?'Jarvis':'desligado');$('rostoBt').classList.toggle('off',!avOn);
+  escolherVoz();
+  if(avOn){
+    ajustarAvatar();a.style.backgroundImage='url(/jarvis/avatar/'+tp+'-base.jpg)';
+    if(!rostoAt||rostoAt.tp!==tp){rostoAt=null;avX.setTransform(1,0,0,1,0,0);avX.clearRect(0,0,600,600)}
+    carregarRosto(tp).then(R=>{if(rostoTipo()===R.tp){rostoAt=R;bocaN=0;bocaP=0}}).catch(()=>{});
+    iniciarLoopRosto();rostoModo(modoVis);
+  }
   formar(atual);
 }
-function rostoModo(m){
-  if(!avOn)return;const a=$('avatar'),vi=$('avIdle'),vf=$('avFala');if(!a)return;
-  const f=m==='falando';a.classList.toggle('pensa',m==='pensando');
-  if(f){if(!a.classList.contains('fala')){try{vf.currentTime=0}catch(e){}vf.play().catch(()=>{})}a.classList.add('fala')}
-  else{a.classList.remove('fala');vi.play().catch(()=>{});setTimeout(()=>{if(modoVis!=='falando')vf.pause()},350)}
-}
+function rostoModo(m){if(!avOn)return;const a=$('avatar');if(a)a.classList.toggle('pensa',m==='pensando');if(m!=='falando')ampB=0}
+function trocarRosto(tp){try{localStorage.setItem('jarvis_avatar_v1',tp==='f'?'f':tp==='0'?'0':'1')}catch(e){}aplicarAvatar()}
 new ResizeObserver(ajustarAvatar).observe(cv);
-$('rostoBt').onclick=()=>{const tp=rostoTipo();try{localStorage.setItem('jarvis_avatar_v1',tp==='m'?'f':tp==='f'?'0':'1')}catch(e){}aplicarAvatar()};
-document.addEventListener('visibilitychange',()=>{if(!avOn)return;if(document.hidden){$('avIdle').pause();$('avFala').pause()}else rostoModo(modoVis)});
+$('rostoBt').onclick=()=>{const tp=rostoTipo();trocarRosto(tp==='m'?'f':tp==='f'?'0':'m')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)iniciarLoopRosto()});
+// POR VOZ (Elias, 07/12): "troca para a Kara", "quero falar com a Kara", "volta pro Jarvis", "desliga o rosto".
+// O reconhecimento costuma escrever "Kara" como "cara"/"Clara": só vale com verbo de troca e "a/pra/com" antes.
+function comandoRosto(q){
+  const n=norm2(q);if(n.split(' ').length>10)return null;
+  if(/\b(desliga\w*|tira\w*|esconde\w*|sem)\b.{0,12}\brosto\b/.test(n))return '0';
+  if(!/\b(troc\w*|troq\w*|mud\w*|pass\w*|cham\w*|coloc\w*|bot\w*|volt\w*|traz\w*|quero|falar com|fala com|ativ\w*|liga\w*|mostr\w*)\b/.test(n))return null;
+  if(/\brosto (feminino|de mulher)\b|\bvoz feminina\b/.test(n))return 'f';
+  if(/\brosto (masculino|de homem)\b|\bvoz masculina\b/.test(n))return 'm';
+  const re=/\b(kara|karla|kaira|jarvis|jarves|jarvi|djarvis)\b|\b(?:a|pra|para|com|da)\s+(cara|clara|carla)\b/g;const ach=[];let m;
+  while((m=re.exec(n)))ach.push({i:m.index,f:!!(m[2]||/^ka/.test(m[1]||''))});
+  if(!ach.length){if(/\b(liga\w*|mostr\w*)\b.{0,12}\brosto\b/.test(n))return rostoTipo()||'m';return null}
+  if(ach.length>1&&ach[0].i===0)ach.shift(); // "Jarvis, troca para a Kara": o primeiro nome é só chamado
+  return ach[ach.length-1].f?'f':'m';
+}
+async function mudarRostoFala(tp,q){
+  calar();ctrl&&ctrl.abort();
+  const ja=rostoTipo()===tp;trocarRosto(tp);
+  const msg=tp==='f'?(ja?'Já estou aqui, Elias. É a Kara.':'Oi, Elias. Aqui é a Kara. Em que posso ajudar?'):tp==='m'?(ja?'Já estou aqui, Elias.':'Jarvis de volta, Elias. Pode falar.'):'Rosto desligado, Elias. Para ligar de novo, diga: liga o rosto.';
+  legenda(msg,q);estado('Online','on');setUltima(tp==='f'?'Trocou para a Kara':tp==='m'?'Trocou para o Jarvis':'Desligou o rosto');
+  await falar(msg,{rapido:true});
+}
 aplicarAvatar();
 
 $('som').onclick=()=>{liberarAudio();somOn=!somOn;somDeFundo(somOn);$('som').textContent='Som de fundo: '+(somOn?'ligado':'desligado');$('som').classList.toggle('off',!somOn)};
@@ -1475,6 +1540,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     if(/\b(olha isso|olhe isso|olha essa|olhe essa|olha aqui|o que e isso|o que e esse|o que e essa|le essa|le isso|ve isso|le essa pagina)\b/.test(norm2(q)))return abrirVisao(q);
     const mc=norm2(q).match(/\bminha cidade (?:e|eh) (.{2,40})$/);
     if(mc)return salvarCidade(q.replace(/^.*?minha cidade\s+(?:é|e|eh)\s*/i,'').trim()||mc[1]);
+    const rr=comandoRosto(q);if(rr)return mudarRostoFala(rr,q);
     const c=comandoContar(q);if(c)return narrar(c.pedido,c.rotulo);
     const hp=comandoHarpa(q);if(hp)return abrirHarpa(hp,q);
     const bb=comandoBiblia(q);if(bb)return abrirBiblia(bb,q);
@@ -1495,7 +1561,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
   let fila=null;
   if(ctxPronto)await Promise.race([ctxPronto,espera(1500)]);
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,hoje:hojeISO(),historico:hist.slice(-16),memoria:lerMem(),contexto:[ctxTexto,pessoasCtx(),extra].filter(Boolean).join('\n')})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',persona:rostoTipo()==='f'?'kara':'jarvis',stream:true,pergunta:q,hoje:hojeISO(),historico:hist.slice(-16),memoria:lerMem(),contexto:[ctxTexto,pessoasCtx(),extra].filter(Boolean).join('\n')})});
     if(r.status===401){naoAutorizado();return}
     if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
     const rd=r.body.getReader(),dec=new TextDecoder();
@@ -1568,7 +1634,8 @@ function pintarMaos(){const b=$('maos');b.classList.toggle('off',!maosLivres);b.
 pintarMaos();
 const norm2=s=>normTxt(s).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const ACORDA_RE=/(?:^|\s)(?:d?jarvis|jarves|jarvi)(?=\s|$)/;   // o Chrome escreve de jeitos diferentes
-function restoDepoisAcorda(t){const n=norm2(t),m=n.match(ACORDA_RE);return m?n.slice(m.index+m[0].length).trim():null}
+const ACORDA_KARA=/(?:^|\s)(?:d?jarvis|jarves|jarvi|kara|karla|cara|clara)(?=\s|$)/;
+function restoDepoisAcorda(t){const n=norm2(t),m=n.match(rostoTipo()==='f'?ACORDA_KARA:ACORDA_RE);return m?n.slice(m.index+m[0].length).trim():null}
 function textoDe(e,desde){let s='';for(let i=desde;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';return s.trim()}
 function fraseAgoraTemPara(){const sp=legSp[legAtiva];return !!sp&&/(?:^|\s)para(?:\s|$)/.test(norm2(sp.textContent))}  // eco: "para" da própria fala não conta
 function bipe(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.12)}catch(e){}}
