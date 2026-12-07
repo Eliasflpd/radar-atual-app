@@ -1,0 +1,113 @@
+// MISSÕES DO J.A.R.V.I.S. (06/12/2026) — a fila entre o tablet do Elias e a PONTE no PC dele.
+// O tablet cria a missão (depois de o Elias confirmar por voz); a ponte (D:\JARVIS-PONTE, fora do repo)
+// pega, entrega ao Claude Code do PC, e devolve o resultado; o Jarvis fala o resumo.
+// Duas travas, cada uma só com o SHA-256 aqui (as chaves nunca entram no repositório):
+//   x-jarvis-chave → o tablet (o mesmo hash de api/_lib/jarvis.js)
+//   x-ponte-chave  → o PC
+// POST /api/dados?fn=jarvis-missao  {acao:'criar'|'ver'|'lista'|'cancelar'}            (tablet)
+//                                   {acao:'pegar'|'progresso'|'concluir'|'pulso'}       (ponte)
+const { Client } = require('pg');
+const crypto = require('crypto');
+
+const HASH_TABLET = (process.env.JARVIS_CHAVE_HASH || '8b51af1d000d8925c562c786c8d52bcfed89fa20ef5e82912cb6312ebfedc53e').toLowerCase();
+const HASH_PONTE  = (process.env.JARVIS_PONTE_HASH || '98b40265e6effb5067d46e612e5f38d2c037db48586c939dde7cd49211c9ed2b').toLowerCase();
+
+function confere(valor, hash){
+  const v = String(valor || '').trim();
+  if(!v) return false;
+  const h = crypto.createHash('sha256').update(v).digest('hex');
+  try{ return crypto.timingSafeEqual(Buffer.from(h), Buffer.from(hash)); }catch(e){ return false; }
+}
+
+async function ensure(c){
+  await c.query(`create table if not exists jarvis_missoes(
+    id serial primary key,
+    pedido text not null,
+    status text not null default 'nova',
+    etapa text default '',
+    resultado text default '',
+    resumo text default '',
+    criado_em timestamptz default now(),
+    atualizado_em timestamptz default now()
+  )`);
+  await c.query(`create table if not exists jarvis_ponte(
+    id int primary key default 1,
+    visto_em timestamptz default now(),
+    info text default ''
+  )`);
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-jarvis-chave,x-ponte-chave');
+  res.setHeader('Cache-Control', 'no-store');
+  if(req.method === 'OPTIONS'){ res.status(200).end(); return; }
+  if(req.method !== 'POST'){ res.status(405).json({ ok:false }); return; }
+
+  const tablet = confere(req.headers['x-jarvis-chave'], HASH_TABLET);
+  const ponte  = confere(req.headers['x-ponte-chave'], HASH_PONTE);
+  if(!tablet && !ponte){ res.status(401).json({ ok:false, erro:'não autorizado' }); return; }
+
+  let b = req.body; if(typeof b === 'string'){ try{ b = JSON.parse(b); }catch(e){ b = {}; } }
+  b = b || {};
+  const acao = String(b.acao || '');
+  const cs = (process.env.RADAR_DB_DATABASE_URL || process.env.RADAR_DB);
+  if(!cs){ res.status(200).json({ ok:false, erro:'db não configurado' }); return; }
+  const c = new Client({ connectionString: cs, ssl:{ rejectUnauthorized:false } });
+  try{
+    await c.connect(); await ensure(c);
+    const id = parseInt(b.id, 10) || 0;
+
+    if((tablet || ponte) && acao === 'criar'){
+      const pedido = String(b.pedido || '').trim().slice(0, 4000);
+      if(!pedido){ res.json({ ok:false, erro:'missão vazia' }); return; }
+      const r = await c.query(`insert into jarvis_missoes(pedido) values($1) returning id,status,criado_em`, [pedido]);
+      res.json({ ok:true, missao:r.rows[0] }); return;
+    }
+    if((tablet || ponte) && acao === 'ver'){
+      const r = await c.query(`select id,pedido,status,etapa,resumo,resultado,criado_em,atualizado_em from jarvis_missoes where id=$1`, [id]);
+      const p = await c.query(`select visto_em from jarvis_ponte where id=1`);
+      res.json({ ok:true, missao:r.rows[0] || null, ponte_visto_em: p.rows[0] ? p.rows[0].visto_em : null }); return;
+    }
+    if((tablet || ponte) && acao === 'lista'){
+      const r = await c.query(`select id,pedido,status,etapa,resumo,criado_em,atualizado_em from jarvis_missoes order by id desc limit 15`);
+      const p = await c.query(`select visto_em from jarvis_ponte where id=1`);
+      res.json({ ok:true, missoes:r.rows, ponte_visto_em: p.rows[0] ? p.rows[0].visto_em : null }); return;
+    }
+    if(tablet && acao === 'cancelar'){
+      await c.query(`update jarvis_missoes set status='cancelada', atualizado_em=now() where id=$1 and status in ('nova')`, [id]);
+      res.json({ ok:true }); return;
+    }
+
+    if(ponte){
+      await c.query(`insert into jarvis_ponte(id,visto_em,info) values(1,now(),$1)
+                     on conflict (id) do update set visto_em=now(), info=excluded.info`, [String(b.info || '').slice(0, 300)]);
+      if(acao === 'pulso'){ res.json({ ok:true }); return; }
+      if(acao === 'pegar'){
+        // missão esquecida em 'rodando' por mais de 40 min (PC desligou no meio) volta a ser marcada como erro
+        await c.query(`update jarvis_missoes set status='erro', resumo='A ponte parou no meio desta missão (o PC desligou ou reiniciou).', atualizado_em=now()
+                       where status='rodando' and atualizado_em < now() - interval '40 minutes'`);
+        const r = await c.query(`update jarvis_missoes set status='rodando', etapa='começando', atualizado_em=now()
+                                 where id = (select id from jarvis_missoes where status='nova' order by id limit 1 for update skip locked)
+                                 returning id,pedido,criado_em`);
+        res.json({ ok:true, missao:r.rows[0] || null }); return;
+      }
+      if(acao === 'progresso'){
+        await c.query(`update jarvis_missoes set etapa=$2, atualizado_em=now() where id=$1 and status='rodando'`, [id, String(b.etapa || '').slice(0, 300)]);
+        res.json({ ok:true }); return;
+      }
+      if(acao === 'concluir'){
+        const st = b.status === 'erro' ? 'erro' : 'feita';
+        await c.query(`update jarvis_missoes set status=$2, resumo=$3, resultado=$4, etapa='', atualizado_em=now() where id=$1`,
+          [id, st, String(b.resumo || '').slice(0, 2000), String(b.resultado || '').slice(0, 20000)]);
+        res.json({ ok:true }); return;
+      }
+    }
+    res.status(400).json({ ok:false, erro:'ação desconhecida' });
+  }catch(e){
+    res.status(200).json({ ok:false, erro:String(e.message || e).slice(0, 200) });
+  }finally{
+    try{ await c.end(); }catch(e){}
+  }
+};

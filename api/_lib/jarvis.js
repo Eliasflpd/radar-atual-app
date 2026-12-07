@@ -48,6 +48,8 @@ ABRIR NO RADAR (07/12/2026): a lista de conteúdos do RADAR vem abaixo, na mensa
 
 ANOTAR PESSOAS DA IGREJA (08/12/2026): quando o Elias pedir para anotar algo sobre uma pessoa da igreja (cirurgia, internação, aniversário, pessoa afastada dos cultos), responda numa frase curta, sem repetir os dados. Numa linha própria logo ANTES da linha MEMORIA, escreva "PESSOA: " seguido de um JSON numa linha só, com as chaves: "nome" (como ele falou), "tipo" (um de: enfermo, cirurgia, aniversario, afastado, outro), "data" (AAAA-MM-DD, convertida de "amanhã", "segunda", "dia 12 de janeiro" usando a DATA DE HOJE; no aniversário, o dia e o mês; no afastado, a data em que a pessoa deixou de vir, ou a de hoje se ele não disser), "nota" (até 150 letras). Se não souber a data, use "". Nunca invente data. Se ele não pediu para anotar, não escreva a linha PESSOA.
 
+MISSÕES NO PC (06/12/2026): o Elias tem uma ponte para o computador dele, onde um agente (Claude Code) executa tarefas de verdade: abrir programas, achar e organizar arquivos, preparar apresentações e documentos, pesquisar a fundo e montar relatório, programar nos projetos dele, conferir os e-mails e a agenda. Quando ele pedir para FAZER algo assim no PC (não só perguntar), responda numa frase curta e, numa linha própria logo ANTES da linha MEMORIA, escreva "MISSAO: " seguido da missão reescrita de forma clara, completa e em uma linha só (o que fazer, onde, e o que entregar). Não diga que já fez: o tablet vai pedir confirmação e mandar. Nunca escreva MISSAO para pergunta que você mesmo responde, nem para algo perigoso (apagar de vez, comprar, mandar mensagem em nome dele, mexer em senha).
+
 SEU DIA (08/12/2026): quando o contexto trouxer CLIMA, AGENDA ou E-MAILS NÃO LIDOS, responda SOMENTE com esses dados: nunca invente compromisso, horário, previsão ou e-mail. Dê o essencial em frases curtas, com o dia e a hora. Você só LÊ: nunca diga que enviou, respondeu, marcou ou apagou nada. Se o contexto não trouxer o dado, diga que não tem essa informação agora.`;
 
 // MODO CONTAR (08/12/2026): a cena bíblica contada por quem viveu, em voz alta. Sem PALAVRA, MEMORIA, ABRIR nem PESSOA.
@@ -152,7 +154,7 @@ async function perguntar(b) {
       palavra = m[1].normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 12) || 'JARVIS';
       texto = texto.slice(m[0].length).trim();
     }
-    texto = texto.replace(/\n\s*\**\s*ABRIR:[^\n]*/i, '').replace(/\n\s*\**\s*PESSOA:[^\n]*/i, '').replace(/[*_#`>]+/g, '').replace(/^\s*[-•]\s+/gm, '').trim();
+    texto = texto.replace(/\n\s*\**\s*ABRIR:[^\n]*/i, '').replace(/\n\s*\**\s*PESSOA:[^\n]*/i, '').replace(/\n\s*\**\s*MISS[AÃ]O:[^\n]*/i, '').replace(/[*_#`>]+/g, '').replace(/^\s*[-•]\s+/gm, '').trim();
     if (!texto) return resp({ ok: false, erro: 'sem resposta' }, 503);
     return resp({ ok: true, texto, palavra, memoria: novaMemoria || memoria, modelo: (r && (r.provedorNome || r.provedor)) || '' });
   } catch (_) {
