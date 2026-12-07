@@ -1823,7 +1823,7 @@ setTimeout(()=>{if(liberado)memLongaTxt()},4000);
 // Silêncio total nos horários de culto: nada de voz (nem comentário, nem aviso de missão, nem conversa ao vivo);
 // as respostas aparecem só por escrito. Automático nos horários abaixo, ou por voz/menu ("modo culto",
 // "sair do modo culto"). Ligado na mão dura 3 horas; desligado na mão vale até o fim daquele culto.
-const CULTOS=[{d:0,a:'09:00',b:'11:45'},{d:0,a:'18:30',b:'21:45'}]; // domingo: EBD e culto da noite
+const CULTOS=[{d:3,a:'07:30',b:'09:00'},{d:3,a:'19:30',b:'21:00'},{d:5,a:'19:30',b:'21:00'},{d:0,a:'08:30',b:'10:30'},{d:0,a:'19:00',b:'21:30'}]; // Monte Carmelo (07/12/2026): quarta manhã e noite, sexta noite, domingo EBD e noite
 function cultoCfg(){try{return JSON.parse(localStorage.getItem('jarvis_culto_v1')||'{}')}catch(e){return {}}}
 function cultoNoHorario(){const n=new Date(),hm=n.toTimeString().slice(0,5);return CULTOS.some(c=>c.d===n.getDay()&&hm>=c.a&&hm<c.b)}
 function emCulto(){const c=cultoCfg(),t=Date.now();if(c.ligadoAte>t)return true;if(c.desligadoAte>t)return false;return cultoNoHorario()}
