@@ -1567,6 +1567,44 @@ setInterval(()=>{
 function pintarComentBt(){const on=comentVozLigado();$('comentBt').textContent='Comentários em voz: '+(on?'ligados':'desligados');$('comentBt').classList.toggle('off',!on)}
 $('comentBt').onclick=()=>{try{localStorage.setItem('jarvis_coment_voz_v1',comentVozLigado()?'0':'1')}catch(e){}pintarComentBt()};
 pintarComentBt();
+
+/* ================= GESTOR IA: QUEM ESTÁ DEVENDO (07/12/2026) ================= */
+// Elias: "quero perguntar ao Jarvis ou à Kara e ele fazer". "Quem está inadimplente?", "quem está devendo?",
+// "quem venceu?", "cobranças de hoje". Lê o Gestor IA na hora (função jarvis-gestor no Supabase do Gestor, SÓ
+// LEITURA, travada com a mesma chave deste tablet). Fala o resumo e mostra a lista. Não dá baixa nem cobra ninguém.
+const GESTOR_FN='https://ogjstwumfgirzpagalbf.supabase.co/functions/v1/jarvis-gestor';
+function comandoGestor(q){
+  const n=norm2(q);
+  return /\b(inadimpl\w*|devendo|deve(m)? (pra|para) mim|em atraso|atrasad[oa]s?|vencid[oa]s?|nao pagou|nao pagaram|quem (vence|venceu|vai vencer)|cobranc\w*|cobrar hoje|tenho que cobrar|preciso cobrar|clientes? (do gestor|atrasad\w*|pendentes?))\b/.test(n)
+    &&!/\b(versiculo|biblia|hino|harpa|pecado|divida (de|com) deus)\b/.test(n);
+}
+const nomeFala=t=>String(t||'').replace(/\s*\([^)]*\)/g,'').toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase()).trim();
+const realBR=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
+async function abrirInadimplentes(q){
+  calar();ctrl&&ctrl.abort();estado('Consultando','on');setModo('pensando');legenda('Olhando o Gestor…',q);
+  let j=null;
+  try{const r=await fetch(GESTOR_FN,{method:'POST',headers:{'Content-Type':'application/json','x-jarvis-chave':lerChave()},body:'{}'});j=await r.json()}catch(e){}
+  setModo('parado');estado('Online','on');
+  if(!j||!j.ok){const m='Não consegui abrir o Gestor agora, Elias. Tente de novo em instantes.';legenda(m,q);return falar(m,{rapido:true})}
+  const cs=j.clientes||[],venc=cs.filter(c=>c.grupo==='vencido').sort((a,b)=>b.atraso-a.atraso),hj=cs.filter(c=>c.grupo==='hoje'),br=cs.filter(c=>c.grupo==='breve');
+  let fala;
+  if(!venc.length)fala='Boa notícia, Elias: no Gestor ninguém está vencido.';
+  else fala='No Gestor, '+(venc.length===1?'um cliente está vencido':venc.length+' clientes estão vencidos')+', somando '+Math.round(j.total_vencido)+' reais: '+venc.map(c=>nomeFala(c.nome)+', '+c.atraso+(c.atraso===1?' dia':' dias')).join('; ')+'.';
+  if(hj.length)fala+=' Vence hoje: '+hj.map(c=>nomeFala(c.nome)).join(', ')+'.';
+  if(br.length)fala+=' Nos próximos três dias: '+br.map(c=>nomeFala(c.nome)).join(', ')+'.';
+  const box=document.createElement('div');box.className='cad';
+  const sec=(tit,arr,fx)=>{if(!arr.length)return;const h=document.createElement('h3');h.textContent=tit;box.appendChild(h);
+    for(const c of arr){const d=document.createElement('div');d.className='cadit';const b=document.createElement('b');b.textContent=c.nome+' · '+realBR(c.valor);d.appendChild(b);
+      const p=document.createElement('p');p.textContent=(c.plataforma==='claude'?'Claude':'ChatGPT')+' · '+fx(c)+(c.ultimo?' · último pagamento '+dataBR(c.ultimo):'')+(c.pausada?' · cobrança pausada':'');d.appendChild(p);box.appendChild(d)}};
+  sec('Vencidos ('+venc.length+') · '+realBR(j.total_vencido),venc,c=>'venceu '+dataBR(c.vence)+', '+c.atraso+(c.atraso===1?' dia':' dias')+' de atraso');
+  sec('Vencem hoje',hj,()=>'vence hoje');
+  sec('Próximos 3 dias',br,c=>'vence '+dataBR(c.vence));
+  if(!cs.length){const p=document.createElement('p');p.className='cadd';p.textContent='Ninguém vencido nem vencendo nos próximos dias.';box.appendChild(p)}
+  const nt=document.createElement('p');nt.className='cadd';nt.textContent='Dados do Gestor IA, agora. Só leitura: nada foi alterado nem enviado. O Ateliê ainda não abre pelo Jarvis.';box.appendChild(nt);
+  abrirPainel('Quem está devendo',box);
+  legenda(fala,q);setUltima('Conferiu os inadimplentes no Gestor ('+venc.length+' vencidos)');
+  await falar(fala);
+}
 async function mudarRostoFala(tp,q){
   calar();ctrl&&ctrl.abort();
   const ja=rostoTipo()===tp;trocarRosto(tp);
@@ -1603,6 +1641,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     const mc=norm2(q).match(/\bminha cidade (?:e|eh) (.{2,40})$/);
     if(mc)return salvarCidade(q.replace(/^.*?minha cidade\s+(?:é|e|eh)\s*/i,'').trim()||mc[1]);
     const rr=comandoRosto(q);if(rr)return mudarRostoFala(rr,q);
+    if(comandoGestor(q))return abrirInadimplentes(q);
     const c=comandoContar(q);if(c)return narrar(c.pedido,c.rotulo);
     const hp=comandoHarpa(q);if(hp)return abrirHarpa(hp,q);
     const bb=comandoBiblia(q);if(bb)return abrirBiblia(bb,q);
