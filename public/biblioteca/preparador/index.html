@@ -3,203 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1729">
 <title>Preparador de Sermões — RADAR</title>
-<style>
-  /* toque no bloco não seleciona texto (evita o popup "pesquisar no Google" do Android) */
-  *{-webkit-touch-callout:none}
-  body{-webkit-user-select:none;user-select:none}
-  input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
-  :root{--branco:#fff;--texto:#1c2230;--navy:#0f3d5c;--teal:#0f6d78;--dourado:#a9791c;--linha:#e4e7ec;--verde:#14804a}
-  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
-  html{font-size:17px}
-  body{margin:0 auto;max-width:860px;background:var(--branco);color:var(--texto);
-    font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.6;
-    padding:14px 13px calc(56px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
-  .top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .btn{margin:0;background:#1c2230;color:#fff;border:none;border-radius:999px;padding:9px 15px;
-    font-size:.9rem;font-weight:700;font-family:inherit;cursor:pointer}
-  .btn.n{background:var(--navy)} .btn.d{background:var(--dourado)} .btn.t{background:var(--teal)}
-  .selo{text-align:center;color:var(--teal);font-size:.8rem;font-weight:800;letter-spacing:3px;text-transform:uppercase}
-  h1{font-family:Georgia,serif;text-align:center;color:var(--navy);font-size:1.9rem;font-weight:800;margin:2px 0 4px}
-  .sub{text-align:center;color:#6b7280;font-size:1rem;margin-bottom:8px}
-  .divisor{height:3px;width:64px;background:var(--dourado);border-radius:3px;margin:0 auto 20px}
-  h2{font-family:Georgia,serif;text-align:center;color:var(--navy);font-size:1.25rem;margin:26px 0 4px}
-  .h2sub{text-align:center;color:#6b7280;font-size:.9rem;margin-bottom:14px}
-  .novo{display:block;width:100%;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;
-    border-radius:16px;padding:16px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:8px}
-  .card{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:14px;margin-bottom:12px;
-    box-shadow:0 2px 10px rgba(15,61,92,.06)}
-  .card .lin{display:flex;gap:12px;align-items:center}
-  .card .ic{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--navy),var(--dourado));
-    display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0}
-  .card .tit{font-family:Georgia,serif;font-weight:800;font-size:1.1rem;color:var(--navy);line-height:1.25}
-  .card .ref{color:var(--dourado);font-weight:800;font-size:.86rem;margin-top:2px}
-  .card .meta{color:#6b7280;font-size:.82rem;margin-top:2px}
-  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-  .acoes button{flex:1 1 auto;min-width:120px;border:none;border-radius:12px;padding:11px 10px;
-    font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer}
-  .a-preparar{background:var(--navy);color:#fff}
-  .a-montar{background:var(--dourado);color:#fff}
-  .a-editar{background:#eef2f4;color:var(--navy);border:1px solid var(--linha)!important}
-  .a-apagar{background:#fdecec;color:#8a1c1c;border:1px solid #f3c9c9!important;flex:0 0 auto;min-width:0}
-  .badge{display:inline-block;background:#e8f5ee;color:var(--verde);border-radius:999px;padding:2px 9px;
-    font-size:.74rem;font-weight:800;margin-top:4px}
-  .vazio{text-align:center;color:#9aa1ad;padding:22px 10px;font-size:.95rem;border:1px dashed var(--linha);border-radius:14px}
-  .caixa{background:#fbf6ea;border:2px solid #ecd9ad;border-radius:14px;padding:13px 15px;margin:18px 0;
-    color:#5c4a1e;font-size:.95rem;text-align:justify}
-  .rodape{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;border-top:1px solid var(--linha);padding-top:14px}
-  .rodape button{flex:1 1 auto;min-width:140px;border:none;border-radius:12px;padding:11px;font-size:.88rem;
-    font-weight:800;font-family:inherit;cursor:pointer;background:#eef2f4;color:var(--navy);border:1px solid var(--linha)!important}
-  .fixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);
-    display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20}
-  .fixo button{flex:1;border:none;border-radius:12px;padding:11px;font-weight:800;font-family:inherit;
-    font-size:.9rem;cursor:pointer;background:var(--navy);color:#fff}
-  .fixo button.sec{background:#eef2f4;color:var(--navy);border:1px solid var(--linha)!important}
-</style>
+<link rel="stylesheet" href="prep.css?v=2">
 </head>
 <body>
 
-  <div class="top">
-    <button class="btn" onclick="location.href='/?mod=manuais'">← Biblioteca</button>
-    <button class="btn n" onclick="location.href='/'">🏠 Início</button>
-    <button class="btn t" id="btShare">🔗 Compartilhar</button>
+<div class="topo">
+  <button class="voltar" onclick="voltar()"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+  <div class="onde">Preparador<br>de sermões</div>
+</div>
+
+<main>
+  <div class="selo">Preparador de sermões</div>
+  <h1>Pregue <em>sem papel</em></h1>
+  <p class="lead">Quebre a mensagem em estações, leve só as palavras-chave para o púlpito e treine até fixar.</p>
+
+  <div class="passos">
+    <div class="passo"><b>1 · MONTAR</b><span>Estações</span><small>palavra-chave, versículo e o ponto</small></div>
+    <div class="passo"><b>2 · PÚLPITO</b><span>Cartão</span><small>só as palavras-chave, letra grande</small></div>
+    <div class="passo"><b>3 · TREINO</b><span>De cabeça</span><small>o que não fixou volta para a fila</small></div>
   </div>
 
-  <div class="selo">✦ Preparador de Sermões ✦</div>
-  <h1>Preparador de Sermões</h1>
-  <div class="sub">Transforme qualquer mensagem em roteiro para pregar sem papel</div>
-  <div class="divisor"></div>
+  <button class="btn ouro" onclick="location.href='editor.html'"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo roteiro</button>
 
-  <div class="caixa">
-    <b>Como funciona:</b> um roteiro é a sua mensagem quebrada em <b>estações</b> — cada estação tem uma
-    âncora (a palavra que puxa o ponto), a referência e o ponto em si. No púlpito você olha só as âncoras;
-    no Treino você prega de cabeça até fixar. Você mesmo monta, edita e apaga seus roteiros aqui — sem depender de ninguém.
-  </div>
+  <div class="sec-t">Meus roteiros <small id="nMeus"></small></div>
+  <div class="lista" id="meus"></div>
 
-  <button class="novo" onclick="location.href='editor.html'">➕ Criar roteiro do zero</button>
+  <div class="sec-t">Prontos para pregar</div>
+  <div class="lista" id="prontos"></div>
 
-  <h2>📋 Meus roteiros</h2>
-  <div class="h2sub">Os que você montou (ficam salvos neste aparelho)</div>
-  <div id="meus"></div>
-
-  <h2>📖 Roteiros prontos</h2>
-  <div class="h2sub">Já montados e conferidos — é só preparar</div>
-  <div id="prontos"></div>
-
-  <h2>🗂️ Mensagens do app</h2>
-  <div class="h2sub">Toque em “Montar roteiro” e o título já vem preenchido</div>
+  <div class="sec-t">Montar de uma mensagem do RADAR <small id="nCat"></small></div>
+  <div class="busca"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Procurar mensagem…" oninput="pintaCatalogo()"></div>
   <div id="catalogo"></div>
+  <button class="btn linha vermais" id="verMais" style="display:none" onclick="mostrarTudo=true;pintaCatalogo()"></button>
 
   <div class="rodape">
-    <button onclick="baixarBackup()">💾 Baixar backup</button>
-    <button onclick="document.getElementById('arq').click()">📂 Restaurar backup</button>
+    <button onclick="baixarBackup()"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Guardar cópia dos meus roteiros</button>
+    <button onclick="document.getElementById('arq').click()"><svg class="i" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>Restaurar cópia</button>
     <input type="file" id="arq" accept=".json,application/json" style="display:none" onchange="restaurar(this)">
   </div>
+</main>
 
-  <div class="fixo">
-    <button class="sec" onclick="location.href='/?mod=manuais'">📚 Biblioteca</button>
-    <button onclick="location.href='/'">🏠 Voltar ao Início</button>
-  </div>
-
-<script src="roteiros.js"></script>
+<script src="roteiros.js?v=2"></script>
 <script>
-var CHAVE='preparador_roteiros';
+var CHAVE='preparador_roteiros', mostrarTudo=false, MSGS=[];
+var IC={
+  pregar:'<svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5"/></svg>',
+  editar:'<svg class="i" viewBox="0 0 24 24"><path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4l4.4-1.3a2 2 0 0 0 .8-.5z"/></svg>',
+  lixo:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>',
+  ler:'<svg class="i" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>',
+  copiar:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',
+  mais:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
 function meus(){ try{ return JSON.parse(localStorage.getItem(CHAVE)||'[]'); }catch(e){ return []; } }
 function salvarTodos(l){ localStorage.setItem(CHAVE, JSON.stringify(l)); }
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function js(s){ return esc(String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")); }
+function voltar(){ if(history.length>1 && document.referrer.indexOf(location.host)>-1) history.back(); else location.href='/'; }
+function plural(n){ return n+' estaç'+(n===1?'ão':'ões'); }
+
+function linha(r, tipo){
+  var n=(r.estacoes||[]).length;
+  var abrir=tipo==='meu' ? "preparar.html?meu="+encodeURIComponent(r.id) : "preparar.html?id="+encodeURIComponent(r.id);
+  var ac=tipo==='meu'
+    ? '<button class="ico" title="Editar" onclick="location.href=\'editor.html?id='+encodeURIComponent(r.id)+'\'">'+IC.editar+'</button>'
+     +'<button class="ico del" title="Apagar" onclick="apagar(\''+js(r.id)+'\')">'+IC.lixo+'</button>'
+    : (r.ler?'<button class="ico" title="Ler a mensagem" onclick="location.href=\''+js(r.ler)+'\'">'+IC.ler+'</button>':'')
+     +'<button class="ico" title="Copiar para meus roteiros" onclick="copiarPronto(\''+js(r.id)+'\')">'+IC.copiar+'</button>';
+  return '<div class="rot">'
+    +'<div class="bola">'+esc(r.emoji||'📖')+'</div>'
+    +'<div class="c" onclick="location.href=\''+abrir+'\'"><div class="t">'+esc(r.titulo)+'</div>'
+    +'<div class="r">'+esc(r.ref||'')+'</div><div class="m">'+plural(n)+'</div></div>'
+    +'<div class="ac">'+ac+'<button class="ico pregar" onclick="location.href=\''+abrir+'\'">'+IC.pregar+'Pregar</button></div>'
+    +'</div>';
+}
 
 function pintaMeus(){
-  var l=meus(), box=document.getElementById('meus');
-  if(!l.length){
-    box.innerHTML='<div class="vazio">Você ainda não montou nenhum roteiro.<br>Toque em <b>“Criar roteiro do zero”</b> ou escolha uma mensagem do app lá embaixo.</div>';
-    return;
-  }
-  box.innerHTML=l.map(function(r){
-    var n=(r.estacoes||[]).length;
-    return '<div class="card">'
-      +'<div class="lin"><div class="ic">'+esc(r.emoji||'📝')+'</div>'
-      +'<div><div class="tit">'+esc(r.titulo)+'</div>'
-      +'<div class="ref">'+esc(r.ref||'')+'</div>'
-      +'<div class="badge">'+n+' estaç'+(n===1?'ão':'ões')+'</div></div></div>'
-      +'<div class="acoes">'
-      +'<button class="a-preparar" onclick="location.href=\'preparar.html?meu='+encodeURIComponent(r.id)+'\'">🎤 Preparar</button>'
-      +'<button class="a-editar" onclick="location.href=\'editor.html?id='+encodeURIComponent(r.id)+'\'">✏️ Editar</button>'
-      +'<button class="a-apagar" onclick="apagar(\''+esc(r.id)+'\')">🗑️</button>'
-      +'</div></div>';
-  }).join('');
+  var l=meus();
+  document.getElementById('nMeus').textContent=l.length?'salvos neste aparelho':'';
+  document.getElementById('meus').innerHTML = l.length
+    ? l.map(function(r){ return linha(r,'meu'); }).join('')
+    : '<div class="vazio">Nenhum roteiro seu ainda. Toque em <b>Novo roteiro</b> ou escolha uma mensagem lá embaixo.</div>';
 }
-
 function pintaProntos(){
-  document.getElementById('prontos').innerHTML=(window.ROTEIROS_PRONTOS||[]).map(function(r){
-    var n=(r.estacoes||[]).length;
-    return '<div class="card">'
-      +'<div class="lin"><div class="ic">'+esc(r.emoji||'📖')+'</div>'
-      +'<div><div class="tit">'+esc(r.titulo)+'</div>'
-      +'<div class="ref">'+esc(r.ref||'')+'</div>'
-      +'<div class="badge">'+n+' estações · pronto</div></div></div>'
-      +'<div class="acoes">'
-      +'<button class="a-preparar" onclick="location.href=\'preparar.html?id='+encodeURIComponent(r.id)+'\'">🎤 Preparar</button>'
-      +(r.ler?'<button class="a-editar" onclick="location.href=\''+r.ler+'\'">📖 Ler a mensagem</button>':'')
-      +'<button class="a-editar" onclick="copiarPronto(\''+esc(r.id)+'\')">📄 Copiar p/ meus</button>'
-      +'</div></div>';
-  }).join('');
+  document.getElementById('prontos').innerHTML=(window.ROTEIROS_PRONTOS||[]).map(function(r){ return linha(r,'pronto'); }).join('');
 }
 
+/* mensagens: a lista viva de /biblioteca/mensagens/ + os sermões antigos do roteiros.js */
+function sem(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 function pintaCatalogo(){
   var jaTem={};
-  (window.ROTEIROS_PRONTOS||[]).forEach(function(r){ jaTem[r.titulo]=1; });
-  meus().forEach(function(r){ jaTem[r.titulo]=1; });
-  var faltam=(window.CATALOGO_APP||[]).filter(function(c){ return !jaTem[c.titulo]; });
-  var box=document.getElementById('catalogo');
-  if(!faltam.length){
-    box.innerHTML='<div class="vazio">Todas as mensagens do app já têm roteiro. 🎉</div>';
-    return;
-  }
-  box.innerHTML=faltam.map(function(c){
-    var q='novo=1&titulo='+encodeURIComponent(c.titulo)+'&ref='+encodeURIComponent(c.ref)
-         +'&emoji='+encodeURIComponent(c.emoji)+'&ler='+encodeURIComponent(c.ler);
-    return '<div class="card">'
-      +'<div class="lin"><div class="ic">'+esc(c.emoji)+'</div>'
-      +'<div><div class="tit">'+esc(c.titulo)+'</div>'
-      +'<div class="ref">'+esc(c.ref)+'</div>'
-      +'<div class="meta">sem roteiro ainda</div></div></div>'
-      +'<div class="acoes">'
-      +'<button class="a-montar" onclick="location.href=\'editor.html?'+q+'\'">✏️ Montar roteiro</button>'
-      +'<button class="a-editar" onclick="location.href=\''+c.ler+'\'">📖 Ler</button>'
-      +'</div></div>';
-  }).join('');
+  (window.ROTEIROS_PRONTOS||[]).forEach(function(r){ jaTem[sem(r.titulo)]=1; });
+  meus().forEach(function(r){ jaTem[sem(r.titulo)]=1; });
+  var vistos={}, todas=[];
+  MSGS.concat(window.CATALOGO_APP||[]).forEach(function(c){
+    var k=sem(c.titulo); if(!k||vistos[k]||jaTem[k]) return; vistos[k]=1; todas.push(c);
+  });
+  var q=sem(document.getElementById('q').value.trim());
+  var lista=q ? todas.filter(function(c){ return sem(c.titulo+' '+c.ref).indexOf(q)>-1; }) : todas;
+  document.getElementById('nCat').textContent=todas.length+' mensagens';
+  var mostrar=(q||mostrarTudo)?lista:lista.slice(0,6);
+  document.getElementById('catalogo').innerHTML = mostrar.length ? mostrar.map(function(c){
+    var url='editor.html?novo=1&titulo='+encodeURIComponent(c.titulo)+'&ref='+encodeURIComponent(c.ref||'')
+           +'&emoji='+encodeURIComponent(c.emoji||'📝')+'&ler='+encodeURIComponent(c.ler||'');
+    return '<button class="msg" onclick="location.href=\''+js(url)+'\'"><div class="c"><div class="t">'+esc(c.titulo)+'</div>'
+      +'<div class="r">'+esc(c.ref||'')+'</div></div><span class="mais">'+IC.mais+'Montar</span></button>';
+  }).join('') : '<div class="vazio">Nenhuma mensagem encontrada.</div>';
+  var vm=document.getElementById('verMais');
+  if(!q && !mostrarTudo && lista.length>6){ vm.style.display=''; vm.textContent='Ver todas as '+lista.length+' mensagens'; }
+  else vm.style.display='none';
+}
+function carregarMensagens(){
+  fetch('/biblioteca/mensagens/').then(function(r){ return r.text(); }).then(function(h){
+    var i=h.indexOf('var MENSAGENS = ['); if(i<0) return;
+    var j=h.indexOf('\n  ];',i); if(j<0) return;
+    var arr=(new Function('return '+h.slice(i+16,j+4)))();
+    MSGS=arr.filter(function(m){ return m&&m.titulo; }).map(function(m){
+      return {titulo:m.titulo, ref:m.ref, emoji:m.emoji, ler:m.url||('/biblioteca/mensagens/'+m.arquivo)};
+    });
+    pintaCatalogo();
+  }).catch(function(){});
 }
 
 function apagar(id){
   var l=meus(), r=l.filter(function(x){return x.id===id;})[0];
   if(!r) return;
-  if(!confirm('Apagar o roteiro “'+r.titulo+'”? Isso não apaga a mensagem, só o roteiro.')) return;
+  if(!confirm('Apagar o roteiro “'+r.titulo+'”? A mensagem continua no RADAR; só o roteiro sai.')) return;
   salvarTodos(l.filter(function(x){return x.id!==id;}));
   pintaMeus(); pintaCatalogo();
 }
-
 function copiarPronto(id){
   var base=(window.ROTEIROS_PRONTOS||[]).filter(function(r){return r.id===id;})[0];
   if(!base) return;
-  var l=meus();
-  var novo=JSON.parse(JSON.stringify(base));
-  novo.id='r'+Date.now();
-  novo.titulo=base.titulo+' (minha versão)';
+  var l=meus(), novo=JSON.parse(JSON.stringify(base));
+  novo.id='r'+Date.now(); novo.titulo=base.titulo+' (minha versão)';
   l.unshift(novo); salvarTodos(l);
-  pintaMeus(); pintaCatalogo();
-  alert('Copiado para “Meus roteiros”. Agora é só editar do seu jeito.');
+  location.href='editor.html?id='+encodeURIComponent(novo.id);
 }
-
 function baixarBackup(){
   var dados=JSON.stringify({app:'RADAR-preparador',versao:1,roteiros:meus()},null,2);
-  var b=new Blob([dados],{type:'application/json'});
   var a=document.createElement('a');
-  a.href=URL.createObjectURL(b);
+  a.href=URL.createObjectURL(new Blob([dados],{type:'application/json'}));
   a.download='meus-roteiros-radar.json';
   document.body.appendChild(a); a.click(); a.remove();
 }
-
 function restaurar(input){
   var f=input.files&&input.files[0]; if(!f) return;
   var fr=new FileReader();
@@ -207,34 +157,23 @@ function restaurar(input){
     try{
       var d=JSON.parse(fr.result);
       var vindos=(d&&d.roteiros)||(Array.isArray(d)?d:null);
-      if(!vindos) throw new Error('arquivo sem roteiros');
-      // UNIÃO: nunca apaga o que já existe
-      var l=meus(), porId={};
+      if(!vindos) throw new Error('sem roteiros');
+      var l=meus(), porId={}, add=0;           // UNIÃO: nunca apaga o que já existe
       l.forEach(function(r){ porId[r.id]=1; });
-      var add=0;
       vindos.forEach(function(r){
         if(!r||!r.titulo) return;
-        if(porId[r.id]){ r.id='r'+Date.now()+Math.floor(Math.random()*999); }
+        if(porId[r.id]) r.id='r'+Date.now()+Math.floor(Math.random()*999);
         l.push(r); add++;
       });
       salvarTodos(l); pintaMeus(); pintaCatalogo();
-      alert('Restaurado! '+add+' roteiro(s) adicionados. Nada foi apagado.');
-    }catch(e){ alert('Não consegui ler esse arquivo. Use o backup baixado por aqui.'); }
+      alert('Restaurado: '+add+' roteiro(s) adicionados. Nada foi apagado.');
+    }catch(e){ alert('Não consegui ler esse arquivo. Use a cópia guardada por aqui.'); }
     input.value='';
   };
   fr.readAsText(f);
 }
 
-document.getElementById('btShare').onclick=function(){
-  var d={title:'Preparador de Sermões — RADAR',
-         text:'Monte o roteiro da sua mensagem e pregue sem papel:',
-         url:location.origin+'/biblioteca/preparador/'};
-  if(navigator.share){ navigator.share(d).catch(function(){}); }
-  else if(navigator.clipboard){ navigator.clipboard.writeText(d.url); alert('Link copiado!'); }
-  else { prompt('Copie o link:', d.url); }
-};
-
-pintaMeus(); pintaProntos(); pintaCatalogo();
+pintaMeus(); pintaProntos(); pintaCatalogo(); carregarMensagens();
 </script>
 </body>
 </html>
