@@ -25,6 +25,12 @@ h1{margin:0;font:700 clamp(22px,4.2vw,40px)/1 Orbitron,sans-serif;letter-spacing
 .dot.ouv{background:var(--err);box-shadow:0 0 12px var(--err)}
 .palco{position:relative}
 .palco canvas{position:absolute;inset:0;width:100%;height:100%}
+/* ROSTO DO JARVIS (07/12/2026): vídeo parado / falando dentro do anel */
+.avatar{position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none;background:#071426 url(/jarvis/avatar/rosto.jpg) center/cover;box-shadow:0 0 42px rgba(76,201,255,.38)}
+.avatar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .28s ease}
+.avatar #avFala{opacity:0}.avatar.fala #avFala{opacity:1}
+.avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(76,201,255,.6),inset 0 0 30px 8px rgba(7,20,38,.9)}
+.avatar.pensa::after{box-shadow:inset 0 0 0 2px rgba(255,206,110,.75),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .leg{margin:0 clamp(14px,4vw,48px);padding:12px 18px;min-height:96px;max-height:30vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:rgba(3,14,32,.72);backdrop-filter:blur(6px);
  font-size:clamp(19px,2.4vw,26px);line-height:1.4;position:relative;z-index:2}
 .leg{min-height:64px;max-height:22vh}
@@ -189,12 +195,14 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="pessoas">Pessoas da igreja</button>
   <button type="button" id="missoes">Central de missões</button>
   <button type="button" id="tarefasM">Tarefas</button>
+  <button type="button" id="rostoBt">Rosto do Jarvis: ligado</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
 <div class="saud"><div class="sx"><h2 id="saudT">Olá, Elias</h2><p id="saudS">Pronto para ajudar.</p></div>
   <button type="button" class="clima" id="climaCard" aria-label="Previsão do tempo"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 8 19z" stroke="#bfe6ff"/></svg><b id="climaT">--°</b><small id="climaC">toque para ver o tempo</small></button></div>
 <div class="palco"><canvas id="cv"></canvas>
+  <div class="avatar" id="avatar" hidden aria-hidden="true"><video id="avIdle" muted loop playsinline preload="auto"></video><video id="avFala" muted loop playsinline preload="auto"></video></div>
   <button type="button" class="tile t1" id="tAgenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2"/></svg><b>Agenda<br>do dia</b></button>
   <button type="button" class="tile t2" id="tMsg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><b>Mensagens</b></button>
   <button type="button" class="tile t3" id="tProj"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><b>Projetos</b></button>
@@ -286,13 +294,14 @@ let W=0,H=0,P=[],pulso=0,alvoPulso=0,atual='JARVIS';
 // ANIMAÇÃO (07/12/2026): modoVis diz o estado (parado · ouvindo · pensando · falando). Na voz grave o AnalyserNode
 // mede a amplitude real do áudio; na voz do tablet (sem áudio analisável) usa um envelope pelos eventos de palavra.
 let modoVis='parado',nivelVoz=0,envTab=0,analisador=null,dadosOnda=null,fonteAnalisada=false;
-function setModo(m){modoVis=m}
+function setModo(m){modoVis=m;rostoModo(m)}
 function tam(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(()=>{tam();formar(atual)}).observe(cv);
 const N=innerWidth<700?900:1500;
 for(let i=0;i<N;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,tx:null,ty:null,vx:0,vy:0,a:Math.random()*6.28,r:Math.random()*1.4+.6});
 function formar(pal){
   atual=pal;if(!W||!H)return;
+  if(avOn){P.forEach(p=>{p.tx=null});return}
   const o=document.createElement('canvas'),c=o.getContext('2d');o.width=W;o.height=H;
   const fs=Math.min(H*.3,(Math.min(W,H)*.36*1.55)/(Math.max(4,pal.length)*.8)); // cabe dentro do anel (a central tem atalhos dos lados)
   c.font=`700 ${fs}px Orbitron, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(pal,W/2,H/2);
@@ -1413,6 +1422,31 @@ $('novid').onclick=()=>{liberarAudio();if(liberado)abrirNovidades()};
 $('pessoas').onclick=()=>{$('menu').hidden=true;if(liberado)abrirPessoas()};
 $('missoes').onclick=()=>{$('menu').hidden=true;if(liberado)abrirMissoes()};
 $('tarefasM').onclick=()=>{$('menu').hidden=true;if(liberado)abrirTarefas()};
+/* ================= ROSTO DO JARVIS (07/12/2026) ================= */
+// Rosto próprio do Jarvis (pessoa fictícia, gerada por IA). Dois vídeos em laço: parado (pisca e respira)
+// e falando. Troca pelo estado da voz (setModo). Pode desligar no menu: volta o núcleo de partículas.
+var avOn=false;
+function rostoLigado(){try{return localStorage.getItem('jarvis_avatar_v1')!=='0'}catch(e){return true}}
+function ajustarAvatar(){const a=$('avatar');if(!a)return;const d=Math.round(Math.min(cv.clientWidth,cv.clientHeight)*.36*2*.9);a.style.width=a.style.height=d+'px'}
+let avFonte=false;
+function aplicarAvatar(){
+  avOn=rostoLigado();const a=$('avatar'),vi=$('avIdle'),vf=$('avFala');
+  a.hidden=!avOn;$('rostoBt').textContent='Rosto do Jarvis: '+(avOn?'ligado':'desligado');$('rostoBt').classList.toggle('off',!avOn);
+  if(avOn){if(!avFonte){avFonte=true;vi.src='/jarvis/avatar/parado.mp4';vf.src='/jarvis/avatar/falando.mp4'}ajustarAvatar();vi.play().catch(()=>{});rostoModo(modoVis)}
+  else{vi.pause();vf.pause()}
+  formar(atual);
+}
+function rostoModo(m){
+  if(!avOn)return;const a=$('avatar'),vi=$('avIdle'),vf=$('avFala');if(!a)return;
+  const f=m==='falando';a.classList.toggle('pensa',m==='pensando');
+  if(f){if(!a.classList.contains('fala')){try{vf.currentTime=0}catch(e){}vf.play().catch(()=>{})}a.classList.add('fala')}
+  else{a.classList.remove('fala');vi.play().catch(()=>{});setTimeout(()=>{if(modoVis!=='falando')vf.pause()},350)}
+}
+new ResizeObserver(ajustarAvatar).observe(cv);
+$('rostoBt').onclick=()=>{try{localStorage.setItem('jarvis_avatar_v1',rostoLigado()?'0':'1')}catch(e){}aplicarAvatar()};
+document.addEventListener('visibilitychange',()=>{if(!avOn)return;if(document.hidden){$('avIdle').pause();$('avFala').pause()}else rostoModo(modoVis)});
+aplicarAvatar();
+
 $('som').onclick=()=>{liberarAudio();somOn=!somOn;somDeFundo(somOn);$('som').textContent='Som de fundo: '+(somOn?'ligado':'desligado');$('som').classList.toggle('off',!somOn)};
 try{const v=localStorage.getItem('jarvis_voz');if(v)$('voz').value=v}catch(e){}
 $('voz').onchange=()=>{try{localStorage.setItem('jarvis_voz',$('voz').value)}catch(e){}};
