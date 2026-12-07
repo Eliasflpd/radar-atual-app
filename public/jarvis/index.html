@@ -33,6 +33,7 @@ h1{margin:0;font:700 clamp(22px,4.2vw,40px)/1 Orbitron,sans-serif;letter-spacing
 /* balão do comentário solto (humor), embaixo do rosto */
 .balao{position:absolute;left:50%;bottom:0;transform:translateX(-50%) translateY(6px);max-width:min(78%,460px);z-index:3;pointer-events:none;background:rgba(3,14,32,.9);border:1px solid rgba(76,201,255,.55);border-radius:16px;padding:8px 14px;font:600 16px/1.35 Rajdhani,sans-serif;color:#e8f6ff;text-align:center;opacity:0;transition:opacity .35s ease,transform .35s ease;box-shadow:0 0 18px rgba(76,201,255,.25)}
 .balao.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.selo-culto{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(255,206,110,.16);border:1px solid rgba(255,206,110,.7);color:#ffe2a8;font:700 14px/1 Rajdhani,sans-serif;letter-spacing:.06em;padding:7px 14px;border-radius:999px;pointer-events:none}
 .avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(76,201,255,.6),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .avatar.pensa::after{box-shadow:inset 0 0 0 2px rgba(255,206,110,.75),inset 0 0 30px 8px rgba(7,20,38,.9)}
 .leg{margin:0 clamp(14px,4vw,48px);padding:12px 18px;min-height:96px;max-height:30vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:rgba(3,14,32,.72);backdrop-filter:blur(6px);
@@ -202,6 +203,8 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="rostoBt">Rosto: Jarvis</button>
   <button type="button" id="comentBt">Comentários em voz: desligado</button>
   <button type="button" id="liveBt">Voz ao vivo: ligada</button>
+  <button type="button" id="cultoBt">Modo Culto: automático</button>
+  <button type="button" id="memBt">O que você sabe sobre mim</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
@@ -1421,7 +1424,7 @@ function novaFila(leg=false){
 // frases curtas (a 1ª sai sozinha, rápido); o resto em blocos de ~1 a 2 frases
 function frasesDe(t){return (String(t).match(/[^.!?…]+[.!?…]+["”»)]?(\s+|$)|[^.!?…]+$/g)||[t]).map(s=>s.trim()).filter(Boolean)}
 async function falar(t,{rapido=false}={}){
-  if(!t)return;const f=novaFila();let bloco='';
+  if(!t)return;if(emCulto())return;const f=novaFila();let bloco='';
   for(const s of frasesDe(t)){bloco=bloco?bloco+' '+s:s;if(bloco.length>=90){f.empurrar(bloco);bloco=''}}
   if(bloco)f.empurrar(bloco);f.fechar();await f.fim;
 }
@@ -1556,7 +1559,7 @@ function tocarHumor(k){
   if(parado>60&&(Math.random()<.55||k==='boceja')){
     const fr=sorteia(FRASES[tp][k]);
     setTimeout(()=>{if(!humorTocando&&modoVis!=='parado')return;balao(fr);
-      const h=new Date().getHours();if(comentVozLigado()&&h>=7&&h<22&&modoVis==='parado'){falaHumor=true;Promise.resolve(falar(fr,{rapido:true})).finally(()=>{falaHumor=false})}},1400);
+      const h=new Date().getHours();if(comentVozLigado()&&!emCulto()&&h>=7&&h<22&&modoVis==='parado'){falaHumor=true;Promise.resolve(falar(fr,{rapido:true})).finally(()=>{falaHumor=false})}},1400);
   }
 }
 setInterval(()=>{
@@ -1669,12 +1672,13 @@ function calarLive(){for(const x of L.fontes){try{x.onended=null;x.stop()}catch(
 let legLiveT=0;function legendaLive(){clearTimeout(legLiveT);legLiveT=setTimeout(()=>legenda(L.ia.trim()||'…',L.eu.trim()),90)}
 async function pedirTokenLive(){
   const contexto=[ctxCentral(),pessoasCtx(),typeof ctxTexto==='string'?ctxTexto:''].filter(Boolean).join('\n').slice(0,3800);
-  const r=await fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'live_token',persona:rostoTipo()==='f'?'kara':'jarvis',memoria:lerMem(),contexto,hoje:hojeISO(),handle:L.handle||undefined,retomando:!!L.handle,modelo:L.modelo})});
+  const r=await fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'live_token',persona:rostoTipo()==='f'?'kara':'jarvis',memoria:(lerMem()+'\n'+(await memLongaTxt())).trim(),contexto,hoje:hojeISO(),handle:L.handle||undefined,retomando:!!L.handle,modelo:L.modelo})});
   if(r.status===401){naoAutorizado();throw new Error('401')}
   const j=await r.json().catch(()=>null);if(!j||!j.ok)throw new Error((j&&j.erro)||'token');return j;
 }
 async function abrirLive(primeiro){
   if(L.ativo||L.abrindo||!liberado)return;
+  if(emCulto()){legenda('Modo Culto: fico em silêncio, Elias. Digite a pergunta que eu respondo por escrito. Para sair, diga ou digite: sair do modo culto.');return}
   liberarAudio();calar();L.abrindo=true;liveOcupado=true;L.porDespedida=false;L.eu='';L.ia='';L.iaFim=false;
   if(sessao){try{sessao.rec.abort()}catch(e){}sessao=null}
   estado('Conectando…','on');setModo('pensando');$('mic').classList.add('on');
@@ -1756,7 +1760,9 @@ const FERR_LIVE_TAB={
   async mandar_missao_pc(a){const pd=String(a.pedido||'').trim();if(!pd)return {erro:'pedido vazio'};const j=await misApi({acao:'criar',pedido:pd});acompanharMissao(j.missao.id);
     let pc=true;try{const l=await misApi({acao:'lista'});pc=!!pontePerto(l.ponte_visto_em)}catch(e){}setUltima('Mandou a missão #'+j.missao.id+' para o PC');return {ok:true,id:j.missao.id,pc_ligado:pc}},
   async ver_missoes(){const j=await misApi({acao:'lista'});return {pc_ligado:!!pontePerto(j.ponte_visto_em),missoes:(j.missoes||[]).slice(0,6).map(m=>({id:m.id,status:m.status,etapa:m.etapa||'',pedido:String(m.pedido||'').slice(0,120),resumo:String(m.resumo||'').slice(0,200)}))}},
-  guardar_memoria(a){const f=String(a.fato||'').replace(/\s+/g,' ').trim().slice(0,200);if(!f)return {erro:'vazio'};let m=lerMem();m=(m?m+' | ':'')+f;if(m.length>1200)m=m.slice(m.length-1200);gravarMem(m);return {ok:true}},
+  async guardar_memoria(a){const f=String(a.fato||'').replace(/\s+/g,' ').trim().slice(0,300);if(!f)return {erro:'vazio'};const r=await memApi({acao:'guardar',texto:f,tipo:a.tipo||'fato'});memLongaT=0;return r&&r.ok?{ok:true}:{erro:(r&&r.erro)||'não consegui guardar'}},
+  async esquecer_memoria(a){const r=await memApi({acao:'esquecer',q:String(a.assunto||'')});memLongaT=0;return r&&r.ok?{ok:true,apagados:r.apagados}:{erro:(r&&r.erro)||'não consegui'}},
+  modo_culto(a){ligarCulto(!!a.ligar,true);return {ok:true,_depois:()=>{if(a.ligar)setTimeout(()=>fecharLive('culto'),4500)}}},
   pensar_a_fundo(a){return liveServ('pensar_a_fundo',a)},
   pesquisar_agora(a){return liveServ('pesquisar_agora',a)},
   trocar_rosto(a){const tp=a.quem==='kara'?'f':a.quem==='desligado'?'0':'m';
@@ -1787,6 +1793,58 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOcupad
 function pintarLiveBt(){const on=liveLigado();$('liveBt').textContent='Voz ao vivo: '+(on?'ligada':'desligada');$('liveBt').classList.toggle('off',!on)}
 $('liveBt').onclick=()=>{try{localStorage.setItem(LIVE_KEY,liveLigado()?'0':'1')}catch(e){}if(!liveLigado()&&liveOcupado)fecharLive('menu');pintarLiveBt()};
 pintarLiveBt();
+
+/* ================= MEMÓRIA LONGA (07/12/2026) ================= */
+// Os fatos ficam no banco do RADAR (/api/dados?fn=jarvis-memoria). A conversa ao vivo abre já sabendo;
+// o Elias vê e apaga tudo em "O que você sabe sobre mim".
+let memLongaCache='',memLongaT=0;
+async function memApi(corpo){try{const r=await fetch('/api/dados?fn=jarvis-memoria',{method:'POST',headers:CAB(),body:JSON.stringify(corpo)});if(r.status===401){naoAutorizado();return null}return await r.json()}catch(e){return null}}
+async function memLongaTxt(){
+  if(Date.now()-memLongaT<60000)return memLongaCache;
+  const j=await memApi({acao:'lista'});
+  if(j&&j.ok){memLongaT=Date.now();let t='';for(const f of j.fatos){const l='- '+(f.tipo!=='fato'?'('+f.tipo+') ':'')+f.texto+'\n';if((t+l).length>3000)break;t+=l}memLongaCache=t.trim()}
+  return memLongaCache;
+}
+async function abrirMemoria(){
+  const box=document.createElement('div');box.className='cad';box.innerHTML='<h3>O que eu sei sobre você</h3><p class="cadd">Buscando…</p>';abrirPainel('Memória',box);
+  const j=await memApi({acao:'lista'});box.textContent='';
+  const h=document.createElement('h3');h.textContent='O que '+(rostoTipo()==='f'?'a Kara':'o Jarvis')+' sabe sobre você';box.appendChild(h);
+  const p=document.createElement('p');p.className='cadd';p.textContent='Fica guardado no servidor do RADAR, só para você. Toque em "Esquecer" para apagar de vez. Por voz: "Jarvis, guarda que…" ou "esquece…".';box.appendChild(p);
+  if(!j||!j.ok){const e=document.createElement('p');e.className='cadd';e.textContent='Não consegui abrir a memória agora.';box.appendChild(e);return}
+  if(!j.fatos.length){const e=document.createElement('p');e.className='cadd';e.textContent='Ainda não guardei nada. Conte algo e diga "guarda isso".';box.appendChild(e)}
+  for(const f of j.fatos){const d=document.createElement('div');d.className='cadit';const b=document.createElement('b');b.textContent=f.texto;d.appendChild(b);
+    const q=document.createElement('p');q.textContent=(f.tipo!=='fato'?f.tipo+' · ':'')+'guardado em '+f.quando;d.appendChild(q);
+    const bb=document.createElement('div');bb.className='cadb';bb.appendChild(botao('Esquecer',async()=>{await memApi({acao:'esquecer',id:f.id});memLongaT=0;abrirMemoria()}));d.appendChild(bb);box.appendChild(d)}
+}
+$('memBt').onclick=()=>{$('menu').hidden=true;if(liberado)abrirMemoria()};
+setTimeout(()=>{if(liberado)memLongaTxt()},4000);
+
+/* ================= MODO CULTO (07/12/2026) ================= */
+// Silêncio total nos horários de culto: nada de voz (nem comentário, nem aviso de missão, nem conversa ao vivo);
+// as respostas aparecem só por escrito. Automático nos horários abaixo, ou por voz/menu ("modo culto",
+// "sair do modo culto"). Ligado na mão dura 3 horas; desligado na mão vale até o fim daquele culto.
+const CULTOS=[{d:0,a:'09:00',b:'11:45'},{d:0,a:'18:30',b:'21:45'}]; // domingo: EBD e culto da noite
+function cultoCfg(){try{return JSON.parse(localStorage.getItem('jarvis_culto_v1')||'{}')}catch(e){return {}}}
+function cultoNoHorario(){const n=new Date(),hm=n.toTimeString().slice(0,5);return CULTOS.some(c=>c.d===n.getDay()&&hm>=c.a&&hm<c.b)}
+function emCulto(){const c=cultoCfg(),t=Date.now();if(c.ligadoAte>t)return true;if(c.desligadoAte>t)return false;return cultoNoHorario()}
+function ligarCulto(on,porVoz){
+  const c={};if(on)c.ligadoAte=Date.now()+3*3600e3;else c.desligadoAte=cultoNoHorario()?Date.now()+4*3600e3:0;
+  try{localStorage.setItem('jarvis_culto_v1',JSON.stringify(c))}catch(e){}
+  if(on){calar();legenda('Modo Culto ligado, Elias. Fico em silêncio e respondo só por escrito. Para sair: "sair do modo culto".')}
+  else legenda('Modo Culto desligado. Voltei a falar, Elias.');
+  pintarCulto();
+}
+function pintarCulto(){
+  const on=emCulto(),c=cultoCfg(),t=Date.now();
+  $('cultoBt').textContent='Modo Culto: '+(c.ligadoAte>t?'ligado':c.desligadoAte>t?'desligado agora':on?'ligado (horário de culto)':'automático');
+  let selo=document.getElementById('seloCulto');
+  if(on&&!selo){selo=document.createElement('div');selo.id='seloCulto';selo.className='selo-culto';selo.textContent='MODO CULTO · SÓ TEXTO';document.body.appendChild(selo)}
+  if(!on&&selo)selo.remove();
+  if(on&&liveOcupado)fecharLive('culto');
+}
+$('cultoBt').onclick=()=>{ligarCulto(!emCulto())};
+setInterval(pintarCulto,30000);pintarCulto();
+function comandoCulto(q){const n=norm2(q);if(!/\bmodo culto\b|\bmodo silencio(so)?\b/.test(n))return null;return /\b(sai\w*|deslig\w*|termin\w*|acab\w*|fim)\b/.test(n)?'off':'on'}
 async function mudarRostoFala(tp,q){
   calar();ctrl&&ctrl.abort();
   const ja=rostoTipo()===tp;trocarRosto(tp);
@@ -1822,6 +1880,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     if(/\b(olha isso|olhe isso|olha essa|olhe essa|olha aqui|o que e isso|o que e esse|o que e essa|le essa|le isso|ve isso|le essa pagina)\b/.test(norm2(q)))return abrirVisao(q);
     const mc=norm2(q).match(/\bminha cidade (?:e|eh) (.{2,40})$/);
     if(mc)return salvarCidade(q.replace(/^.*?minha cidade\s+(?:é|e|eh)\s*/i,'').trim()||mc[1]);
+    const mc2=comandoCulto(q);if(mc2){ligarCulto(mc2==='on',true);return}
     const rr=comandoRosto(q);if(rr)return mudarRostoFala(rr,q);
     if(comandoGestor(q))return abrirInadimplentes(q);
     const c=comandoContar(q);if(c)return narrar(c.pedido,c.rotulo);
@@ -1844,7 +1903,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
   let fila=null;
   if(ctxPronto)await Promise.race([ctxPronto,espera(1500)]);
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',persona:rostoTipo()==='f'?'kara':'jarvis',stream:true,pergunta:q,hoje:hojeISO(),historico:hist.slice(-16),memoria:lerMem(),contexto:[ctxTexto,pessoasCtx(),extra].filter(Boolean).join('\n')})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',persona:rostoTipo()==='f'?'kara':'jarvis',stream:true,pergunta:q,hoje:hojeISO(),historico:hist.slice(-16),memoria:lerMem(),contexto:[ctxTexto,pessoasCtx(),extra,memLongaCache?'MEMÓRIA LONGA (o que você já sabe dele):\n'+memLongaCache:''].filter(Boolean).join('\n')})});
     if(r.status===401){naoAutorizado();return}
     if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
     const rd=r.body.getReader(),dec=new TextDecoder();

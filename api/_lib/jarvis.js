@@ -339,7 +339,9 @@ FERRAMENTAS (use em vez de adivinhar; nunca invente o resultado delas):
 - anotar_tarefa / ver_tarefas: tarefas e lembretes dele (converta "amanhã às 9h" para data e hora).
 - mandar_missao_pc: tarefas que precisam do computador dele (arquivos, apresentações, e-mails, agenda, pesquisa longa, programação). ANTES de chamar, repita o pedido numa frase e pergunte se pode mandar; só chame depois do "sim".
 - ver_missoes: como estão as missões no PC.
-- guardar_memoria: quando ele contar algo que vale lembrar (preferência, pessoa, projeto, promessa, onde pararam no estudo). Nunca guarde senha, número de cartão ou documento.
+- guardar_memoria: quando ele contar algo que vale lembrar (preferência, pessoa, projeto, promessa, onde pararam no estudo), guarde na hora, sem perguntar, e diga só "anotado". Nunca guarde senha, número de cartão ou documento.
+- esquecer_memoria: quando ele pedir para você esquecer algo.
+- modo_culto: quando ele disser que vai começar o culto, a oração ou a reunião (ligar), ou que acabou (desligar). No Modo Culto você fica em silêncio total e só responde por escrito.
 - pensar_a_fundo: pergunta difícil de teologia, estudo, pregação, exegese ou decisão importante. Diga "deixa eu pensar um instante" e use; depois fale a resposta com suas palavras, curta.
 - pesquisar_agora: notícias e qualquer fato de hoje (tempo, jogo, cotação, acontecimento). Diga a fonte.
 - trocar_rosto: quando ele pedir para falar com a Kara ou com o Jarvis (ou desligar o rosto). A conversa recomeça na outra voz.
@@ -353,7 +355,9 @@ const FERR_LIVE = [{ functionDeclarations: [
   { name: 'ver_tarefas', description: 'Lista as tarefas pendentes do Elias.', parameters: { type: 'OBJECT', properties: {} } },
   { name: 'mandar_missao_pc', description: 'Manda uma missão para o computador do Elias (um agente executa lá). Só depois de ele confirmar.', parameters: { type: 'OBJECT', properties: { pedido: { type: 'STRING', description: 'O pedido completo e claro, em português' } }, required: ['pedido'] } },
   { name: 'ver_missoes', description: 'Mostra como estão as missões no PC (fila, fazendo, feitas).', parameters: { type: 'OBJECT', properties: {} } },
-  { name: 'guardar_memoria', description: 'Guarda um fato importante para lembrar nas próximas conversas.', parameters: { type: 'OBJECT', properties: { fato: { type: 'STRING' } }, required: ['fato'] } },
+  { name: 'guardar_memoria', description: 'Guarda um fato importante para lembrar nas próximas conversas (fica no servidor).', parameters: { type: 'OBJECT', properties: { fato: { type: 'STRING' }, tipo: { type: 'STRING', enum: ['fato', 'pessoa', 'projeto', 'preferencia', 'estudo', 'promessa'] } }, required: ['fato'] } },
+  { name: 'esquecer_memoria', description: 'Apaga da memória o que ele pediu para esquecer.', parameters: { type: 'OBJECT', properties: { assunto: { type: 'STRING', description: 'Palavra ou trecho do que esquecer' } }, required: ['assunto'] } },
+  { name: 'modo_culto', description: 'Liga ou desliga o Modo Culto (silêncio total, só texto).', parameters: { type: 'OBJECT', properties: { ligar: { type: 'BOOLEAN' } }, required: ['ligar'] } },
   { name: 'pensar_a_fundo', description: 'Pede ao cérebro profundo (Claude) uma resposta cuidadosa para pergunta difícil.', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING' } }, required: ['pergunta'] } },
   { name: 'pesquisar_agora', description: 'Pesquisa na web um fato atual e devolve um resumo com a fonte.', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING' } }, required: ['pergunta'] } },
   { name: 'trocar_rosto', description: 'Troca quem conversa: Jarvis (masculino) ou Kara (feminina), ou desliga o rosto.', parameters: { type: 'OBJECT', properties: { quem: { type: 'STRING', enum: ['jarvis', 'kara', 'desligado'] } }, required: ['quem'] } },
@@ -361,7 +365,7 @@ const FERR_LIVE = [{ functionDeclarations: [
 ] }];
 function setupLive(b, modelo) {
   const kara = b.persona === 'kara';
-  const memoria = String(b.memoria || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
+  const memoria = String(b.memoria || '').replace(/[ \t]+/g, ' ').trim().slice(0, 4500);
   const contexto = String(b.contexto || '').replace(/<\/?dados>/gi, '').replace(/[ \t]+/g, ' ').trim().slice(0, 3800);
   const dataIso = /^\d{4}-\d{2}-\d{2}$/.test(String(b.hoje || '')) ? String(b.hoje) : hojeISOBr();
   const texto = SIS_BASE_VOZ + (kara ? PERSONA_KARA : PERSONA_JARVIS) + REGRAS_VOZ
