@@ -93,6 +93,14 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .painel .pc sup{color:var(--cy);font-size:14px;font-weight:700}
 .painel .pc.semmargem{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .painel iframe{flex:1;width:100%;border:0;background:#fff}
+/* ---- pessoas, novidades e narração (08/12/2026) ---- */
+.atalhos button.off{color:var(--dim);border-color:var(--line)}
+.msgb{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;margin:10px 8px 0 0;border-radius:22px;border:1px solid var(--cy);background:rgba(26,109,255,.25);color:#fff;font:700 16px Rajdhani,sans-serif;text-decoration:none;cursor:pointer}
+.cadin{height:44px;border-radius:12px;border:1px solid var(--line);background:#06162e;color:var(--ink);font:600 17px Rajdhani,sans-serif;padding:0 12px;flex:1;min-width:140px}
+.cad select.cadin{flex:none}
+.cad .cadin{width:100%}
+.cad .cadb button.perigo{border-color:var(--err);color:#ffd6de}
+.cad .cadm b{color:#fff}
 @media(max-width:600px){.bar button.t{display:none}.cfg span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -108,6 +116,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" id="recad">Recadastrar rosto</button>
   <button type="button" id="trocapin">Trocar PIN</button>
   <button type="button" id="caderno">Caderno do Jarvis</button>
+  <button type="button" id="pessoas">Pessoas da igreja</button>
   <button type="button" id="bloq">Bloquear agora</button>
   <button type="button" onclick="location.href='/'">Voltar ao RADAR</button>
 </div>
@@ -121,12 +130,17 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <button type="button" class="conv" id="conv" aria-pressed="true">Conversa contínua: ligada</button>
   <button type="button" class="conv off" id="maos" aria-pressed="false">Mãos livres: desligada</button>
   <button type="button" class="anota" id="anota" hidden>Anota isso</button>
+  <button type="button" id="contar">Contada por quem viveu</button>
+  <button type="button" id="novid">Novidades</button>
+  <button type="button" id="som" class="off">Som de fundo: desligado</button>
+  <button type="button" id="visao">Olhar com a câmera</button>
 </div>
 <form class="bar" id="form">
   <button type="button" class="mic" id="mic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <input id="txt" placeholder="Pergunte ao Jarvis…" autocomplete="off" enterkeyhint="send">
   <button class="t" type="submit">Enviar</button>
   <button type="button" id="parar" hidden>Parar</button>
+  <button type="button" id="pausar" hidden>Pausar</button>
 </form>
 
 <div class="painel" id="painel" hidden><div class="pt"><b id="pTitP"></b><button type="button" id="pFecha">Fechar ✕</button></div><div class="pc" id="pCont"></div></div>
@@ -158,8 +172,15 @@ const ROSTO='jarvis_rosto_v1', LIMIAR=0.45;
 // TRAVA DO APARELHO: a chave chega uma vez pelo link de pareamento (#chave=...), fica só neste tablet
 // e vai no cabeçalho de cada pedido. O fragmento é apagado da barra na hora.
 const CHAVE='jarvis_chave_v1';
-(()=>{const m=location.hash.match(/(?:^#|&)chave=([A-Za-z0-9_\-]{32,200})/);
-  if(m){try{localStorage.setItem(CHAVE,m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+// PAREAMENTO (08/12/2026): #chave=... (trava do aparelho) e #google=<url codificada>|<chave> (agenda e e-mails).
+// Os dois ficam SÓ neste tablet; a barra de endereço é limpa logo depois.
+(()=>{const h=location.hash||'';if(!/(?:^#|&)(chave|google)=/.test(h))return;
+  const m=h.match(/(?:^#|&)chave=([A-Za-z0-9_\-]{32,200})/);
+  if(m){try{localStorage.setItem(CHAVE,m[1])}catch(e){}}
+  const g=h.match(/(?:^#|&)google=([^&]+)/);
+  if(g){try{const raw=decodeURIComponent(g[1]),i=raw.lastIndexOf('|');const url=raw.slice(0,Math.max(0,i)),chave=raw.slice(i+1);
+    if(i>0&&/^https:\/\/script\.google\.com\//.test(url)&&chave.length>=16)localStorage.setItem('jarvis_google_v1',JSON.stringify({url,chave}))}catch(e){}}
+  history.replaceState(null,'',location.pathname+location.search)})();
 const lerChave=()=>{try{return localStorage.getItem(CHAVE)||''}catch(e){return ''}};
 const CAB=()=>({'Content-Type':'application/json','x-jarvis-chave':lerChave()});
 function naoAutorizado(){
@@ -346,6 +367,472 @@ function abrirCaderno(){
   $('cadApagaH').onclick=()=>{hist=[];try{localStorage.removeItem('jarvis_hist_v1')}catch(e){}h.innerHTML='<p class="cadd">Conversa apagada.</p>'};
 }
 
+/* ================= PESSOAS DA IGREJA (08/12/2026) ================= */
+// Lista SÓ neste tablet (localStorage). Nunca vai para o repositório nem para o banco. Só os itens relevantes do
+// momento seguem no contexto de cada pergunta, nunca a lista inteira.
+const PES_KEY='jarvis_pessoas_v1',VISTO_KEY='jarvis_visto_v1';
+let pendente=null,NOV=[],ultimaVerif=0;
+const TIPOS={enfermo:'Enfermo',cirurgia:'Cirurgia',aniversario:'Aniversário',afastado:'Afastado dos cultos',outro:'Outro'};
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SIM_RE=/^(sim|quero|pode|claro|isso|faz|faca|bora|manda|por favor|pode ser|isso mesmo|sim quero)\b/;
+const MOTIVO={cirurgia:'vai passar por uma cirurgia ou acabou de passar',enfermo:'está doente ou internado',aniversario:'está de aniversário',afastado:'está afastado dos cultos há algumas semanas',outro:'um assunto da igreja'};
+const lerPessoas=()=>{try{const a=JSON.parse(localStorage.getItem(PES_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const gravarPessoas=a=>{try{localStorage.setItem(PES_KEY,JSON.stringify(a.slice(0,300)))}catch(e){}};
+/*PES-INI*/
+// Funções puras de data e de lembrete (testadas em node antes da publicação; ver o bloco PES-INI/PES-FIM)
+function hojeISO(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function diasEntre(a,b){const [ya,ma,da]=a.split('-').map(Number),[yb,mb,db]=b.split('-').map(Number);return Math.round((Date.UTC(yb,mb-1,db)-Date.UTC(ya,ma-1,da))/86400000)}
+function dataExtenso(iso){const [,m,d]=iso.split('-');return Number(d)+' de '+MESES[Number(m)-1]}
+// quem precisa de atenção agora. quando: hoje | amanha | ontem | aniv | afast. paraAvisar=true deixa de fora o que já foi falado
+function lembretesPessoas(lista,hoje,paraAvisar){
+  const out=[];
+  for(const p of lista){
+    if(p.feito||!p.data)continue;
+    if(p.tipo==='afastado'){
+      const d=diasEntre(p.data,hoje);
+      if(d<21)continue;
+      if(paraAvisar&&p.avisadoEm&&Date.now()-p.avisadoEm<7*86400000)continue;
+      out.push({p,quando:'afast',dias:d});continue;
+    }
+    if(paraAvisar&&p.avisadoDia===hoje)continue;
+    const venc=p.tipo==='aniversario'?hoje.slice(0,4)+p.data.slice(4):p.data;
+    const df=diasEntre(hoje,venc);
+    if(p.tipo==='aniversario'){if(df===0)out.push({p,quando:'aniv',dias:0});continue}
+    if(df===0)out.push({p,quando:'hoje',dias:0});
+    else if(df===1)out.push({p,quando:'amanha',dias:1});
+    else if(df===-1)out.push({p,quando:'ontem',dias:-1});
+  }
+  return out;
+}
+function frasePessoa(r,oferta){
+  const n=r.p.nome,q=oferta?' Quer que eu prepare uma palavra para mandar?':'';
+  if(r.quando==='aniv')return 'Elias, hoje é aniversário de '+n+'.'+q;
+  if(r.quando==='afast')return 'Elias, faz '+Math.floor(r.dias/7)+' semanas que '+n+' não vem aos cultos.'+(oferta?' Quer que eu sugira uma mensagem?':'');
+  const pre=r.p.tipo==='cirurgia'?'a cirurgia de ':r.p.tipo==='enfermo'?'a situação de saúde de ':'o assunto de ';
+  const quando=r.quando==='hoje'?'é hoje':r.quando==='amanha'?'é amanhã':'foi ontem';
+  return 'Elias, '+pre+n+' '+quando+'.'+q;
+}
+function normPessoa(j,hoje){
+  const nome=String((j&&j.nome)||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim().slice(0,60);
+  if(nome.length<2)return null;
+  const raw=String((j&&j.tipo)||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const tipo=TIPOS[raw]?raw:/cirurg/.test(raw)?'cirurgia':/aniver/.test(raw)?'aniversario':/afast|sumi|cultos/.test(raw)?'afastado':/enferm|intern|doen|hospit|saude/.test(raw)?'enfermo':'outro';
+  let data=String((j&&j.data)||'').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data)){
+    const md=data.match(/^(?:\d{4}-)?(\d{2})-(\d{2})$/);
+    if(tipo==='aniversario'&&md)data=hoje.slice(0,4)+'-'+md[1]+'-'+md[2];
+    else if(tipo==='afastado')data=hoje;
+    else data='';
+  }
+  return {nome,tipo,data,nota:String((j&&j.nota)||'').replace(/\s+/g,' ').trim().slice(0,200)};
+}
+/*PES-FIM*/
+const normNome=s=>normTxt(s).replace(/\s+/g,' ').trim();
+// linha "PESSOA: {json}" que o modelo escreve quando o Elias manda anotar; devolve o objeto ou null
+function lerPessoaLinha(corpo){const m=String(corpo).match(/\n\s*\**\s*PESSOA:\s*(\{[^\n]*\})/i);if(!m)return null;try{return JSON.parse(m[1])}catch(e){return null}}
+// salva ou atualiza (mesmo nome e tipo, ainda não feito) e devolve a confirmação que o tablet fala
+function salvarPessoaFala(pl){
+  const hoje=hojeISO(),n=normPessoa(pl,hoje);if(!n)return '';
+  const lista=lerPessoas(),i=lista.findIndex(p=>!p.feito&&p.tipo===n.tipo&&normNome(p.nome)===normNome(n.nome));
+  if(i>=0)Object.assign(lista[i],n);
+  else lista.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...n,feito:false,criado:Date.now()});
+  gravarPessoas(lista);
+  const quando=n.data?(n.tipo==='aniversario'?'aniversário em '+dataExtenso(n.data):n.tipo==='afastado'?'sem vir desde '+dataExtenso(n.data):dataExtenso(n.data)):'sem data';
+  return 'Anotado na lista: '+(TIPOS[n.tipo]||'Outro').toLowerCase()+' de '+n.nome+', '+quando+'.';
+}
+// só os itens relevantes do momento, para a pergunta (vai dentro do contexto)
+function pessoasCtx(){
+  const ls=lembretesPessoas(lerPessoas(),hojeISO(),false).slice(0,8);
+  if(!ls.length)return '';
+  return 'PESSOAS EM DESTAQUE (do tablet, só para consulta):\n'+ls.map(r=>'- '+r.p.nome+' ('+TIPOS[r.p.tipo]+'): '+(r.quando==='afast'?'afastado há '+Math.floor(r.dias/7)+' semanas':r.quando==='aniv'?'aniversário hoje':r.quando==='hoje'?'é hoje':r.quando==='amanha'?'é amanhã':'foi ontem')).join('\n');
+}
+function instrMensagem(p){return 'Escreva uma mensagem curta, pastoral e calorosa para '+p.nome+' ('+MOTIVO[p.tipo]+(p.nota?'; nota: '+p.nota:'')+'). Até cinco frases, em português do Brasil, sem teologia da prosperidade, sem prometer cura nem data, sem assinatura. Responda só com o texto da mensagem.'}
+function marcarAviso(r,hoje){const l=lerPessoas(),x=l.find(y=>y.id===r.p.id);if(!x)return;if(r.quando==='afast')x.avisadoEm=Date.now();else x.avisadoDia=hoje;gravarPessoas(l)}
+function botoesMensagem(txt){
+  const box=document.createElement('div');
+  const b1=botao('Copiar',async()=>{try{await navigator.clipboard.writeText(txt);b1.textContent='Copiado ✓'}catch(e){b1.textContent='Não copiou, selecione o texto'}});
+  b1.className='msgb';
+  const a=document.createElement('a');a.className='msgb';a.href='https://wa.me/?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';a.textContent='Enviar pelo WhatsApp';
+  box.append(b1,a);$('leg').appendChild(box);
+}
+// ROTINA DE ABERTURA: depois da saudação, lembretes de pessoas e novidades; só propõe algo pela memória se nada disso houver
+async function rotinaAbertura(){
+  const g=geracao;let falou=false;const hoje=hojeISO();
+  const ls=lembretesPessoas(lerPessoas(),hoje,true).slice(0,3);
+  for(let k=0;k<ls.length;k++){
+    if(geracao!==g)return;
+    const r=ls[k],frase=frasePessoa(r,k===0);
+    if(k===0)pendente={instr:instrMensagem(r.p),msg:true,mostrar:'Mensagem para '+r.p.nome};
+    legenda(frase);await falar(frase,{rapido:true});marcarAviso(r,hoje);falou=true;
+  }
+  if(geracao!==g)return;
+  if(await avisarNovidades(g))falou=true;
+  if(geracao!==g)return;
+  if(!pendente){const oferta=ofertaResumoDia();if(oferta){legenda(oferta);await falar(oferta,{rapido:true});falou=true}}
+  if(geracao!==g)return;
+  if(pendente){if(conversa&&liberado)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);else setTimeout(vigiar,400);return}
+  if(!falou)perguntar('[ABERTURA]',{abertura:true});
+}
+function abrirPessoas(){
+  const box=document.createElement('div');box.className='cad';
+  box.innerHTML='<h3>Pessoas da igreja</h3><p class="cadd">Fica só neste tablet, nunca no repositório nem no banco. Pode anotar por voz ("Jarvis, anota: ...") ou pelo botão abaixo.</p>';
+  const lista=document.createElement('div');lista.className='cad';box.appendChild(lista);
+  const area=document.createElement('div');area.className='cad';
+  const add=document.createElement('div');add.className='cadb';add.appendChild(botao('Adicionar pessoa',()=>formPessoa(null)));
+  box.append(add,area);
+  function formPessoa(p){
+    area.textContent='';
+    const inNome=campo('text',p?p.nome:'','Nome');
+    const selTipo=document.createElement('select');selTipo.className='cadin';selTipo.setAttribute('aria-label','Tipo');
+    for(const k of Object.keys(TIPOS)){const o=document.createElement('option');o.value=k;o.textContent=TIPOS[k];if(p&&p.tipo===k)o.selected=true;selTipo.appendChild(o)}
+    const inData=campo('date',p?p.data:'','Data (opcional)');
+    const inNota=document.createElement('textarea');inNota.value=p?p.nota:'';inNota.placeholder='Nota (opcional)';inNota.setAttribute('aria-label','Nota');inNota.className='cadin';inNota.style.height='auto';inNota.style.minHeight='64px';
+    const f=document.createElement('div');f.className='cad';f.append(inNome,selTipo,inData,inNota);
+    const l=document.createElement('div');l.className='cadb';
+    l.append(botao('Salvar',()=>{
+      const nome=inNome.value.trim();if(nome.length<2){inNome.focus();return}
+      const reg={nome:nome.slice(0,60),tipo:selTipo.value,data:inData.value||(selTipo.value==='afastado'?hojeISO():''),nota:inNota.value.trim().slice(0,200)};
+      const lst=lerPessoas();
+      if(p){const x=lst.find(y=>y.id===p.id);if(x)Object.assign(x,reg)}
+      else lst.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...reg,feito:false,criado:Date.now()});
+      gravarPessoas(lst);area.textContent='';render();
+    }),botao('Cancelar',()=>{area.textContent=''}));
+    f.appendChild(l);area.appendChild(f);inNome.focus();
+  }
+  function render(){
+    lista.textContent='';
+    const ls=lerPessoas().sort((a,b)=>(a.feito-b.feito)||((a.data||'9999')>(b.data||'9999')?1:-1));
+    if(!ls.length){lista.innerHTML='<p class="cadd">Ninguém anotado ainda.</p>';return}
+    for(const p of ls){
+      const row=document.createElement('p');row.className='cadm';
+      const b=document.createElement('b');b.textContent=p.nome+(p.feito?' (feito)':'');row.appendChild(b);
+      const dt=!p.data?'':p.tipo==='aniversario'?p.data.split('-').slice(1).reverse().join('/'):p.data.split('-').reverse().join('/');
+      row.appendChild(document.createTextNode(' · '+TIPOS[p.tipo]+(dt?' · '+dt:'')+(p.nota?' · '+p.nota:'')));
+      lista.appendChild(row);
+      const bt=document.createElement('div');bt.className='cadb';
+      bt.append(botao(p.feito?'Desfazer':'Feito',()=>{const l=lerPessoas(),x=l.find(y=>y.id===p.id);if(x){x.feito=!x.feito;gravarPessoas(l)}render()}),
+        botao('Editar',()=>formPessoa(p)),
+        botao('Apagar',()=>{if(confirm('Apagar '+p.nome+' da lista?')){gravarPessoas(lerPessoas().filter(y=>y.id!==p.id));render()}}));
+      lista.appendChild(bt);
+    }
+  }
+  render();abrirPainel('Pessoas da igreja',box);
+}
+function botao(t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;return b}
+function campo(tipo,val,rotulo){const i=document.createElement('input');i.type=tipo;i.value=val||'';i.placeholder=rotulo;i.className='cadin';i.setAttribute('aria-label',rotulo);return i}
+
+/* ================= NOVIDADES DO RADAR (08/12/2026) ================= */
+// Busca no servidor (mensagens, aulas do Dr. Wagner, lição da EBD da semana, notícias de profecia). Na primeira
+// vez só guarda o que já existe, sem falar. Depois fala no máximo 3 por vez; o resto fica na tela.
+const VISTO_LER=()=>{try{const a=JSON.parse(localStorage.getItem(VISTO_KEY)||'null');return Array.isArray(a)?a:null}catch(e){return null}};
+const VISTO_GRAVAR=a=>{try{localStorage.setItem(VISTO_KEY,JSON.stringify(a.slice(-300)))}catch(e){}};
+async function buscarNovidades(){
+  try{const r=await fetch('/api/jarvis',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'novidades'})});if(r.status===401){naoAutorizado();return null}const j=await r.json();return j&&j.ok?j.itens:null}catch(e){return null}
+}
+function atualizarBadgeNov(){const v=VISTO_LER()||[],n=NOV.filter(i=>!v.includes(i.id)).length;$('novid').textContent=n?'Novidades ('+n+')':'Novidades'}
+function instrResumo(it){return 'Resuma em até cinco frases, em suas palavras, sem copiar nenhum texto: "'+it.titulo+'"'+(it.resumo?'. Dado de apoio: '+it.resumo:'')+'. Se você só tiver o título, diga isso com honestidade e sugira abrir o conteúdo. Não invente detalhes.'}
+// devolve quantas novidades foram faladas
+async function avisarNovidades(g){
+  const itens=await buscarNovidades();
+  if(!itens||geracao!==g)return 0;
+  NOV=itens;ultimaVerif=Date.now();
+  const vistos=VISTO_LER();
+  if(!vistos){VISTO_GRAVAR(itens.map(i=>i.id));atualizarBadgeNov();return 0}
+  const novas=itens.filter(i=>!vistos.includes(i.id)).slice(0,3);
+  atualizarBadgeNov();
+  let falou=0;
+  for(let k=0;k<novas.length;k++){
+    if(geracao!==g)return falou;
+    const it=novas[k],ultima=k===novas.length-1;
+    const txt=it.aviso+': "'+it.titulo.slice(0,90)+'".'+(ultima?' Quer o resumo?':'');
+    if(ultima)pendente={instr:instrResumo(it),msg:false,mostrar:'Resumo: '+it.titulo.slice(0,60)};
+    VISTO_GRAVAR([...(VISTO_LER()||[]),it.id]);
+    legenda(txt);await falar(txt,{rapido:true});falou++;
+  }
+  atualizarBadgeNov();
+  return falou;
+}
+async function abrirNovidades(){
+  const box=document.createElement('div');box.className='cad';
+  box.innerHTML='<h3>Novidades do RADAR</h3><p class="cadd">Buscando…</p>';
+  abrirPainel('Novidades',box);
+  const itens=await buscarNovidades();
+  box.innerHTML='<h3>Novidades do RADAR</h3>';
+  if(!itens){box.insertAdjacentHTML('beforeend','<p class="cadd">Não consegui buscar agora, Elias. Tente de novo.</p>');return}
+  NOV=itens;atualizarBadgeNov();
+  if(!itens.length){box.insertAdjacentHTML('beforeend','<p class="cadd">Nada de novo agora, Elias.</p>');return}
+  const v=VISTO_LER()||[];
+  for(const it of itens){
+    const p=document.createElement('p');p.className='cadm';const b=document.createElement('b');b.textContent=(v.includes(it.id)?'':'Nova: ')+it.titulo;p.appendChild(b);box.appendChild(p);
+    const bl=document.createElement('div');bl.className='cadb';
+    bl.appendChild(botao('Resumo',()=>{fecharPainel();perguntar(instrResumo(it),{mostrar:'Resumo: '+it.titulo.slice(0,60)})}));
+    if(it.link&&it.link[0]==='/'){CAMINHOS.add(it.link);bl.appendChild(botao('Abrir',()=>abrirConteudo(it.link)))}
+    else if(it.link){const a=document.createElement('a');a.href=it.link;a.target='_blank';a.rel='noopener';a.className='msgb';a.textContent='Ler no site';bl.appendChild(a)}
+    box.appendChild(bl);
+  }
+}
+// verificação a cada ~15 min com a tela aberta e sem conversa em andamento
+setInterval(()=>{if(liberado&&!falando&&!sessao&&!ouvindo&&modoVis==='parado'&&!document.hidden&&Date.now()-ultimaVerif>=15*60000)avisarNovidades(geracao)},60000);
+
+/* ================= CONTADA POR QUEM VIVEU (08/12/2026) ================= */
+// Cenas prontas; o texto é só a instrução ao servidor. A cena conta como testemunha, em voz Charon, frase por frase.
+const CENAS=[
+  {chaves:['pascoa','egito','primogenito','cordeiro'],rotulo:'A noite da Páscoa',pedido:'a noite da Páscoa no Egito, contada por um primogênito hebreu, com o cordeiro na porta (Êxodo 12)'},
+  {chaves:['jerico','muralha','josue'],rotulo:'O cerco de Jericó, visto da muralha',pedido:'o cerco de Jericó, visto da muralha por alguém que estava na cidade, com os sete dias e as trombetas (Josué 6)'},
+  {chaves:['jonas','tempestade','marinheiro','navio'],rotulo:'A tempestade no barco de Jonas',pedido:'a tempestade no mar, contada por um marinheiro do navio que fugia de Jonas (Jonas 1)'},
+  {chaves:['davi','golias','gigante'],rotulo:'Davi e Golias, visto por um soldado',pedido:'o combate entre Davi e Golias no vale do Elá, visto por um soldado de Israel (1 Samuel 17)'},
+  {chaves:['pentecostes','cenaculo','linguas'],rotulo:'Pentecostes, no cenáculo',pedido:'o dia de Pentecostes no cenáculo, contado por alguém que estava reunido ali (Atos 2)'},
+  {chaves:['elias','carmelo','baal'],rotulo:'Elias no monte Carmelo',pedido:'o desafio no monte Carmelo entre Elias e os profetas de Baal, visto por alguém do povo que estava presente (1 Reis 18)'},
+  {chaves:['menino','cinco paes','peixes'],rotulo:'O menino com os cinco pães',pedido:'o menino com cinco pães e dois peixes, visto por alguém da multidão à beira do mar da Galileia (João 6)'},
+  {chaves:['pastores','belem','nascimento'],rotulo:'A noite do nascimento, visto por um pastor',pedido:'a noite do nascimento de Jesus, vista por um pastor que guardava o rebanho perto de Belém (Lucas 2)'}
+];
+// "Jarvis, me conta a Páscoa como quem viveu": reconhece o pedido por voz
+function comandoContar(q){
+  const n=norm2(q);
+  if(!/\b(conta|conte|contar|narra|narre|narrar)\b/.test(n))return null;
+  if(!/quem viveu|testemunha|visto d[ao]|vista d[ao]|como quem|contad[ao] por|visto por/.test(n))return null;
+  const c=CENAS.find(x=>x.chaves.some(k=>n.includes(k)));
+  if(c)return {pedido:c.pedido,rotulo:c.rotulo};
+  return {pedido:q.slice(0,300),rotulo:'Contada por quem viveu'};
+}
+const narr={on:false,pausado:false,res:null};
+function esperaNarr(){return narr.on&&narr.pausado?new Promise(r=>{narr.res=r}):Promise.resolve()}
+function narrFim(){
+  narr.on=false;narr.pausado=false;const r=narr.res;narr.res=null;if(r)r();
+  $('pausar').hidden=true;$('pausar').textContent='Pausar';
+  try{speechSynthesis.resume()}catch(e){}try{actx&&actx.resume()}catch(e){}
+}
+function pausarNarr(){
+  if(!narr.on)return;
+  narr.pausado=!narr.pausado;
+  try{if(narr.pausado){actx&&actx.suspend();speechSynthesis.pause()}else{actx&&actx.resume();speechSynthesis.resume()}}catch(e){}
+  if(!narr.pausado&&narr.res){const r=narr.res;narr.res=null;r()}
+  $('pausar').textContent=narr.pausado?'Continuar':'Pausar';
+  estado(narr.pausado?'Em pausa':'Narrando',narr.pausado?'':'on');
+}
+async function narrar(pedido,rotulo){
+  if(!liberado)return;
+  liberarAudio();calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
+  narr.on=true;narr.pausado=false;narr.res=null;$('pausar').hidden=false;$('pausar').textContent='Pausar';
+  estado('Narrando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',rotulo);formar('...');
+  let fila=null;
+  try{
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'contar',pedido})});
+    if(r.status===401){naoAutorizado();return}
+    if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    let tudo='',falado=0,pend='';
+    fila=novaFila(true);
+    const soltar=(final)=>{
+      const resto=tudo.slice(falado);
+      const re=/[.!?…]+["”»)]?(?=\s)/g;let ult=-1,x;while((x=re.exec(resto))){ult=x.index+x[0].length;if(!falado)break}
+      if(final)ult=resto.length;
+      if(ult>0){pend=(pend?pend+' ':'')+resto.slice(0,ult).trim();falado+=ult;if(pend&&(final||falado===ult||pend.length>=90)){fila.empurrar(pend);pend=''}}
+      if(final&&pend){fila.empurrar(pend);pend=''}
+      legenda(limparFala(tudo),rotulo);
+    };
+    while(true){
+      const {done,value}=await rd.read();if(done)break;
+      if(meu!==ctrl)return;
+      tudo+=dec.decode(value,{stream:true});soltar(false);
+    }
+    tudo+=dec.decode();soltar(true);fila.fechar();
+    await fila.fim;
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    if(fila)fila.fechar();
+    legenda((e&&e.message&&e.message!=='falhou')?e.message:'Não consegui contar agora, Elias. Tente de novo.',rotulo);formar('ERRO');setModo('parado');estado('Online','on');
+  }finally{if(meu===ctrl)narrFim()}
+}
+function abrirContar(){
+  const box=document.createElement('div');box.className='cad';
+  box.innerHTML='<p class="cadd">Escolha uma cena. O Jarvis conta como testemunha, em voz alta, sem inventar fala de Deus.</p>';
+  const g=document.createElement('div');g.className='cadb';
+  for(const c of CENAS)g.appendChild(botao(c.rotulo,()=>{fecharPainel();narrar(c.pedido,c.rotulo)}));
+  box.appendChild(g);
+  const inp=campo('text','','Outra cena, ex.: Ruth na colheita');inp.setAttribute('aria-label','Outra cena da Bíblia');
+  const linha=document.createElement('div');linha.className='cadb';
+  linha.append(inp,botao('Contar',()=>{const v=inp.value.trim();if(v.length<3)return;fecharPainel();narrar(v.slice(0,300),'Contada por quem viveu: '+v.slice(0,60))}));
+  box.appendChild(linha);
+  abrirPainel('Contada por quem viveu',box);
+}
+// som de fundo gerado no próprio navegador (ruído marrom suave, sem arquivo de fora)
+let somNo=null,somOn=false;
+function somDeFundo(on){
+  if(!actx)liberarAudio();
+  if(!actx)return;
+  if(on&&!somNo){
+    const n=actx.sampleRate*4,buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);let last=0;
+    for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
+    const src=actx.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
+    const g=actx.createGain();g.gain.value=0;src.connect(lp);lp.connect(g);g.connect(actx.destination);src.start();somNo={g};
+  }
+  if(somNo)somNo.g.gain.setTargetAtTime(on?.03:0,actx.currentTime,.4);
+}
+
+/* ================= SEU DIA NA MÃO (08/12/2026) ================= */
+// Clima (Open-Meteo, sem chave; só latitude e longitude saem daqui) e agenda + e-mails (Apps Script do Elias, só leitura).
+// Nada disso vai ao servidor: o tablet busca e manda só um resumo enxuto no contexto da pergunta.
+const LOC_KEY='jarvis_local_v1',RESUMO_KEY='jarvis_resumo_dia_v1';
+const MSG_AGENDA_FALTA='Elias, a agenda e os e-mails ainda não estão ligados; falta a autorização no PC.';
+const DIAS_SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const CLIMA_COD=c=>c===0?'céu limpo':c<=3?'parcialmente nublado':c<=48?'neblina':c>=95?'trovoada':c>=80?'pancadas de chuva':c>=51?'chuva':'tempo instável';
+const lerJson=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const gravarJson=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function fetchT(url,ms,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...(opt||{}),signal:c.signal}).finally(()=>clearTimeout(t))}
+function addDias(iso,n){const x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+n);return hojeISO(x)}
+function dataBR(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)}
+function localSalvo(){const l=lerJson(LOC_KEY);return l&&typeof l.lat==='number'?l:null}
+function pedirLocal(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>{const l={lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),nome:'sua região'};gravarJson(LOC_KEY,l);ok(l)},()=>ok(null),{timeout:8000,maximumAge:600000})})}
+async function cidadeSalva(nome){
+  const r=await fetchT('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(nome)+'&count=1&language=pt&format=json',8000);
+  const j=await r.json(),c=j&&j.results&&j.results[0];
+  if(!c)return null;
+  const l={lat:+c.latitude.toFixed(3),lon:+c.longitude.toFixed(3),nome:c.name+(c.admin1?', '+c.admin1:'')};
+  gravarJson(LOC_KEY,l);return l;
+}
+let climaCache=null;
+// 'sem-local' se não há cidade nem permissão de localização; null se a rede falhou
+async function previsao(){
+  const l=localSalvo()||await pedirLocal();if(!l)return 'sem-local';
+  if(climaCache&&climaCache.lat===l.lat&&climaCache.lon===l.lon&&Date.now()-climaCache.em<20*60000)return climaCache;
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+l.lat+'&longitude='+l.lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=precipitation_probability&timezone=auto&forecast_days=7';
+    const r=await fetchT(u,9000);const j=await r.json();
+    climaCache={lat:l.lat,lon:l.lon,em:Date.now(),j,nome:l.nome};return climaCache;
+  }catch(e){return null}
+}
+function climaTexto(c,dias){
+  const d=c.j.daily,h=c.j.hourly||{time:[],precipitation_probability:[]},out=[];
+  for(let i=0;i<Math.min(dias,d.time.length);i++){
+    const iso=d.time[i],nome=DIAS_SEM[new Date(iso+'T12:00:00').getDay()];
+    let pn=0;
+    h.time.forEach((t,k)=>{if(t.startsWith(iso)){const hr=+t.slice(11,13);if(hr>=18&&hr<=22)pn=Math.max(pn,h.precipitation_probability[k]||0)}});
+    out.push(nome+' '+dataBR(iso)+': '+CLIMA_COD(d.weather_code[i])+', de '+Math.round(d.temperature_2m_min[i])+'° a '+Math.round(d.temperature_2m_max[i])+'°, chuva até '+(d.precipitation_probability_max[i]||0)+'%; à noite (18h–22h) chuva até '+pn+'%');
+  }
+  return out.join('\n');
+}
+function googleCfg(){const g=lerJson('jarvis_google_v1');return g&&g.url&&g.chave?g:null}
+let agendaCache=null;
+async function dadosGoogle(){
+  const g=googleCfg();if(!g)return null;
+  if(agendaCache&&Date.now()-agendaCache.em<5*60000)return agendaCache.j;
+  try{
+    const r=await fetchT(g.url+(g.url.includes('?')?'&':'?')+'k='+encodeURIComponent(g.chave),10000,{cache:'no-store'});
+    const j=await r.json();if(!j||!j.ok)return null;
+    agendaCache={em:Date.now(),j};return j;
+  }catch(e){return null}
+}
+function agendaTexto(j,de,ate){
+  const evs=(j.eventos||[]).filter(e=>{const d=String(e.inicio||'').slice(0,10);return d>=de&&d<=ate});
+  if(!evs.length)return 'nenhum compromisso';
+  return evs.slice(0,20).map(e=>{const d=String(e.inicio).slice(0,10),h=e.diaInteiro?'dia inteiro':String(e.inicio).slice(11,16);return dataBR(d)+' '+h+': '+e.titulo+(e.local?' ('+e.local+')':'')}).join('; ');
+}
+function emailsTexto(j,soImportantes){
+  const em=(j.emails||[]).filter(e=>!soImportantes||e.importante).slice(0,5);
+  if(!em.length)return soImportantes?'nenhum e-mail importante não lido':'nenhum e-mail não lido';
+  return em.map(e=>(e.importante?'[importante] ':'')+'de '+e.de+': '+e.assunto+' — '+String(e.trecho||'').slice(0,120)).join(' | ');
+}
+// devolve {texto, falta}: falta = frase que o tablet fala quando não dá para responder (sem ligação, sem cidade)
+async function contextoDia(n){
+  const clima=/\b(tempo|chuv\w*|chover|clima|previs\w*|frio|calor|guarda chuva|temperatura|vento)\b/.test(n);
+  const dia=/\b(resumo do dia|meu dia)\b/.test(n);
+  const semana=/\b(minha semana|proxima semana|semana que vem)\b/.test(n);
+  const amanha=/\bamanha\b/.test(n);
+  const agenda=dia||semana||/\b(agenda|compromiss\w*|reunio\w*|evento\w*|o que tenho|tenho hoje|tenho amanha)\b/.test(n);
+  const email=dia||/\b(e mail|e mails|emails)\b/.test(n);
+  const so=/importante/.test(n);
+  if(!clima&&!agenda&&!email)return {texto:'',falta:''};
+  const partes=[],hoje=hojeISO();
+  if(agenda||email){
+    if(!googleCfg())return {texto:'',falta:MSG_AGENDA_FALTA};
+    const j=await dadosGoogle();
+    if(!j)return {texto:'',falta:'Elias, não consegui ler a agenda e os e-mails agora. Confira a conexão do tablet.'};
+    let de=hoje,ate=addDias(hoje,2);
+    if(semana)ate=addDias(hoje,6);
+    else if(amanha&&!dia){de=addDias(hoje,1);ate=de}
+    else if(dia)ate=hoje;
+    if(agenda)partes.push('AGENDA ('+(de===ate?dataBR(de):dataBR(de)+' a '+dataBR(ate))+'):\n'+agendaTexto(j,de,ate));
+    if(email)partes.push('E-MAILS NÃO LIDOS ('+(so||dia?'só importantes':'últimos 3 dias')+'):\n'+emailsTexto(j,so||dia));
+  }
+  if(clima||dia){
+    const c=await previsao();
+    if(c==='sem-local')return {texto:'',falta:'Elias, ainda não sei onde você está. Diga: minha cidade é, e o nome da cidade. Ou autorize a localização deste tablet.'};
+    partes.push(c?'CLIMA ('+c.nome+', previsão do tablet):\n'+climaTexto(c,dia?1:7):'CLIMA: indisponível agora.');
+  }
+  return {texto:partes.join('\n'),falta:''};
+}
+async function salvarCidade(nome){
+  const msg0='Procurando '+nome+'…';legenda(msg0);
+  const l=await cidadeSalva(nome).catch(()=>null);climaCache=null;
+  const msg=l?'Cidade salva, Elias: '+l.nome+'. Agora já sei o tempo daqui.':'Não achei essa cidade, Elias. Diga o nome com o estado, por exemplo: Campinas, São Paulo.';
+  legenda(msg);await falar(msg,{rapido:true});
+}
+// RESUMO DO DIA: oferecido de manhã (antes das 11h), uma vez por dia
+function ofertaResumoDia(){
+  const hoje=hojeISO();
+  if(new Date().getHours()>=11||localStorage.getItem(RESUMO_KEY)===hoje)return false;
+  try{localStorage.setItem(RESUMO_KEY,hoje)}catch(e){}
+  pendente={instr:'Faça o resumo do dia: agenda de hoje, e-mails importantes não lidos e a previsão do tempo de hoje. Em até seis frases, falado, em português do Brasil.',msg:false,mostrar:'Resumo do dia'};
+  return 'Bom dia, Elias. Quer o resumo do dia?';
+}
+
+/* ================= VISÃO PELA CÂMERA (08/12/2026) ================= */
+// Câmera traseira em tela cheia; "Ver" tira UM quadro, reduz para 1280 px (JPEG 0.8) e manda com a pergunta.
+// A foto não é guardada: fica só nesta chamada, e some da memória logo depois de enviada.
+let camV=null;
+function fecharVisao(){if(camV){try{camV.stream.getTracks().forEach(t=>t.stop())}catch(e){}camV.el.remove();camV=null}}
+function abrirVisao(pergunta){
+  if(!liberado)return;
+  liberarAudio();fecharVisao();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){legenda('Este aparelho não abriu a câmera, Elias. Abra pelo endereço seguro (https).');return}
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;inset:0;z-index:12;background:#000;display:grid;grid-template-rows:1fr auto';
+  const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;
+  v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:12px;justify-content:center;padding:14px;background:#02060f';
+  const ver=botao('Ver',()=>tirarFoto(v,pergunta));ver.className='btn-grande';
+  bar.append(ver,botao('Cancelar',fecharVisao));
+  el.append(v,bar);document.body.appendChild(el);
+  camV={stream:null,el};
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})
+    .then(s=>{if(!camV){s.getTracks().forEach(t=>t.stop());return}camV.stream=s;v.srcObject=s;return v.play().catch(()=>{})})
+    .catch(()=>{fecharVisao();legenda('Não consegui abrir a câmera, Elias. Permita a câmera para este site.')});
+}
+function tirarFoto(v,pergunta){
+  const w=v.videoWidth,h=v.videoHeight;
+  if(!w||!h){legenda('A câmera ainda está abrindo, Elias. Tente de novo.');return}
+  const k=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',0.8);
+  fecharVisao();
+  perguntarComFoto(pergunta||'O que você está vendo? Explique o essencial, Elias.',url.slice(url.indexOf(',')+1));
+}
+async function perguntarComFoto(q,b64){
+  calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
+  estado('Olhando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',q);formar('...');
+  try{
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',pergunta:q,imagem:b64,hoje:hojeISO(),historico:hist.slice(-8),memoria:lerMem()})});
+    if(r.status===401){naoAutorizado();return}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok||!j||!j.ok)throw new Error((j&&j.erro)||'falhou');
+    if(meu!==ctrl)return;
+    const texto=limparFala(j.texto);
+    if(j.memoria)gravarMem(j.memoria);
+    hist.push({role:'user',content:'[foto] '+q},{role:'assistant',content:texto});hist=hist.slice(-20);
+    try{localStorage.setItem('jarvis_hist_v1',JSON.stringify(hist.slice(-12)))}catch(e){}
+    formar(j.palavra||'JARVIS');estado('Online','on');
+    legenda(texto,q);
+    await falar(texto);
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    legenda((e&&e.message&&e.message!=='falhou')?e.message:'Não consegui ver a foto agora, Elias. Tente de novo.',q);
+    formar('ERRO');setModo('parado');estado('Online','on');
+  }
+}
+
 /* ================= O RADAR AO ALCANCE (07/12/2026) ================= */
 // O tablet monta uma lista curta do que existe no RADAR (títulos e caminhos, até 1.500 letras) e manda em cada
 // pedido. O modelo só pode indicar um caminho dessa lista ("ABRIR: /caminho"), e o tablet confere antes de abrir.
@@ -476,6 +963,7 @@ function novaFila(leg=false){
       if(it.a)a=await Promise.race([it.a,new Promise(r=>setTimeout(()=>r(null),7000))]);
       if(g!==geracao)return;
       const cb=leg?p=>marcarPos(it.ini+Math.min(it.n-1,Math.floor(p*it.n))):null;
+      await esperaNarr(); // narração pausada: segura a próxima frase até "Continuar"
       if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa,cb);else await falarTablet(it.t,cb);
       if(leg&&g===geracao)marcarPos(it.ini+it.n);
     }
@@ -490,8 +978,14 @@ async function falar(t,{rapido=false}={}){
   for(const s of frasesDe(t)){bloco=bloco?bloco+' '+s:s;if(bloco.length>=90){f.empurrar(bloco);bloco=''}}
   if(bloco)f.empurrar(bloco);f.fechar();await f.fim;
 }
-function calar(){geracao++;try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true;if(typeof sessao!=='undefined'&&(!sessao||sessao.modo==='palavra'))mostrarVigia()}
+function calar(){geracao++;if(typeof narr!=='undefined'&&narr.on)narrFim();try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true;if(typeof sessao!=='undefined'&&(!sessao||sessao.modo==='palavra'))mostrarVigia()}
 $('parar').onclick=calar;
+$('pausar').onclick=pausarNarr;
+$('visao').onclick=()=>abrirVisao('O que você está vendo? Explique o essencial, Elias.');
+$('contar').onclick=()=>{liberarAudio();if(liberado)abrirContar()};
+$('novid').onclick=()=>{liberarAudio();if(liberado)abrirNovidades()};
+$('pessoas').onclick=()=>{$('menu').hidden=true;if(liberado)abrirPessoas()};
+$('som').onclick=()=>{liberarAudio();somOn=!somOn;somDeFundo(somOn);$('som').textContent='Som de fundo: '+(somOn?'ligado':'desligado');$('som').classList.toggle('off',!somOn)};
 try{const v=localStorage.getItem('jarvis_voz');if(v)$('voz').value=v}catch(e){}
 $('voz').onchange=()=>{try{localStorage.setItem('jarvis_voz',$('voz').value)}catch(e){}};
 
@@ -508,21 +1002,39 @@ function pintarConv(){$('conv').classList.toggle('off',!conversa);$('conv').text
 pintarConv();
 $('conv').onclick=()=>{conversa=!conversa;try{localStorage.setItem('jarvis_conv',conversa?'1':'0')}catch(e){}pintarConv();if(!conversa&&ouvindo&&rec)rec.abort()};
 document.querySelectorAll('#atalhos [data-p]').forEach(b=>b.onclick=()=>{liberarAudio();perguntar(b.dataset.p)});
-async function perguntar(q,{abertura=false}={}){
+async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
   q=q.trim();if(!q||!liberado)return;
-  if(!abertura){const d=comandoDireto(q);if(d){abrirDireto(q,d);return}}
+  if(!abertura){
+    // resposta "sim" a uma oferta pendente (palavra para uma pessoa, resumo de novidade) executa a oferta
+    if(pendente){const pd=pendente;pendente=null;if(SIM_RE.test(norm2(q)))return perguntar(pd.instr,{mensagemDe:pd.msg?pd.mostrar:null,mostrar:pd.mostrar})}
+    // "Jarvis, olha isso" / "o que é isso?" / "lê essa página": abre a câmera e pergunta na hora da foto
+    if(/\b(olha isso|olhe isso|olha essa|olhe essa|olha aqui|o que e isso|o que e esse|o que e essa|le essa|le isso|ve isso|le essa pagina)\b/.test(norm2(q)))return abrirVisao(q);
+    const mc=norm2(q).match(/\bminha cidade (?:e|eh) (.{2,40})$/);
+    if(mc)return salvarCidade(q.replace(/^.*?minha cidade\s+(?:é|e|eh)\s*/i,'').trim()||mc[1]);
+    const c=comandoContar(q);if(c)return narrar(c.pedido,c.rotulo);
+    const d=comandoDireto(q);if(d){abrirDireto(q,d);return}
+  }
+  const rot=mostrar||(abertura?'':q);
+  // SEU DIA NA MÃO: clima, agenda e e-mails entram no contexto quando a pergunta pedir (buscados aqui, no tablet)
+  let extra='';
+  if(!abertura){
+    estado('Consultando','on');
+    const cx=await contextoDia(norm2(q)).catch(()=>({texto:'',falta:''}));
+    if(cx.falta){legenda(cx.falta,rot);estado('Online','on');await falar(cx.falta,{rapido:true});return}
+    extra=cx.texto;
+  }
   calar();ctrl&&ctrl.abort();ctrl=new AbortController();const meu=ctrl;
-  estado('Pensando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',abertura?'':q);formar('...');
+  estado('Pensando','on');alvoPulso=.4;setModo('pensando');legAtiva=-1;legenda('…',rot);formar('...');
   let fila=null;
   if(ctxPronto)await Promise.race([ctxPronto,espera(1500)]);
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,historico:hist.slice(-16),memoria:lerMem(),contexto:ctxTexto})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',stream:true,pergunta:q,hoje:hojeISO(),historico:hist.slice(-16),memoria:lerMem(),contexto:[ctxTexto,pessoasCtx(),extra].filter(Boolean).join('\n')})});
     if(r.status===401){naoAutorizado();return}
     if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
     const rd=r.body.getReader(),dec=new TextDecoder();
     let tudo='',palavra='',corpo='',falado=0,cab=false,pend='';
     fila=novaFila(true);
-    const MEMRE=/\n\s*\**\s*(?:MEM[OÓ]RIA|ABRIR)\s*:/i;   // a fala para antes das linhas ABRIR e MEMORIA
+    const MEMRE=/\n\s*\**\s*(?:MEM[OÓ]RIA|ABRIR|PESSOA)\s*:/i;   // a fala para antes das linhas ABRIR, PESSOA e MEMORIA
     const soltar=(final)=>{ // manda para a voz as frases completas que ainda não foram faladas
       const m=corpo.search(MEMRE);const fala=(m>=0?corpo.slice(0,m):corpo);
       let resto=fala.slice(falado);
@@ -531,7 +1043,7 @@ async function perguntar(q,{abertura=false}={}){
       if(ult>0){pend=(pend?pend+' ':'')+resto.slice(0,ult).trim();falado+=ult;
         if(pend&&(final||falado===ult||pend.length>=90)){fila.empurrar(pend);pend=''}}
       if(final&&pend){fila.empurrar(pend);pend=''}
-      legenda(limparFala(fala.replace(/⚠️/g,'')),abertura?'':q);
+      legenda(limparFala(fala.replace(/⚠️/g,'')),rot);
     };
     while(true){
       const {done,value}=await rd.read();if(done)break;
@@ -547,12 +1059,16 @@ async function perguntar(q,{abertura=false}={}){
       soltar(false);
     }
     if(!cab){corpo=tudo;formar('JARVIS');estado('Online','on')}
-    soltar(true);fila.fechar();
+    // PESSOA: o tablet salva na lista e confirma falando (a confirmação entra na fila, antes de fechar)
+    const pl=lerPessoaLinha(corpo),conf=pl?salvarPessoaFala(pl):'';
+    soltar(true);if(conf)fila.empurrar(conf);fila.fechar();
     const ma=corpo.match(/\n\s*\**\s*ABRIR:\s*\**\s*\[?([^\s*\]]+)/i),caminhoAbrir=ma?ma[1]:'';
-    const corpoF=corpo.replace(/\n\s*\**\s*ABRIR:[^\n]*/i,'');
+    const corpoF=corpo.replace(/\n\s*\**\s*ABRIR:[^\n]*/i,'').replace(/\n\s*\**\s*PESSOA:[^\n]*/i,'');
     const mm=corpoF.match(/\n\s*\**\s*MEM[OÓ]RIA:\s*\**\s*([^\n]+)\s*$/i);
     const texto=limparFala((mm?corpoF.slice(0,mm.index):corpoF).replace(/⚠️/g,''));
     if(!texto)throw new Error('falhou');
+    if(conf)legenda(texto+' '+conf,rot);
+    if(mensagemDe)botoesMensagem(texto);
     if(!abertura){ultimaResp=texto;ultimaPerg=q;$('anota').hidden=false;$('anota').textContent='Anota isso'}
     if(mm)gravarMem(mm[1].replace(/\*+/g,'').trim().slice(0,800));
     if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:texto});hist=hist.slice(-20);
@@ -567,7 +1083,7 @@ async function perguntar(q,{abertura=false}={}){
     if(fila)fila.fechar();
     setTimeout(vigiar,600);
     const msg=(e&&e.message&&e.message!=='falhou')?e.message:'Não consegui responder agora, Elias. Tente de novo.';
-    legenda(msg,q);formar('ERRO');alvoPulso=0;setModo('parado');estado('Online','on');
+    legenda(msg,rot);formar('ERRO');alvoPulso=0;setModo('parado');estado('Online','on');
   }
 }
 $('form').addEventListener('submit',e=>{e.preventDefault();const q=$('txt').value;$('txt').value='';perguntar(q)});
@@ -800,7 +1316,11 @@ function abrir(frase){
   liberado=true;$('portao').hidden=true;mostrar([]);carregarRadar();
   legenda(frase);formar('ONLINE');estado('Online','on');
   // INICIATIVA: fala o "bem-vindo" na hora e, em seguida, o Jarvis PROPÕE algo pela memória
-  falar(frase,{rapido:true}).then(()=>perguntar('[ABERTURA]',{abertura:true}));
+  // BUG CORRIGIDO (08/12/2026): antes, a abertura disparava a proposta do modelo mesmo quando o Elias já tinha
+  // perguntado no meio da saudação, e essa proposta cancelava a pergunta dele. Agora a rotina só roda se ninguém
+  // interrompeu (a geração muda a cada pergunta ou "Parar").
+  const g=geracao;
+  falar(frase,{rapido:true}).then(()=>{if(geracao===g)rotinaAbertura()});
 }
 function bloquear(){calar();liberado=false;if(sessao)try{sessao.rec.abort()}catch(e){};hist=[];$('menu').hidden=true;estado('Bloqueado');legenda('Bloqueado.');formar('JARVIS');
   mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S bloqueado','Toque em Entrar e olhe para a câmera.');}

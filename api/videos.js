@@ -276,6 +276,17 @@ module.exports = async (req, res) => {
     }
     const admin=(q.token||'')===ADM;
 
+    // === NOVIDADES DO CURSO PARA O J.A.R.V.I.S. (08/12/2026): só títulos de aulas dos últimos 14 dias.
+    // Protegido pelo mesmo segredo do cron (fica no servidor; o Jarvis chama por dentro do próprio site). ===
+    if(q.acao==='curso-novas'){
+      if((q.k||'')!==(process.env.PUSH_CRON_SECRET||'__x__')){ res.status(403).json({ok:false}); return; }
+      try{
+        const r=await c.query("select titulo,modulo_nome,tipo,criado_em from curso_aulas where blob_url is not null and criado_em>now()-interval '14 days' order by criado_em desc limit 10");
+        res.status(200).json({ok:true,itens:r.rows.map(x=>({titulo:String(x.titulo||''),modulo:String(x.modulo_nome||''),tipo:x.tipo,criado:x.criado_em}))});
+      }catch(e){ res.status(200).json({ok:false,itens:[]}); }
+      return;
+    }
+
     // === CRON: envia o aviso da EBD (chamado pelo Vercel no sábado/domingo) ===
     if(q.acao==='push-cron'){
       if((q.k||'')!==(process.env.PUSH_CRON_SECRET||'__x__')){ res.status(403).json({ok:false}); return; }
