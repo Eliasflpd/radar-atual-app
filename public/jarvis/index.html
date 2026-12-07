@@ -163,6 +163,14 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 @media(max-height:860px){.central .cards{display:none}}
 @media(max-height:700px){.central .ult{display:none}.saud p{display:none}}
 @media(max-width:520px){.palco .tile{width:82px;height:74px;font-size:13px}.cards{grid-template-columns:1fr}}
+.painel.cheio{height:calc(100vh - 92px)}
+.hino{display:grid;gap:14px}
+.hino .hb small{display:block;font:700 13px Orbitron,sans-serif;letter-spacing:.08em;color:var(--cy);margin-bottom:4px;text-transform:uppercase}
+.hino .hb p{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.35;color:#fff}
+.hino .hb.ref{border-left:3px solid var(--cy);padding-left:14px}
+.hino .hb.ref p{color:#d6f2ff;font-style:italic}
+.capbib .vv{font-size:clamp(20px,3vw,26px);line-height:1.5}
+.capbib .vv.marca{background:rgba(76,201,255,.14);border-left:3px solid var(--cy);padding:4px 10px;border-radius:6px}
 @media(max-width:600px){.bar button.t{display:none}.cfg span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -400,6 +408,7 @@ async function abrirVersiculo(r){
     if(!BIB)BIB=await fetch('/biblia.json').then(x=>{if(!x.ok)throw new Error('bib');return x.json()});
     const cap=BIB[r.livro]&&BIB[r.livro].chapters[r.cap-1];
     if(!cap||!cap[r.vers-1])return abrirPainel(tit,'Não encontrei esse versículo na Bíblia, Elias.');
+    return mostrarCapitulo(r.livro,r.cap,r.vers,r.vfim>r.vers?r.vfim:r.vers);
     const box=document.createElement('div');
     for(let v=r.vers;v<=(r.vfim>r.vers?r.vfim:r.vers)&&cap[v-1];v++){const p=document.createElement('p');p.className='vv';const n=document.createElement('sup');n.textContent=v+' ';p.appendChild(n);p.appendChild(document.createTextNode(cap[v-1]));box.appendChild(p)}
     abrirPainel(tit,box);
@@ -407,11 +416,11 @@ async function abrirVersiculo(r){
 }
 // PAINEL por cima do Jarvis (a conversa continua embaixo): texto ou página do RADAR num iframe
 function abrirPainel(tit,conteudo){
-  $('pTitP').textContent=tit;const c=$('pCont');c.textContent='';c.classList.toggle('semmargem',conteudo instanceof HTMLIFrameElement);
+  $('painel').classList.remove('cheio');$('pTitP').textContent=tit;const c=$('pCont');c.textContent='';c.classList.toggle('semmargem',conteudo instanceof HTMLIFrameElement);
   if(typeof conteudo==='string')c.textContent=conteudo;else if(conteudo)c.appendChild(conteudo);
   $('painel').hidden=false;
 }
-function fecharPainel(){$('painel').hidden=true;$('pCont').textContent=''}
+function fecharPainel(){$('painel').hidden=true;$('painel').classList.remove('cheio');$('pCont').textContent=''}
 $('pFecha').onclick=fecharPainel;
 
 /* ================= CADERNO DO JARVIS (07/12/2026) ================= */
@@ -1196,6 +1205,99 @@ async function montarRadar(){
   return itens;
 }
 const PALAVRAS_SEM=new Set('o a os as um uma de da do das dos e em no na ao aos pra para me que quero ver vamos vai por favor abre abrir abra abrem mostra mostrar mostre licao licoes mensagem mensagens oracao oracoes plano aprenda pregar leitura escola semana hoje desta dessa'.split(' '));
+
+/* ================= BÍBLIA E HARPA NA HORA (07/12/2026) ================= */
+// "Jarvis, abre João 3", "mostra Salmo 23 versículo 4", "lê Romanos 8:28", "abre o hino 15 da Harpa",
+// "hino quinze", "abre o hino Chuvas de Graça". Sem passar pelo modelo: abre na hora, com a Bíblia e a Harpa do RADAR.
+// Harpa na norma do louvor do Elias: estrofe, refrão, estrofe, refrão… sempre.
+let HARPA=null;
+async function carregarHarpa(){if(!HARPA)HARPA=await fetch('/harpa.json').then(x=>{if(!x.ok)throw new Error('harpa');return x.json()});return HARPA}
+async function carregarBiblia(){if(!BIB)BIB=await fetch('/biblia.json').then(x=>{if(!x.ok)throw new Error('bib');return x.json()});return BIB}
+const PERGUNTA_RE=/\b(quem|qual|quais|por que|porque|explica|explique|historia|significa|significado|conta|fala|o que)\b/;
+const VERBO_ABRIR=/\b(abr[ie]r?|abre|abra|mostr[ae]r?|mostre|quero ver|vamos ver|coloca|coloque|poe|ponha|le|leia|ler|lê|busca|procura|me mostra|traz)\b/;
+const RE_NUM_PT=new RegExp('^\\s*(\\d{1,3}|'+PAL_NUM+')(?![\\p{L}\\d])','iu');
+function numDepois(t){const m=RE_NUM_PT.exec(t);return m?{n:numPT(m[1]),len:m[0].length}:null}
+function comandoHarpa(q){
+  const n=norm2(q);
+  if(!/\b(harpa|hino)\b/.test(n))return null;
+  const verbo=VERBO_ABRIR.test(n);
+  if(!verbo&&(n.split(' ').length>7||PERGUNTA_RE.test(n)))return null;
+  // número: "hino 15", "harpa 15", "hino numero quinze", "quinze da harpa"
+  let m=n.match(/\b(?:hino|harpa(?: crista)?)(?: (?:de )?numero| n| no)?\s+(.+)$/);
+  let num=0;
+  if(m){const x=numDepois(' '+m[1]);if(x)num=x.n}
+  if(!num){const m2=n.match(/(\d{1,3})\s+(?:da|na)\s+harpa/)||n.match(/\b(?:hino|harpa)\b.*?\b(\d{1,3})\b/);if(m2)num=+m2[1]}
+  if(num)return {num};
+  // título: "abre o hino Chuvas de Graça"
+  const t=n.replace(/\b(abr[ie]r?|abre|abra|mostr[ae]r?|mostre|quero ver|vamos ver|coloca|coloque|o|a|da|na|do|hino|harpa|crista|jarvis|por favor|me|pra|para)\b/g,' ').replace(/\s+/g,' ').trim();
+  return t.length>=4?{titulo:t}:null;
+}
+async function abrirHarpa(c,q){
+  calar();ctrl&&ctrl.abort();
+  try{
+    const H=await carregarHarpa();let h=null;
+    if(c.num)h=H.find(x=>x.n===c.num);
+    else{const toks=c.titulo.split(' ').filter(w=>w.length>=3);let pts=0;for(const x of H){const tt=norm2(x.t);const p=toks.filter(w=>tt.includes(w)).length;if(p>pts){pts=p;h=x}}if(pts<Math.max(1,Math.ceil(toks.length*.6)))h=null}
+    if(!h){const m='Não achei esse hino na Harpa, Elias.';legenda(m,q);return falar(m,{rapido:true})}
+    mostrarHino(h);
+    const txt='Hino '+h.n+' da Harpa: '+h.t+'.';legenda(txt,q);estado('Online','on');formar('HARPA');setUltima('Abriu o hino '+h.n+' da Harpa: '+h.t);
+    falar(txt,{rapido:true});
+  }catch(e){const m='Não consegui abrir a Harpa agora, Elias.';legenda(m,q);falar(m,{rapido:true})}
+}
+function mostrarHino(h){
+  const box=document.createElement('div');box.className='hino';
+  const nav=document.createElement('div');nav.className='cadb';
+  nav.append(botao('◀ Hino '+(h.n-1),()=>{const x=HARPA.find(y=>y.n===h.n-1);if(x)mostrarHino(x)}),botao('Hino '+(h.n+1)+' ▶',()=>{const x=HARPA.find(y=>y.n===h.n+1);if(x)mostrarHino(x)}));
+  box.appendChild(nav);
+  const linhas=s=>String(s||'').split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean);
+  const bloco=(rot,txt,cls)=>{const d=document.createElement('div');d.className='hb '+cls;const r=document.createElement('small');r.textContent=rot;d.appendChild(r);for(const l of linhas(txt)){const p=document.createElement('p');p.textContent=l;d.appendChild(p)}box.appendChild(d)};
+  const est=h.e||[];
+  if(!est.length&&h.c)bloco('Letra',h.c,'est');
+  est.forEach((e,i)=>{bloco((i+1)+'ª estrofe',e,'est');if(h.c)bloco('Refrão',h.c,'ref')});
+  abrirPainel('Harpa Cristã nº '+h.n+' · '+h.t,box);$('painel').classList.add('cheio');$('pCont').scrollTop=0;
+}
+function comandoBiblia(q){
+  const n=norm2(q);
+  if(!VERBO_ABRIR.test(n)&&(n.split(' ').length>4||PERGUNTA_RE.test(n)))return null;
+  const t=q.replace(/[“”"]/g,' ');RE_LIVRO.lastIndex=0;const m=RE_LIVRO.exec(t);if(!m)return null;
+  const livro=livroDe(m[2],m[1]);if(livro<0)return null;
+  let resto=t.slice(m.index+m[0].length).replace(/^\s*(?:cap[ií]tulo|cap\.?)\s*/i,' ');
+  const c=numDepois(resto);if(!c||!c.n||c.n>150)return null;
+  resto=resto.slice(c.len);
+  let vers=0,vfim=0;
+  const sep=resto.match(/^(?:\s*[:,.]|\s+(?:vers[ií]culos?|v\.?|e)(?=\s))?\s*/i);
+  if(sep){const v=numDepois(' '+resto.slice(sep[0].length));if(v&&v.n){vers=v.n;resto=resto.slice(sep[0].length+v.len-1);const f=resto.match(/^\s*(?:-|–|a|at[eé])\s*/i);if(f){const vf=numDepois(' '+resto.slice(f[0].length));if(vf&&vf.n>vers)vfim=vf.n}}}
+  const ler=/\b(le|leia|ler|lê)\b/.test(n);
+  return {livro,cap:c.n,vers,vfim,ler};
+}
+async function abrirBiblia(r,q){
+  calar();ctrl&&ctrl.abort();
+  try{
+    const B=await carregarBiblia();const cap=B[r.livro]&&B[r.livro].chapters[r.cap-1];
+    const nome=LIVROS[r.livro]+' '+r.cap+(r.vers?':'+r.vers+(r.vfim?'-'+r.vfim:''):'');
+    if(!cap||(r.vers&&!cap[r.vers-1])){const m='Não encontrei '+nome+' na Bíblia, Elias.';legenda(m,q);return falar(m,{rapido:true})}
+    mostrarCapitulo(r.livro,r.cap,r.vers,r.vfim||r.vers);
+    estado('Online','on');formar('BIBLIA');setUltima('Abriu '+nome);
+    if(r.ler){
+      const vs=[];const a=r.vers||1,b=r.vers?(r.vfim||r.vers):cap.length;for(let v=a;v<=b&&cap[v-1];v++)vs.push(cap[v-1]);
+      const txt=nome+'. '+vs.join(' ');legenda(txt,q);falar(txt);
+    }else{const txt='Abrindo '+nome+', Elias.';legenda(txt,q);falar(txt,{rapido:true})}
+  }catch(e){const m='Não consegui abrir a Bíblia agora, Elias. Verifique a internet.';legenda(m,q);falar(m,{rapido:true})}
+}
+function mostrarCapitulo(livro,capN,va,vb){
+  const cap=BIB[livro].chapters[capN-1],box=document.createElement('div');box.className='capbib';
+  const nav=document.createElement('div');nav.className='cadb';
+  const prev=capN>1?[livro,capN-1]:livro>0?[livro-1,BIB[livro-1].chapters.length]:null;
+  const prox=capN<BIB[livro].chapters.length?[livro,capN+1]:livro<BIB.length-1?[livro+1,1]:null;
+  if(prev)nav.appendChild(botao('◀ '+LIVROS[prev[0]]+' '+prev[1],()=>mostrarCapitulo(prev[0],prev[1],0,0)));
+  if(prox)nav.appendChild(botao(LIVROS[prox[0]]+' '+prox[1]+' ▶',()=>mostrarCapitulo(prox[0],prox[1],0,0)));
+  box.appendChild(nav);
+  let alvo=null;
+  cap.forEach((t,i)=>{const v=i+1,p=document.createElement('p');p.className='vv'+(va&&v>=va&&v<=vb?' marca':'');const n=document.createElement('sup');n.textContent=v+' ';p.append(n,document.createTextNode(t));box.appendChild(p);if(v===va)alvo=p});
+  abrirPainel(LIVROS[livro]+' '+capN+(va?':'+va+(vb>va?'-'+vb:''):''),box);$('painel').classList.add('cheio');
+  if(alvo)setTimeout(()=>alvo.scrollIntoView({block:'center'}),60);else $('pCont').scrollTop=0;
+}
+
 function comandoDireto(q){
   const n=norm2(q);
   if(!/\b(abr[ie]r?|abre|abra|mostr[ae]r?|mostre|quero ver|vamos ver|vai para|vamos para)\b/.test(n))return null;
@@ -1338,6 +1440,8 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     const mc=norm2(q).match(/\bminha cidade (?:e|eh) (.{2,40})$/);
     if(mc)return salvarCidade(q.replace(/^.*?minha cidade\s+(?:é|e|eh)\s*/i,'').trim()||mc[1]);
     const c=comandoContar(q);if(c)return narrar(c.pedido,c.rotulo);
+    const hp=comandoHarpa(q);if(hp)return abrirHarpa(hp,q);
+    const bb=comandoBiblia(q);if(bb)return abrirBiblia(bb,q);
     const d=comandoDireto(q);if(d){abrirDireto(q,d);return}
   }
   const rot=mostrar||(abertura?'':q);
