@@ -1816,7 +1816,43 @@ async function tocarNoJarvis(a){
   setUltima('Tocando no tablet: '+jMus.titulo);
   return {ok:true,onde:'tablet',tocando:jMus.titulo,aviso:'Tocando no tablet, dentro do Jarvis. Eu baixo o som quando eu falar.'};
 }
+/* ================= JARVIS MÃOS (08/12/2026) ================= */
+// O app Jarvis Mãos roda NO TABLET (alarmes, ar-condicionado Gree na casa, abrir apps, música e volume).
+// O Jarvis cria uma missão [MAOS] na fila, abre o app pelo link jarvismaos://fila?id=N; o app executa e grava
+// o resultado; esta página lê o resultado e o Jarvis fala. Se o app não estiver instalado, o link cai na página de instalação.
+const MAOS_PKG='br.elias.jarvismaos';
+const MAOS_PAGINA='/jarvis/maos/';
+const MAOS_PAREADO='jarvis_maos_pareado_v1';
+const maosIntent=(host,params,extra)=>{const qs=new URLSearchParams(params||{}).toString();return 'intent://'+host+(qs?'?'+qs:'')+'#Intent;scheme=jarvismaos;package='+MAOS_PKG+';S.browser_fallback_url='+encodeURIComponent(location.origin+MAOS_PAGINA)+(extra||'')+';end'};
+async function maosExecutar(pedido){
+  const j=await misApi({acao:'criar',pedido:'[MAOS] '+pedido});const id=j.missao.id;
+  location.href=maosIntent('fila',{id:String(id)});
+  for(let t=0;t<12;t++){
+    await new Promise(r=>setTimeout(r,1500));
+    const v=await misApi({acao:'ver',id});const m=v.missao;
+    if(m&&(m.status==='feita'||m.status==='erro'))return {ok:m.status==='feita',resposta:m.resumo||'Feito.'};
+  }
+  return {ok:true,aviso:'Mandei ao Jarvis Mãos no tablet. Se ele não executou, o app precisa estar instalado e pareado: diga ao Elias para tocar em Parear Jarvis Mãos.'};
+}
+function parearMaos(){
+  const k=lerChave();if(!k)return 'Ainda não tenho a chave deste tablet. Abra o Jarvis pelo link de pareamento.';
+  try{localStorage.setItem(MAOS_PAREADO,'1')}catch(e){}
+  location.href=maosIntent('parear',{},';S.chave='+k);return 'Pareando o Jarvis Mãos.';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  try{if(localStorage.getItem(MAOS_PAREADO))return}catch(e){}
+  const b=document.createElement('button');b.id='maosParear';b.textContent='Parear Jarvis Mãos';
+  b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:8px 12px;font-size:14px;border-radius:10px;border:1px solid #c9a227;background:#1b1b1b;color:#f4e7b2';
+  b.onclick=()=>{b.remove();parearMaos()};document.body.appendChild(b);
+});
 const FERR_LIVE_TAB={
+  async alarme(a){const acao=String(a.acao||'criar');
+    if(acao==='remedios')return maosExecutar('remedios');
+    if(acao==='proximo')return maosExecutar('proximo');
+    const h=String(a.hora||'').trim().slice(0,5);if(!/^\d{1,2}(:\d{2})?$/.test(h))return {erro:'Diga a hora, por exemplo 07:00.'};
+    return maosExecutar('alarme '+h)},
+  async ar_condicionado(a){const acao=String(a.acao||'status').toLowerCase().slice(0,12);const v=String(a.valor||'').trim().slice(0,12);
+    return maosExecutar(('ar '+acao+' '+v).trim())},
   async abrir_biblia(a){
     const r=comandoBiblia('abre '+String(a.referencia||''));if(!r)return {erro:'Não entendi a referência.'};
     const B=await carregarBiblia(),cap=B[r.livro]&&B[r.livro].chapters[r.cap-1];if(!cap)return {erro:'Esse capítulo não existe.'};
@@ -1846,6 +1882,21 @@ const FERR_LIVE_TAB={
     return enviarPc((a.rapido?'[RÁPIDO] ':'')+'[PC] '+pd,{rapido:!!a.rapido})},
   async controlar_tablet(a){const pd=String(a.pedido||'').replace(/\s+/g,' ').trim().slice(0,600);if(!pd)return {erro:'pedido vazio'};
     if(RISCO_PC_RE.test(pd)&&a.confirmado!==true)return SEM_SIM('Isso mexe em algo que não volta atrás.');
+    // abrir app, volume e mídia agora passam pelo Jarvis Mãos (no próprio tablet); o resto segue pelo PC/adb
+    const low=pd.toLowerCase(),semLink=!/https?:|www\.|\.com|\blink\b|\bsite\b/.test(low);
+    const mApp=/^(?:abr[aei]r?|abre|abra)\s+(?:o |a |os |as )?(.+?)(?:\s+no tablet)?$/.exec(low);
+    if(mApp&&semLink)return maosExecutar('app '+mApp[1]);
+    if(/\bvolume\b/.test(low)&&!/brilho/.test(low)){
+      if(/subir|aument|mais/.test(low))return maosExecutar('volume subir');
+      if(/baixar|diminu|menos/.test(low))return maosExecutar('volume baixar');
+      const n=/(\d{1,3})/.exec(low);if(n)return maosExecutar('volume '+n[1]);
+    }
+    if(/\b(proxim\w*|próxim\w*|anterior|pausa|pausar|pause|play|continua)\b/.test(low)&&!/notifica|mensagem/.test(low)){
+      if(/proxim|próxim/.test(low))return maosExecutar('midia proxima');
+      if(/anterior/.test(low))return maosExecutar('midia anterior');
+      if(/pausa|pausar|pause/.test(low))return maosExecutar('midia pausa');
+      return maosExecutar('midia play');
+    }
     return enviarPc('[TABLET] '+pd,{rapido:/volume|brilho|print|captura|lanterna/i.test(pd)})},
   tocar_musica(a){return tocarNoJarvis(a||{})},
   // BAIXAR LOUVOR (decisão do Elias, 08/12): o PC baixa do YouTube para a pasta do WorshipOS (telão) e, se pedir, leva ao tablet

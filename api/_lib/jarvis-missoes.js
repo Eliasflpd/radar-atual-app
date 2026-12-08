@@ -89,6 +89,19 @@ module.exports = async (req, res) => {
       await c.query(`update jarvis_missoes set status='cancelada', atualizado_em=now() where id=$1 and status in ('nova')`, [id]);
       res.json({ ok:true }); return;
     }
+    // JARVIS MÃOS (08/12/2026): o app do tablet pega SÓ as missões [MAOS]; a ponte do PC não pega essas.
+    if(tablet && acao === 'maos_pegar'){
+      const r = await c.query(`update jarvis_missoes set status='rodando', etapa='no tablet', atualizado_em=now()
+                               where id=$1 and status='nova' and pedido like '[MAOS]%' returning id,pedido,criado_em`, [id]);
+      res.json({ ok:true, missao:r.rows[0] || null }); return;
+    }
+    if(tablet && acao === 'maos_concluir'){
+      const st = b.status === 'erro' ? 'erro' : 'feita';
+      await c.query(`update jarvis_missoes set status=$2, resumo=$3, resultado=$4, etapa='', atualizado_em=now()
+                     where id=$1 and status='rodando' and pedido like '[MAOS]%'`,
+        [id, st, String(b.resumo || '').slice(0, 2000), String(b.resultado || '').slice(0, 4000)]);
+      res.json({ ok:true }); return;
+    }
 
     if(ponte){
       await c.query(`insert into jarvis_ponte(id,visto_em,info) values(1,now(),$1)
@@ -99,7 +112,7 @@ module.exports = async (req, res) => {
         await c.query(`update jarvis_missoes set status='erro', resumo='A ponte parou no meio desta missão (o PC desligou ou reiniciou).', atualizado_em=now()
                        where status='rodando' and atualizado_em < now() - interval '40 minutes'`);
         const r = await c.query(`update jarvis_missoes set status='rodando', etapa='começando', atualizado_em=now()
-                                 where id = (select id from jarvis_missoes where status='nova' order by id limit 1 for update skip locked)
+                                 where id = (select id from jarvis_missoes where status='nova' and pedido not like '[MAOS]%' order by id limit 1 for update skip locked)
                                  returning id,pedido,criado_em`);
         res.json({ ok:true, missao:r.rows[0] || null }); return;
       }
