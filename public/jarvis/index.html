@@ -2447,7 +2447,9 @@ function abrir(frase){
   // perguntado no meio da saudação, e essa proposta cancelava a pergunta dele. Agora a rotina só roda se ninguém
   // interrompeu (a geração muda a cada pergunta ou "Parar").
   const g=geracao;
-  falar(frase,{rapido:true}).then(()=>{if(geracao!==g)return;if(acorda)ouvir();else rotinaAbertura()});
+  // Acordado pelo app Jarvis Acorda (?acorda=1): a WebView do app não tem reconhecimento de voz do navegador (SR),
+  // então nesse caso começa a voz ao vivo (getUserMedia), que a WebView aceita.
+  falar(frase,{rapido:true}).then(()=>{if(geracao!==g)return;if(acorda){if(SR)ouvir();else if(liveLigado()&&navigator.mediaDevices&&window.AudioWorkletNode)abrirLive('')}else rotinaAbertura()});
 }
 function bloquear(){calar();liberado=false;if(sessao)try{sessao.rec.abort()}catch(e){};hist=[];$('menu').hidden=true;estado('Bloqueado');legenda('Bloqueado.');formar('JARVIS');
   mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S bloqueado','Toque em Entrar e olhe para a câmera.');}
