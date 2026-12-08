@@ -1848,6 +1848,13 @@ const FERR_LIVE_TAB={
     if(RISCO_PC_RE.test(pd)&&a.confirmado!==true)return SEM_SIM('Isso mexe em algo que não volta atrás.');
     return enviarPc('[TABLET] '+pd,{rapido:/volume|brilho|print|captura|lanterna/i.test(pd)})},
   tocar_musica(a){return tocarNoJarvis(a||{})},
+  // BAIXAR LOUVOR (decisão do Elias, 08/12): o PC baixa do YouTube para a pasta do WorshipOS (telão) e, se pedir, leva ao tablet
+  // para ouvir sem internet (viagem). Sem pedir confirmação.
+  async baixar_musica(a){a=a||{};const q=String(a.o_que||'').replace(/\s+/g,' ').trim().slice(0,600);
+    if(!q&&!a.viagem)return {erro:'diga o que baixar'};
+    const pd=a.viagem?'leva os louvores favoritos para o tablet para a viagem'
+      :'baixa '+(a.formato==='video'?'o vídeo com letra de ':'os louvores ')+q+(a.levar_para_tablet?' para o tablet':'');
+    return enviarPc('[RÁPIDO][MUSICA] '+pd,{rapido:true})},
   async whatsapp(a){const acao=a.acao==='enviar'?'enviar':'ler';const contato=String(a.contato||'').replace(/\s+/g,' ').trim().slice(0,60);const texto=String(a.texto||'').replace(/\s+/g,' ').trim().slice(0,500);
     if(acao==='ler')return enviarPc('[RÁPIDO] [WHATSAPP] ler'+(contato?' as mensagens de '+contato:' as mensagens mais recentes')+'. Devolva um resumo de cada uma, com quem mandou e a hora.',{rapido:true});
     if(!contato||!texto)return {erro:'preciso do contato e do texto'};
