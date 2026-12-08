@@ -278,6 +278,9 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 const ROSTO='jarvis_rosto_v1', LIMIAR=0.45;
+// DECISÃO DO ELIAS (08/12/2026): sem PIN e sem rosto; o Jarvis abre direto. A trava do aparelho (chave) continua.
+// Para voltar ao portão de rosto e PIN, troque para true.
+const PORTAO_PIN_ROSTO=false;
 // TRAVA DO APARELHO: a chave chega uma vez pelo link de pareamento (#chave=...), fica só neste tablet
 // e vai no cabeçalho de cada pedido. O fragmento é apagado da barra na hora.
 const CHAVE='jarvis_chave_v1';
@@ -2452,7 +2455,9 @@ function abrir(frase){
   falar(frase,{rapido:true}).then(()=>{if(geracao!==g)return;if(acorda){if(SR)ouvir();else if(liveLigado()&&navigator.mediaDevices&&window.AudioWorkletNode)abrirLive('')}else rotinaAbertura()});
 }
 function bloquear(){calar();liberado=false;if(sessao)try{sessao.rec.abort()}catch(e){};hist=[];$('menu').hidden=true;estado('Bloqueado');legenda('Bloqueado.');formar('JARVIS');
+  if(!PORTAO_PIN_ROSTO){mostrar(['pGo']);$('pGo').textContent='VOLTAR';$('pGo').onclick=voltarSemSenha;portao('Tela pausada','Toque em Voltar para continuar, Elias.');return}
   mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S bloqueado','Toque em Entrar e olhe para a câmera.');}
+function voltarSemSenha(){liberado=true;$('portao').hidden=true;mostrar([]);estado('Online','on');formar('ONLINE');legenda('Voltei, Elias.')}
 
 $('pPin').onclick=entrarPin;
 $('pDeNovo').onclick=reconhecer;
@@ -2460,7 +2465,7 @@ $('eng').onclick=()=>{if(liberado)$('menu').hidden=!$('menu').hidden};
 $('recad').onclick=()=>{$('menu').hidden=true;liberado=false;calar();telaCadastro()};
 $('trocapin').onclick=()=>{$('menu').hidden=true;definirPin()};
 $('bloq').onclick=()=>{if(versaoNova)return recarregarNova();bloquear()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&liberado&&!falando){/* fica liberado só enquanto a tela está aberta */setTimeout(()=>{if(document.hidden){if(versaoNova)return recarregarNova();bloquear()}},120000)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&liberado&&!falando){/* fica liberado só enquanto a tela está aberta */setTimeout(()=>{if(document.hidden){if(versaoNova)return recarregarNova();if(PORTAO_PIN_ROSTO)bloquear()}},120000)}});
 
 /* ================= ATUALIZA SOZINHO (07/12/2026) ================= */
 // Elias: "a boca não mexe, é só uma foto parada". O tablet deixa o Jarvis aberto o dia inteiro e o service worker abre a
@@ -2484,8 +2489,9 @@ setTimeout(conferirVersao,8000);setInterval(conferirVersao,10*60000);
 
 // Início: o 1º toque libera câmera + som (o Chrome exige um gesto)
 formar('JARVIS');
-if(lerChave())carregarModelos();
+if(lerChave()&&PORTAO_PIN_ROSTO)carregarModelos();
 if(!lerChave())naoAutorizado();
+else if(!PORTAO_PIN_ROSTO){for(const id of ['recad','trocapin'])$(id).hidden=true;liberarAudio();abrir('Bem-vindo, Elias.')}
 else if(!window.isSecureContext||!navigator.mediaDevices){portao('Abra pelo endereço seguro (https).','A câmera só funciona em página segura.');mostrar(['pPin'])}
 else if(lerRosto()&&lerRosto().descritores&&lerRosto().descritores.length){mostrar(['pGo','pPin']);$('pGo').textContent='ENTRAR';$('pGo').onclick=reconhecer;portao('J.A.R.V.I.S','Toque em Entrar e olhe para a câmera, Elias.')}
 else telaCadastro();
