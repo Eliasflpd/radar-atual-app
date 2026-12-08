@@ -1765,6 +1765,34 @@ async function enviarPc(pedido,{rapido=false}={}){
   return {ok:true,id:j.missao.id,pc_ligado:pc,aviso:pc?(rapido?'O PC está fazendo; deve voltar em segundos.':'O PC começou. Quando terminar, eu aviso.'):'O PC está desligado: a missão fica na fila e começa sozinha quando ele ligar. Enquanto isso, dá para fazer só no tablet: música, Bíblia, hino e tarefas.'};
 }
 // MÚSICA DENTRO DO JARVIS: um vídeo do YouTube escondido (2 px) achado pelo /api/disco do RADAR (o mesmo do app de músicas).
+// QR DO WHATSAPP (08/12/2026): quando o Elias pede "conecta o WhatsApp", mostra o código na tela do tablet.
+// O código troca a cada ~20 s; a página pega o novo da fila e fecha sozinha quando o WhatsApp conecta.
+let qrWppT=null;
+function fecharQrWpp(){clearInterval(qrWppT);qrWppT=null;const el=document.getElementById('qrWpp');if(el)el.remove()}
+function abrirQrWpp(){
+  fecharQrWpp();
+  const box=document.createElement('div');box.id='qrWpp';box.setAttribute('role','dialog');box.setAttribute('aria-label','Conectar o WhatsApp');
+  box.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff';
+  box.innerHTML='<h2 style="margin:0;font-size:32px">Conectar o WhatsApp</h2>'
+    +'<p id="qrWppMsg" style="margin:0;font-size:22px;max-width:760px">Preparando o código...</p>'
+    +'<img id="qrWppImg" alt="Código QR do WhatsApp" style="display:none;width:min(70vh,70vw);height:min(70vh,70vw);background:#fff;padding:16px;border-radius:12px;box-sizing:border-box">'
+    +'<p style="margin:0;font-size:20px;max-width:760px;opacity:.85">No celular: WhatsApp &gt; Aparelhos conectados &gt; Conectar aparelho, e aponte para esta tela.</p>'
+    +'<button id="qrWppFechar" style="font-size:22px;padding:12px 28px;border-radius:12px;border:0;cursor:pointer">Fechar</button>';
+  document.body.appendChild(box);
+  document.getElementById('qrWppFechar').onclick=fecharQrWpp;
+  const t0=Date.now();
+  qrWppT=setInterval(async()=>{
+    try{
+      if(Date.now()-t0>6*60000)return fecharQrWpp();
+      const j=await misApi({acao:'wpp_ver'});
+      const msg=document.getElementById('qrWppMsg'),img=document.getElementById('qrWppImg');
+      if(!msg||!img)return;
+      if(j.estado==='conectado'){fecharQrWpp();legenda('WhatsApp conectado.');falar('WhatsApp conectado, Elias.',{rapido:true});return}
+      if(j.estado==='qr'&&j.png){if(img.getAttribute('src')!==j.png)img.src=j.png;img.style.display='block';msg.textContent='Aponte a câmera do celular para o código.';return}
+      img.style.display='none';msg.textContent=j.estado==='expirado'?'O código venceu. Diga "conecta o WhatsApp" de novo.':'Preparando o WhatsApp no PC...';
+    }catch(e){}
+  },3000);
+}
 // Sem PC. A música baixa quando o Jarvis fala (jMusDuck) e volta depois.
 const jMus={ativo:false,i:0,vol:100,titulo:'',pausado:false};
 let jMusFila=[];
@@ -1923,11 +1951,18 @@ const FERR_LIVE_TAB={
     const pd=a.viagem?'leva os louvores favoritos para o tablet para a viagem'
       :'baixa '+(a.formato==='video'?'o vídeo com letra de ':'os louvores ')+q+(a.levar_para_tablet?' para o tablet':'');
     return enviarPc('[RÁPIDO][MUSICA] '+pd,{rapido:true})},
-  async whatsapp(a){const acao=a.acao==='enviar'?'enviar':'ler';const contato=String(a.contato||'').replace(/\s+/g,' ').trim().slice(0,60);const texto=String(a.texto||'').replace(/\s+/g,' ').trim().slice(0,500);
-    if(acao==='ler')return enviarPc('[RÁPIDO] [WHATSAPP] ler'+(contato?' as mensagens de '+contato:' as mensagens mais recentes')+'. Devolva um resumo de cada uma, com quem mandou e a hora.',{rapido:true});
-    if(!contato||!texto)return {erro:'preciso do contato e do texto'};
-    if(a.confirmado!==true)return SEM_SIM('Vou enviar para '+contato+' a mensagem "'+texto+'".');
-    return enviarPc('[WHATSAPP] enviar para '+contato+': '+texto+'. CONFIRMADO PELO ELIAS.',{rapido:true})},
+  async whatsapp(a){a=a||{};const acao=String(a.acao||'ler_nao_lidas');
+    // WhatsApp (08/12/2026): a ponte do PC fala com o serviço do WhatsApp; o "|" separa os campos da missão
+    const contato=String(a.contato||'').replace(/[|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+    const texto=String(a.texto||'').replace(/[|]/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+    if(acao==='conectar'){abrirQrWpp();return enviarPc('[RÁPIDO] [WHATSAPP] conectar',{rapido:true})}
+    if(acao==='ler_conversa'){if(!contato)return {erro:'diga de quem é a conversa'};const n=Math.min(10,Math.max(1,parseInt(a.quantidade,10)||5));return enviarPc('[RÁPIDO] [WHATSAPP] ler_conversa | contato: '+contato+' | n: '+n,{rapido:true})}
+    if(acao==='responder'||acao==='enviar_nova'){
+      if(!texto)return {erro:'preciso do texto'};
+      if(acao==='enviar_nova'&&!contato)return {erro:'preciso do contato'};
+      if(a.confirmado!==true)return SEM_SIM((acao==='responder'?'Vou responder '+(contato?'para '+contato:'à conversa mais recente'):'Vou mandar para '+contato)+' a mensagem "'+texto+'".');
+      return enviarPc('[WHATSAPP] '+acao+' | contato: '+contato+' | texto: '+texto+' | CONFIRMADO PELO ELIAS',{rapido:true})}
+    return enviarPc('[RÁPIDO] [WHATSAPP] ler_nao_lidas',{rapido:true})},
   async worshipos(a){const c=String(a.comando||'').replace(/\s+/g,' ').trim().slice(0,400);if(!c)return {erro:'comando vazio'};return enviarPc('[RÁPIDO] [WORSHIPOS] '+c,{rapido:true})},
   async pesquisar_em_segundo_plano(a){const tema=String(a.tema||'').replace(/\s+/g,' ').trim();if(!tema)return {erro:'tema vazio'};
     const pd='[PESQUISA] '+tema+(a.detalhes?'. Foco: '+String(a.detalhes).trim():'')+(a.baixar_pdfs===false?'. Só o relatório com os links, sem baixar PDFs.':'. Baixe os PDFs livres que valerem a pena.');
@@ -2119,7 +2154,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
   q=q.trim();if(!q||!liberado)return;
   if(!abertura){
     // resposta "sim" a uma oferta pendente (palavra para uma pessoa, resumo de novidade) executa a oferta
-    if(pendente){const pd=pendente;pendente=null;if(pd.missao){if(SIM_RE.test(norm2(q))||/\b(confirmo|confirma|manda|pode mandar)\b/.test(norm2(q)))return criarMissao(/\[WHATSAPP\]/.test(pd.missao)&&/\benviar\b/i.test(pd.missao)&&!/CONFIRMADO PELO ELIAS/.test(pd.missao)?pd.missao.replace(/\.?\s*$/,'')+'. CONFIRMADO PELO ELIAS.':pd.missao);legenda('Missão cancelada. Nada foi mandado ao PC.');return falar('Tudo bem, Elias. Não mandei nada.',{rapido:true})}if(SIM_RE.test(norm2(q)))return perguntar(pd.instr,{mensagemDe:pd.msg?pd.mostrar:null,mostrar:pd.mostrar})}
+    if(pendente){const pd=pendente;pendente=null;if(pd.missao){if(SIM_RE.test(norm2(q))||/\b(confirmo|confirma|manda|pode mandar)\b/.test(norm2(q)))return criarMissao(/\[WHATSAPP\]/.test(pd.missao)&&/\b(enviar|responder)/i.test(pd.missao)&&!/CONFIRMADO PELO ELIAS/.test(pd.missao)?pd.missao.replace(/\.?\s*$/,'')+'. CONFIRMADO PELO ELIAS.':pd.missao);legenda('Missão cancelada. Nada foi mandado ao PC.');return falar('Tudo bem, Elias. Não mandei nada.',{rapido:true})}if(SIM_RE.test(norm2(q)))return perguntar(pd.instr,{mensagemDe:pd.msg?pd.mostrar:null,mostrar:pd.mostrar})}
     // "Jarvis, olha isso" / "o que é isso?" / "lê essa página": abre a câmera e pergunta na hora da foto
     if(/\b(olha isso|olhe isso|olha essa|olhe essa|olha aqui|o que e isso|o que e esse|o que e essa|le essa|le isso|ve isso|le essa pagina)\b/.test(norm2(q)))return abrirVisao(q);
     const mc=norm2(q).match(/\bminha cidade (?:e|eh) (.{2,40})$/);
@@ -2198,7 +2233,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     if(meu!==ctrl)return;
     if(caminhoAbrir)abrirConteudo(caminhoAbrir);
     // AÇÃO SEM RISCO roda na hora (08/12/2026); arriscada ou envio de WhatsApp pede o sim antes
-    if(missaoTxt&&!abertura){if(RISCO_PC_RE.test(missaoTxt)||/\[WHATSAPP\][^\n]*\benviar\b/i.test(missaoTxt))await proporMissao(missaoTxt);else await criarMissao(missaoTxt);return}
+    if(missaoTxt&&!abertura){if(RISCO_PC_RE.test(missaoTxt)||/\[WHATSAPP\][^\n]*\b(enviar|responder)/i.test(missaoTxt))await proporMissao(missaoTxt);else await criarMissao(missaoTxt);return}
     if(conversa&&liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);
     else setTimeout(vigiar,400);
   }catch(e){

@@ -43,6 +43,14 @@ async function ensure(c){
     visto_em timestamptz default now(),
     info text default ''
   )`);
+  // WHATSAPP (08/12/2026): estado da ligação e o QR que a ponte mostra no tablet. O QR só existe enquanto o Elias pede
+  // "conecta o WhatsApp"; vale 2 min e some quando conecta.
+  await c.query(`create table if not exists jarvis_wpp(
+    id int primary key default 1,
+    estado text default 'desligado',
+    png text default '',
+    atualizado_em timestamptz default now()
+  )`);
 }
 
 module.exports = async (req, res) => {
@@ -102,11 +110,26 @@ module.exports = async (req, res) => {
         [id, st, String(b.resumo || '').slice(0, 2000), String(b.resultado || '').slice(0, 4000)]);
       res.json({ ok:true }); return;
     }
+    // WHATSAPP: o tablet pergunta o estado e, se estiver pedindo a conexão, pega o QR (some em 2 min)
+    if((tablet || ponte) && acao === 'wpp_ver'){
+      const r = await c.query(`select estado,png,atualizado_em from jarvis_wpp where id=1`);
+      let w = r.rows[0] || { estado:'desligado', png:'', atualizado_em:null };
+      if(w.estado === 'qr' && Date.now() - new Date(w.atualizado_em).getTime() > 120000) w = { estado:'expirado', png:'' };
+      res.json({ ok:true, estado:w.estado, png: w.estado === 'qr' ? w.png : '' }); return;
+    }
 
     if(ponte){
       await c.query(`insert into jarvis_ponte(id,visto_em,info) values(1,now(),$1)
                      on conflict (id) do update set visto_em=now(), info=excluded.info`, [String(b.info || '').slice(0, 300)]);
       if(acao === 'pulso'){ res.json({ ok:true }); return; }
+      if(acao === 'wpp_publicar'){
+        const est = ['qr','iniciando','conectado'].includes(String(b.estado)) ? String(b.estado) : 'iniciando';
+        const png = est === 'qr' ? String(b.png || '').slice(0, 300000) : '';
+        if(est === 'qr' && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(png)){ res.json({ ok:false, erro:'qr inválido' }); return; }
+        await c.query(`insert into jarvis_wpp(id,estado,png,atualizado_em) values(1,$1,$2,now())
+                       on conflict (id) do update set estado=excluded.estado, png=excluded.png, atualizado_em=now()`, [est, png]);
+        res.json({ ok:true }); return;
+      }
       if(acao === 'pegar'){
         // missão esquecida em 'rodando' por mais de 40 min (PC desligou no meio) volta a ser marcada como erro
         await c.query(`update jarvis_missoes set status='erro', resumo='A ponte parou no meio desta missão (o PC desligou ou reiniciou).', atualizado_em=now()
