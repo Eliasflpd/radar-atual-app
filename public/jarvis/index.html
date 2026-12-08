@@ -1837,6 +1837,13 @@ async function maosExecutar(pedido){
   }
   return {ok:true,aviso:'Mandei ao Jarvis Mãos no tablet, mas ele não respondeu. Confira se o app está instalado, pareado e com a bateria liberada.'};
 }
+// Dentro do gesto do Elias (toque no microfone): põe o app do tablet em modo rápido por ~3 min, para o comando de voz chegar na hora.
+// Não navega a página: só um iframe escondido.
+function acordarMaosNoGesto(){
+  if(!localStorage.getItem(MAOS_PAREADO))return;
+  const f=document.createElement('iframe');f.style.cssText='display:none;width:0;height:0;border:0';
+  f.src='intent://acordar#Intent;scheme=jarvismaos;package='+MAOS_PKG+';end';document.body.appendChild(f);setTimeout(()=>f.remove(),3000);
+}
 function acordarMaos(id){
   const f=document.createElement('iframe');f.style.cssText='display:none;width:0;height:0;border:0';
   f.src=maosIntent('fila',{id:String(id)});document.body.appendChild(f);setTimeout(()=>f.remove(),5000);
@@ -2271,7 +2278,7 @@ function vigiar(){
   ouvir('palavra');
 }
 $('mic').onclick=()=>{
-  liberarAudio();
+  liberarAudio();acordarMaosNoGesto();
   if(liveLigado()&&liberado&&navigator.mediaDevices&&window.AudioWorkletNode){ultimaInteracao=Date.now();pausaBateria=false;if(L.ativo||L.abrindo){fecharLive('botao');return}if(sessao){try{sessao.rec.abort()}catch(e){}sessao=null}abrirLive('');return}
   if(!SR){$('txt').focus();legenda('Este navegador não ouve, Elias. Digite ou use o microfone do teclado.');return}
   ultimaInteracao=Date.now();pausaBateria=false;
