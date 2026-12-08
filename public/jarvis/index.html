@@ -1824,15 +1824,22 @@ const MAOS_PKG='br.elias.jarvismaos';
 const MAOS_PAGINA='/jarvis/maos/';
 const MAOS_PAREADO='jarvis_maos_pareado_v1';
 const maosIntent=(host,params,extra)=>{const qs=new URLSearchParams(params||{}).toString();return 'intent://'+host+(qs?'?'+qs:'')+'#Intent;scheme=jarvismaos;package='+MAOS_PKG+';S.browser_fallback_url='+encodeURIComponent(location.origin+MAOS_PAGINA)+(extra||'')+';end'};
+// Manda a missão e espera o resultado SEM sair do Jarvis: o app do tablet pega a missão sozinho (fila rápida).
+// Só se ele não pegar em ~2,5 s, acorda o app por um iframe escondido (não navega a página).
 async function maosExecutar(pedido){
   const j=await misApi({acao:'criar',pedido:'[MAOS] '+pedido});const id=j.missao.id;
-  location.href=maosIntent('fila',{id:String(id)});
-  for(let t=0;t<12;t++){
-    await new Promise(r=>setTimeout(r,1500));
+  const t0=Date.now();let acordou=false;
+  for(let t=0;t<40;t++){
+    await new Promise(r=>setTimeout(r,t<12?400:1000));
     const v=await misApi({acao:'ver',id});const m=v.missao;
     if(m&&(m.status==='feita'||m.status==='erro'))return {ok:m.status==='feita',resposta:m.resumo||'Feito.'};
+    if(!acordou&&m&&m.status==='nova'&&Date.now()-t0>2500){acordou=true;acordarMaos(id)}
   }
-  return {ok:true,aviso:'Mandei ao Jarvis Mãos no tablet. Se ele não executou, o app precisa estar instalado e pareado: diga ao Elias para tocar em Parear Jarvis Mãos.'};
+  return {ok:true,aviso:'Mandei ao Jarvis Mãos no tablet, mas ele não respondeu. Confira se o app está instalado, pareado e com a bateria liberada.'};
+}
+function acordarMaos(id){
+  const f=document.createElement('iframe');f.style.cssText='display:none;width:0;height:0;border:0';
+  f.src=maosIntent('fila',{id:String(id)});document.body.appendChild(f);setTimeout(()=>f.remove(),5000);
 }
 function parearMaos(){
   const k=lerChave();if(!k)return 'Ainda não tenho a chave deste tablet. Abra o Jarvis pelo link de pareamento.';
@@ -1851,7 +1858,7 @@ const FERR_LIVE_TAB={
     if(acao==='proximo')return maosExecutar('proximo');
     const h=String(a.hora||'').trim().slice(0,5);if(!/^\d{1,2}(:\d{2})?$/.test(h))return {erro:'Diga a hora, por exemplo 07:00.'};
     return maosExecutar('alarme '+h)},
-  async ar_condicionado(a){const acao=String(a.acao||'status').toLowerCase().slice(0,12);const v=String(a.valor||'').trim().slice(0,12);
+  async ar_condicionado(a){const acao=String(a.acao||'status').toLowerCase().slice(0,12);const v=String(a.valor||'').trim().slice(0,24);
     return maosExecutar(('ar '+acao+' '+v).trim())},
   async abrir_biblia(a){
     const r=comandoBiblia('abre '+String(a.referencia||''));if(!r)return {erro:'Não entendi a referência.'};
@@ -1929,8 +1936,77 @@ const FERR_LIVE_TAB={
     return {ok:true,_depois:()=>setTimeout(()=>{fecharLive('troca');trocarRosto(tp);setTimeout(()=>abrirLive('[Você acabou de assumir a conversa no lugar do outro assistente. Apresente-se numa frase curta e pergunte em que pode ajudar.]'),500)},2500)}},
   encerrar_conversa(){L.porDespedida=true;return {ok:true,_depois:()=>setTimeout(()=>{if(liveOcupado&&!L.falandoIA)fecharLive('tchau')},7000)}},
 };
+/* ===== CONTROLE DO AR NA TELA (08/12): cartão pequeno no canto de cima, à direita; o rosto fica livre ===== */
+const AR_EST={pow:null,temp:null,modo:'',vento:'',turbo:null,luz:null};
+const AR_BOTOES=[['Ligar','ligar'],['Desligar','desligar'],['Frio','modo frio'],['Seco','modo seco'],['Ventilar','modo ventilar'],['Auto','modo auto'],['Turbo','turbo on'],['Sem turbo','turbo off'],['Gelar','gelar'],['Normal','normal'],['Luz','luz on'],['Luz off','luz off'],['Balanço','swing vertical on'],['Parar balanço','swing vertical off'],['Ionizador','ionizador on'],['Vento auto','vento auto']];
+let arPnl=null,arPnlTimer=null,arPnlBusy=false;
+function arPnlMontar(){
+  if(arPnl)return arPnl;
+  const d=document.createElement('div');d.id='arPainel';
+  d.style.cssText='position:fixed;top:10px;right:10px;z-index:70;width:min(330px,calc(100vw - 20px));padding:14px 14px 12px;border-radius:18px;background:rgba(14,14,14,.93);border:1px solid #c9a227;color:#f4e7b2;font:14px system-ui,-apple-system,sans-serif;box-shadow:0 10px 32px rgba(0,0,0,.55);display:none';
+  const bt=(rot,cmd,extra)=>'<button data-ar="'+cmd+'" style="padding:9px 4px;border-radius:10px;border:1px solid #6b5520;background:#1f1a0e;color:#f4e7b2;font-size:13px;cursor:pointer'+(extra||'')+'">'+rot+'</button>';
+  d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px;letter-spacing:.3px">Ar-condicionado</b><button data-ar-x aria-label="Fechar" style="background:none;border:0;color:#f4e7b2;font-size:22px;line-height:1;cursor:pointer;padding:0 4px">×</button></div>'
+    +'<div style="display:flex;align-items:baseline;gap:8px;margin:6px 0 2px"><span id="arTemp" style="font-size:54px;font-weight:700;line-height:1">--</span><span style="font-size:22px">°C</span><span id="arLig" style="margin-left:auto;font-size:13px;opacity:.85"></span></div>'
+    +'<div id="arInfo" style="font-size:13px;opacity:.9;min-height:18px"></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">'+bt('− 1 grau','temp -1')+bt('+ 1 grau','temp +1')+'</div>'
+    +'<div id="arBotoes" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+AR_BOTOES.map(([r,c])=>bt(r,c)).join('')+'</div>'
+    +'<div id="arMsg" style="font-size:12px;opacity:.8;margin-top:8px;min-height:16px"></div>';
+  document.body.appendChild(d);arPnl=d;
+  d.addEventListener('click',e=>{
+    if(e.target.closest('[data-ar-x]')){arPnlFechar();return}
+    const b=e.target.closest('[data-ar]');if(b&&!arPnlBusy)arPnlComando(b.dataset.ar);
+  });
+  d.addEventListener('pointerdown',()=>{if(!arPnlBusy)arPnlAgendar(60000)});
+  return d;
+}
+function arPnlAgendar(ms){clearTimeout(arPnlTimer);arPnlTimer=setTimeout(arPnlFechar,ms)}
+function arPnlFechar(){if(arPnl)arPnl.style.display='none';clearTimeout(arPnlTimer)}
+function arPnlRender(){
+  const d=arPnlMontar();
+  d.querySelector('#arTemp').textContent=AR_EST.temp==null?'--':String(AR_EST.temp);
+  d.querySelector('#arLig').textContent=AR_EST.pow==null?'':(AR_EST.pow?'● ligado':'○ desligado');
+  d.querySelector('#arInfo').textContent=[AR_EST.modo?'modo '+AR_EST.modo:'',AR_EST.vento?'vento '+AR_EST.vento:'',AR_EST.turbo?'turbo':'',AR_EST.luz?'luz acesa':''].filter(Boolean).join(' · ');
+}
+function arPnlMostrar(msg,ocupado){
+  const d=arPnlMontar();d.style.display='block';d.style.opacity=ocupado?'.7':'1';
+  d.querySelector('#arMsg').textContent=msg||'';arPnlRender();arPnlAgendar(ocupado?90000:12000);
+}
+// Atualiza o que o painel mostra a partir do comando (sem precisar reler o ar)
+function arEstadoPorComando(cmd,txt){
+  const c=String(cmd||'').toLowerCase().trim(),t=String(txt||'');let m;
+  if(c==='ligar')AR_EST.pow=true;
+  else if(c==='desligar')AR_EST.pow=false;
+  else if(m=c.match(/^temp ([+-]?\d+)$/)){const n=Number(m[1]);AR_EST.temp=/^[+-]/.test(m[1])?(AR_EST.temp==null?23:AR_EST.temp)+n:n}
+  else if(m=c.match(/^modo (\w+)/))AR_EST.modo=m[1];
+  else if(m=c.match(/^vento (\w+)/))AR_EST.vento=m[1];
+  else if(m=c.match(/^turbo (on|off)/))AR_EST.turbo=m[1]==='on';
+  else if(m=c.match(/^luz (on|off)/))AR_EST.luz=m[1]==='on';
+  else if(c.startsWith('gelar')){AR_EST.pow=true;AR_EST.modo='frio';AR_EST.turbo=true;AR_EST.temp=c.includes('rapido')?16:18}
+  else if(c==='normal'){AR_EST.turbo=false;AR_EST.temp=23;AR_EST.vento='auto'}
+  else if(c==='status'){
+    if(/Ar desligado/i.test(t))AR_EST.pow=false;else if(/Ar ligado/i.test(t))AR_EST.pow=true;
+    if(m=t.match(/(\d{2})\s*graus/))AR_EST.temp=Number(m[1]);
+    if(m=t.match(/modo (\w+)/))AR_EST.modo=m[1];
+  }
+}
+function arPnlFerramenta(a,r){
+  const cmd=(String(a.acao||'status')+' '+String(a.valor||'')).trim();
+  const txt=(r&&(r.resposta||r.aviso||r.erro))||'';
+  if(r&&r.ok&&!r.erro)arEstadoPorComando(cmd,txt);
+  arPnlMostrar(txt||'Feito.',false);
+}
+async function arPnlComando(cmd){
+  arPnlBusy=true;arPnlMostrar('Mandando ao ar: '+cmd+'...',true);
+  const r=await maosExecutar('ar '+cmd).catch(e=>({erro:String((e&&e.message)||e)}));
+  arPnlBusy=false;const txt=(r&&(r.resposta||r.aviso||r.erro))||'';
+  if(r&&r.ok)arEstadoPorComando(cmd,txt);
+  arPnlMostrar(txt||'Feito.',false);
+}
 async function executarLive(fc){
+  const ehAr=fc.name==='ar_condicionado';
+  if(ehAr){arPnlBusy=true;arPnlMostrar('Mandando ao ar...',true)}
   let r;try{const f=FERR_LIVE_TAB[fc.name];r=f?await f(fc.args||{}):{erro:'ferramenta desconhecida'}}catch(e){r={erro:'falhou: '+String((e&&e.message)||e).slice(0,80)}}
+  if(ehAr){arPnlBusy=false;arPnlFerramenta(fc.args||{},r)}
   if(liveAtivo()){try{L.ws.send(JSON.stringify({toolResponse:{functionResponses:[{id:fc.id,name:fc.name,response:r}]}}))}catch(e){}}
   if(r&&typeof r._depois==='function')r._depois();
 }
