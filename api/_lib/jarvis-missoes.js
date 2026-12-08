@@ -30,6 +30,10 @@ async function ensure(c){
     criado_em timestamptz default now(),
     atualizado_em timestamptz default now()
   )`);
+  // 09/12 (VALIDADE): missão [MAOS] que ficou 'nova' por mais de 2 min expira. Sem isso, um app que volta a pegar a fila
+  // executaria de uma vez comandos antigos (ex.: ligar, desligar e temperatura em sequência).
+  await c.query(`update jarvis_missoes set status='erro', resumo='expirou sem ser executada', etapa='', atualizado_em=now()
+                 where status='nova' and pedido like '[MAOS]%' and criado_em < now() - interval '2 minutes'`);
   // 07/12: o que cada agente da equipe fez (uma linha por passo) e um arquivo para o tablet ver (imagem ou PDF)
   await c.query(`alter table jarvis_missoes add column if not exists passos text default ''`);
   await c.query(`alter table jarvis_missoes add column if not exists anexo_nome text default ''`);
@@ -51,9 +55,16 @@ async function ensure(c){
     png text default '',
     atualizado_em timestamptz default now()
   )`);
+  // TELEMETRIA (09/12/2026, aditiva): cada app do tablet (acorda, maos) grava o seu pulso aqui. A ponte lê com tablet_estado.
+  await c.query(`create table if not exists jarvis_tablet(
+    app text primary key,
+    dados jsonb not null default '{}'::jsonb,
+    visto_em timestamptz default now()
+  )`);
 }
 
 module.exports = async (req, res) => {
+  // (ver comentário no topo: ações tablet_pulso e tablet_estado são aditivas)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-jarvis-chave,x-ponte-chave');
@@ -100,7 +111,8 @@ module.exports = async (req, res) => {
     // JARVIS MÃOS (08/12/2026): o app do tablet pega SÓ as missões [MAOS]; a ponte do PC não pega essas.
     if(tablet && acao === 'maos_pegar'){
       const r = await c.query(`update jarvis_missoes set status='rodando', etapa='no tablet', atualizado_em=now()
-                               where id=$1 and status='nova' and pedido like '[MAOS]%' returning id,pedido,criado_em`, [id]);
+                               where id=$1 and status='nova' and pedido like '[MAOS]%' and criado_em > now() - interval '2 minutes'
+                               returning id,pedido,criado_em`, [id]);
       res.json({ ok:true, missao:r.rows[0] || null }); return;
     }
     if(tablet && acao === 'maos_concluir'){
@@ -116,6 +128,22 @@ module.exports = async (req, res) => {
       let w = r.rows[0] || { estado:'desligado', png:'', atualizado_em:null };
       if(w.estado === 'qr' && Date.now() - new Date(w.atualizado_em).getTime() > 120000) w = { estado:'expirado', png:'' };
       res.json({ ok:true, estado:w.estado, png: w.estado === 'qr' ? w.png : '' }); return;
+    }
+
+    // TELEMETRIA: o tablet manda o pulso de cada app (chave do tablet); a ponte lê tudo (chave da ponte).
+    if(tablet && acao === 'tablet_pulso'){
+      const app = String(b.app || '').toLowerCase().replace(/[^a-z_]/g, '').slice(0, 20);
+      if(!app){ res.json({ ok:false, erro:'app' }); return; }
+      let d = b.dados; if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ d = {}; } }
+      let txt = JSON.stringify(d && typeof d === 'object' ? d : {});
+      if(txt.length > 12000) txt = JSON.stringify({ truncado:true, tamanho:txt.length });
+      await c.query(`insert into jarvis_tablet(app,dados,visto_em) values($1,$2::jsonb,now())
+                     on conflict (app) do update set dados=excluded.dados, visto_em=now()`, [app, txt]);
+      res.json({ ok:true }); return;
+    }
+    if(ponte && acao === 'tablet_estado'){
+      const r = await c.query(`select app,dados,visto_em from jarvis_tablet order by app`);
+      res.json({ ok:true, apps:r.rows }); return;
     }
 
     if(ponte){

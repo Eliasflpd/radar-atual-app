@@ -1859,7 +1859,29 @@ const MAOS_PAREADO='jarvis_maos_pareado_v1';
 const maosIntent=(host,params,extra)=>{const qs=new URLSearchParams(params||{}).toString();return 'intent://'+host+(qs?'?'+qs:'')+'#Intent;scheme=jarvismaos;package='+MAOS_PKG+';S.browser_fallback_url='+encodeURIComponent(location.origin+MAOS_PAGINA)+(extra||'')+';end'};
 // Manda a missão e espera o resultado SEM sair do Jarvis: o app do tablet pega a missão sozinho (fila rápida).
 // Só se ele não pegar em ~2,5 s, acorda o app por um iframe escondido (não navega a página).
+// CAMINHO DIRETO (09/12/2026): dentro do app Jarvis Acorda a página tem window.JarvisNativo. Ar, alarme, música e volume
+// vão direto ao Jarvis Mãos no tablet (sem fila). Resultado: window.jarvisNativoResultado(id, texto, ok).
+// Contrato: maosExecutar(pedido) devolve {ok, resposta}. Não mudar a assinatura.
+const NATIVO_PENDENTES={};
+window.jarvisNativoResultado=(id,texto,ok)=>{const f=NATIVO_PENDENTES[id];if(f){delete NATIVO_PENDENTES[id];f({ok:!!ok,texto:String(texto||'')})}};
+function nativoDisponivel(){try{return !!(window.JarvisNativo&&JarvisNativo.disponivel())}catch(e){return false}}
+// Devolve {enviado:false} se o app nem recebeu o pedido (aí a fila assume); {enviado:true, texto:null} se não respondeu a tempo.
+function maosNativo(pedido){
+  return new Promise(res=>{
+    const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const t=setTimeout(()=>{delete NATIVO_PENDENTES[id];res({enviado:true,texto:null})},20000);
+    NATIVO_PENDENTES[id]=r=>{clearTimeout(t);res({enviado:true,ok:r.ok,texto:r.texto})};
+    try{JarvisNativo.executar(pedido,id)}catch(e){clearTimeout(t);delete NATIVO_PENDENTES[id];res({enviado:false})}
+  });
+}
 async function maosExecutar(pedido){
+  if(/^(ar|alarme|midia|volume)\b/.test(pedido)&&nativoDisponivel()){
+    const n=await maosNativo(pedido);
+    if(n.enviado){
+      if(n.texto===null)return {ok:false,resposta:'O tablet não respondeu ao comando direto. Confira se o Jarvis Mãos está instalado e com a bateria liberada.'};
+      return {ok:n.ok,resposta:n.texto};
+    }
+  }
   const j=await misApi({acao:'criar',pedido:'[MAOS] '+pedido});const id=j.missao.id;
   const t0=Date.now();let acordou=false;
   for(let t=0;t<40;t++){
