@@ -597,7 +597,7 @@ async function rotinaAbertura(){
   if(geracao!==g)return;
   if(!pendente){const oferta=ofertaResumoDia();if(oferta){legenda(oferta);await falar(oferta,{rapido:true});falou=true}}
   if(geracao!==g)return;
-  if(pendente){if(conversa&&liberado)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);else setTimeout(vigiar,400);return}
+  if(pendente){if(conversa&&liberado)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},900);else setTimeout(vigiar,400);return}
   if(!falou)perguntar('[ABERTURA]',{abertura:true});
 }
 function abrirPessoas(){
@@ -1486,6 +1486,16 @@ function limparFala(t){return String(t||'').replace(/[*_#`>|]+/g,' ').replace(/^
 // e o pedaço longo do fim às vezes demorava tanto que ele "parava no meio". Agora cada frase vira voz assim que
 // chega; enquanto uma toca, as próximas duas já estão sendo preparadas. Se a voz grave demorar mais de 7 s numa
 // frase, aquela frase sai na voz do tablet e a seguinte volta para a grave — nunca fica mudo.
+// ECO (09/12/2026): o tablet não pode ouvir a própria voz. falaRec é o trecho que está sendo falado agora; o que o
+// microfone captar que bate com ele (ou logo depois que a voz para) é eco e não vira pergunta nem acorda o Jarvis.
+let falaRec='',falaFimT=0;
+function ehEco(t){
+  if(!falando&&Date.now()-falaFimT>2500)return false;
+  const ws=norm2(t).split(' ').filter(w=>w.length>2);if(ws.length<3)return false; // frase curta ("sim") nunca é eco
+  const ref=new Set(norm2(falaRec).split(' '));
+  return ws.filter(w=>ref.has(w)).length/ws.length>=0.8;
+}
+function textoSemEco(e,desde){let s='';for(let i=desde;i<e.results.length;i++){const t=e.results[i][0].transcript;if(!ehEco(t))s+=t+' '}return s.trim()}
 function novaFila(leg=false){
   const g=geracao,modo=$('voz').value,itens=[];let fim=false,acorda=null,cont=0;
   const pede=k=>{const it=itens[k];if(it&&modo==='jarvis'&&!it.a)it.a=pedirAudio(it.t)};
@@ -1509,10 +1519,11 @@ function novaFila(leg=false){
       if(g!==geracao)return;
       const cb=leg?p=>marcarPos(it.ini+Math.min(it.n-1,Math.floor(p*it.n))):null;
       await esperaNarr(); // narração pausada: segura a próxima frase até "Continuar"
+      falaRec=it.t;
       if(a&&a.pcm)await tocarPCM(a.pcm,a.taxa,cb);else await falarTablet(it.t,cb);
       if(leg&&g===geracao)marcarPos(it.ini+it.n);
     }
-    if(g===geracao){falando=false;alvoPulso=0;setModo('parado');$('parar').hidden=true;jMusDuck(false);if(!sessao||sessao.modo==='palavra')mostrarVigia()}
+    if(g===geracao){falando=false;falaFimT=Date.now();alvoPulso=0;setModo('parado');$('parar').hidden=true;jMusDuck(false);if(!sessao||sessao.modo==='palavra')mostrarVigia()}
   })();
   return fila;
 }
@@ -1523,7 +1534,7 @@ async function falar(t,{rapido=false}={}){
   for(const s of frasesDe(t)){bloco=bloco?bloco+' '+s:s;if(bloco.length>=90){f.empurrar(bloco);bloco=''}}
   if(bloco)f.empurrar(bloco);f.fechar();await f.fim;
 }
-function calar(){geracao++;if(typeof narr!=='undefined'&&narr.on)narrFim();try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;jMusDuck(false);alvoPulso=0;setModo('parado');$('parar').hidden=true;if(typeof sessao!=='undefined'&&(!sessao||sessao.modo==='palavra'))mostrarVigia()}
+function calar(){geracao++;falaFimT=Date.now();if(typeof narr!=='undefined'&&narr.on)narrFim();try{fonteAtual&&fonteAtual.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}falando=false;jMusDuck(false);alvoPulso=0;setModo('parado');$('parar').hidden=true;if(typeof sessao!=='undefined'&&(!sessao||sessao.modo==='palavra'))mostrarVigia()}
 $('parar').onclick=calar;
 $('pausar').onclick=pausarNarr;
 $('visao').onclick=()=>abrirVisao('O que você está vendo? Explique o essencial, Elias.');
@@ -2369,7 +2380,7 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
   let fila=null;
   if(ctxPronto)await Promise.race([ctxPronto,espera(1500)]);
   try{
-    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',persona:rostoTipo()==='f'?'kara':'jarvis',stream:true,pergunta:q,hoje:hojeISO(),historico:hist.slice(-16),memoria:lerMem(),contexto:[ctxTexto,pessoasCtx(),extra,memLongaCache?'MEMÓRIA LONGA (o que você já sabe dele):\n'+memLongaCache:''].filter(Boolean).join('\n')})});
+    const r=await fetch('/api/jarvis',{method:'POST',signal:meu.signal,headers:CAB(),body:JSON.stringify({acao:'perguntar',persona:rostoTipo()==='f'?'kara':'jarvis',stream:true,pergunta:q,hoje:hojeISO(),historico:abertura?[]:hist.slice(-16),memoria:abertura?'':lerMem(),contexto:[ctxTexto,pessoasCtx(),extra,!abertura&&memLongaCache?'MEMÓRIA LONGA (o que você já sabe dele):\n'+memLongaCache:''].filter(Boolean).join('\n')})});
     if(r.status===401){naoAutorizado();return}
     if(!r.ok||!r.body){const j=await r.json().catch(()=>null);throw new Error((j&&j.erro)||'falhou')}
     const rd=r.body.getReader(),dec=new TextDecoder();
@@ -2413,15 +2424,15 @@ async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
     if(mensagemDe)botoesMensagem(texto);
     if(!abertura&&!missaoTxt)setUltima(texto);
     if(!abertura){ultimaResp=texto;ultimaPerg=q;$('anota').hidden=false;$('anota').textContent='Anota isso'}
-    if(mm)gravarMem(mm[1].replace(/\*+/g,'').trim().slice(0,800));
-    if(!abertura)hist.push({role:'user',content:q});hist.push({role:'assistant',content:texto});hist=hist.slice(-20);
+    if(mm&&!abertura)gravarMem(mm[1].replace(/\*+/g,'').trim().slice(0,800));
+    if(!abertura){hist.push({role:'user',content:q});hist.push({role:'assistant',content:texto});hist=hist.slice(-20)}
     try{localStorage.setItem('jarvis_hist_v1',JSON.stringify(hist.slice(-12)))}catch(e){}
     await fila.fim;
     if(meu!==ctrl)return;
     if(caminhoAbrir)abrirConteudo(caminhoAbrir);
     // AÇÃO SEM RISCO roda na hora (08/12/2026); arriscada ou envio de WhatsApp pede o sim antes
     if(missaoTxt&&!abertura){if(RISCO_PC_RE.test(missaoTxt)||/\[WHATSAPP\][^\n]*\b(enviar|responder)/i.test(missaoTxt))await proporMissao(missaoTxt);else await criarMissao(missaoTxt);return}
-    if(conversa&&liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},350);
+    if(conversa&&liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(conversa&&liberado&&!falando&&!ouvindo)ouvir()},900);
     else setTimeout(vigiar,400);
   }catch(e){
     if(e&&e.name==='AbortError')return;
@@ -2468,11 +2479,11 @@ function ouvir(modoPedido='pergunta'){
   s.rec.onstart=()=>{erros=0;if(s.modo==='pergunta')mostrarOuvindo();else mostrarVigia()};
   s.rec.onresult=e=>{
     if(s.modo==='palavra'){
-      const novo=textoDe(e,e.resultIndex),r=restoDepoisAcorda(novo);
+      const novo=textoDe(e,e.resultIndex),r=ehEco(novo)?null:restoDepoisAcorda(novo);
       if(r!==null){ultimaInteracao=Date.now();acordar(s,r)}
       else if(falando){const n=norm2(novo);if(/(?:^| )pare(?: |$)/.test(n)||(n==='para'&&!fraseAgoraTemPara()))calar()}   // interrompe a fala
     }else{
-      const todo=textoDe(e,0);
+      const todo=textoSemEco(e,0);
       $('txt').value=(s.acordou?(restoDepoisAcorda(todo)??todo):todo).trim();
     }
     // trecho final com texto = a pergunta acabou: encerra a sessão e manda (não espera o Chrome desligar)
@@ -2668,6 +2679,8 @@ function abrir(frase){
   const acorda=/[?&]acorda=1/.test(location.search);if(acorda)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   // ROTINA (09/12/2026): ?rotina=manha|noite (o app abre às 06h e às 22h) pula a saudação e fala o bom dia ou a boa noite
   const rotParam=new URLSearchParams(location.search).get('rotina');if(rotParam){setTimeout(()=>rotinaDoDia(/^n/i.test(rotParam)?'noite':'manha'),400);return}
+  // UMA SAUDAÇÃO POR ABERTURA (09/12/2026): reconexão, bloqueio/desbloqueio e recarga na mesma aba não cumprimentam de novo
+  if(!acorda){let ja=false;try{ja=sessionStorage.getItem('jv_saudou')==='1';if(!ja)sessionStorage.setItem('jv_saudou','1')}catch(e){}if(ja){formar('ONLINE');estado('Online','on');vigiar();return}}
   legenda(frase);formar('ONLINE');estado('Online','on');
   // INICIATIVA: fala o "bem-vindo" na hora e, em seguida, o Jarvis PROPÕE algo pela memória
   // BUG CORRIGIDO (08/12/2026): antes, a abertura disparava a proposta do modelo mesmo quando o Elias já tinha
