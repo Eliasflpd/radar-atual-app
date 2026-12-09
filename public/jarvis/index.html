@@ -783,6 +783,63 @@ async function proporMissao(txt){
   await falar(fala,{rapido:true});
   if(liberado&&!ouvindo&&!document.hidden)setTimeout(()=>{if(liberado&&!falando&&!ouvindo)ouvir()},300);
 }
+// OFICINA DE PREGAÇÃO (09/12/2026): a mensagem que a oficina do PC escreveu abre numa tela de leitura (letra grande, partes).
+// O texto vem do anexo da missão e fica guardado no tablet. pregOrigem é o número da oficina (a missão que começou a mensagem).
+let pregOrigem=Number(localStorage.getItem('pregOrigem')||0)||0,pregParte=0,pregLendo=false;
+const verMensagemOuAnexo=m=>/\[PREGACAO\]/.test(String(m.pedido||''))?abrirPregacao(m):verAnexo(m.id);
+function fecharPregacao(){pregLendo=false;const el=document.getElementById('pregTela');if(el)el.remove()}
+async function abrirPregacao(m){
+  const d=String(m.pedido||'').match(/\[DISCUTIR\s+id=(\d+)\]/i);const origem=d?Number(d[1]):m.id;
+  pregOrigem=origem;try{localStorage.setItem('pregOrigem',String(origem))}catch(e){}
+  let x=null;try{x=await arqLocal(m.id)}catch(e){}
+  if(!x||!x.anexo_b64){try{const j=await misApi({acao:'ver',id:m.id,anexo:true});x=j.missao;if(x&&x.anexo_b64)try{await arqLocal(m.id,{anexo_nome:x.anexo_nome,anexo_tipo:x.anexo_tipo,anexo_b64:x.anexo_b64})}catch(e){}}catch(e){x=null}}
+  if(!x||!x.anexo_b64){legenda('A mensagem da oficina não chegou ao tablet. Ela fica salva no PC.');return}
+  const bin=atob(x.anexo_b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  mostrarPregacao(new TextDecoder().decode(u8),origem);
+  if(liveAtivo())L.ws.send(JSON.stringify({realtimeInput:{text:'[AVISO DO SISTEMA, não é o Elias falando] A tela da oficina de pregação está aberta com a mensagem da oficina #'+origem+'. Tudo o que o Elias falar sobre a mensagem vai para discutir_pregacao.'}}));
+}
+function pregBtn(t,fn){const b=botao(t,fn);b.style.cssText='font-size:22px;padding:12px 18px;border-radius:12px;border:0;cursor:pointer;background:#1f2633;color:#f2efe6;min-height:48px';return b}
+function mostrarPregacao(txt,origem){
+  fecharPregacao();
+  const limpa=s=>String(s||'').replace(/\*\*/g,'').replace(/^>\s?/,'').replace(/^[-*]\s+/,'• ').trim();
+  let titulo='Mensagem da oficina';const cab=[],partes=[];let cur=null;
+  for(const ln of String(txt).replace(/\r/g,'').split('\n')){
+    if(/^## /.test(ln)){cur={t:ln.slice(3).trim(),corpo:[]};partes.push(cur);continue}
+    if(/^# /.test(ln)&&!cur){titulo=ln.slice(2).trim();continue}
+    if(cur)cur.corpo.push(ln);else if(ln.trim())cab.push(limpa(ln));
+  }
+  const box=document.createElement('div');box.id='pregTela';box.setAttribute('role','dialog');box.setAttribute('aria-label','Mensagem da oficina');
+  box.style.cssText='position:fixed;inset:0;z-index:8800;background:#0b0d12;color:#f2efe6;overflow:auto;padding:0 0 40px;font-size:24px;line-height:1.55';
+  const barra=document.createElement('div');barra.style.cssText='position:sticky;top:0;background:#0b0d12;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:1px solid #2a2f3a;z-index:1';
+  const h=document.createElement('h1');h.textContent=titulo;h.style.cssText='margin:0;font-size:30px;flex:1 1 auto;line-height:1.2';
+  barra.append(h,pregBtn('Ler em voz alta',()=>lerPregacao(partes)),pregBtn('Pode publicar',()=>publicarPregacao(origem)),pregBtn('Fechar',fecharPregacao));
+  box.appendChild(barra);
+  const corpo=document.createElement('div');corpo.style.cssText='padding:12px 24px;max-width:980px;margin:0 auto';
+  const small=document.createElement('p');small.textContent='Oficina de pregação · mensagem #'+origem;small.style.cssText='opacity:.7;font-size:18px';corpo.appendChild(small);
+  for(const c of cab){const p=document.createElement('p');p.textContent=c.replace(/^#\s*/,'');corpo.appendChild(p)}
+  partes.forEach((p,i)=>{
+    const sec=document.createElement('section');sec.style.cssText='margin:28px 0;padding:18px 0;border-top:1px solid #2a2f3a';
+    const hh=document.createElement('h2');hh.textContent=p.t;hh.style.cssText='font-size:28px;margin:0 0 12px;color:#e9c46a';sec.appendChild(hh);
+    for(const t of p.corpo.join('\n').split(/\n\s*\n/).map(s=>s.replace(/\n/g,' ').trim()).filter(Boolean)){const q=document.createElement('p');q.textContent=limpa(t);q.style.cssText='margin:0 0 14px';sec.appendChild(q)}
+    sec.appendChild(pregBtn('Discutir esta parte',()=>discutirParte(i+1,p.t)));
+    corpo.appendChild(sec);
+  });
+  box.appendChild(corpo);document.body.appendChild(box);
+}
+async function lerPregacao(partes){
+  if(pregLendo){pregLendo=false;return}
+  pregLendo=true;
+  for(const p of partes){if(!pregLendo)break;const t=p.corpo.join(' ').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();if(t)await falar(p.t+'. '+t.slice(0,1800))}
+  pregLendo=false;
+}
+function discutirParte(n,titulo){
+  pregParte=n;legenda('Diga o que quer mudar na parte '+n+' ('+titulo+').');
+  if(liveAtivo())L.ws.send(JSON.stringify({realtimeInput:{text:'[AVISO DO SISTEMA, não é o Elias falando] Elias quer discutir a parte '+n+' ("'+titulo+'"). Pergunte em uma frase o que ele quer mudar nela.'}}));
+}
+async function publicarPregacao(origem){
+  try{await enviarPc('[PREGACAO][PUBLICAR id='+origem+'] pedido do Elias');legenda('Ainda não publico sozinho: a mensagem fica salva no PC. A publicação no RADAR entra depois que o Elias liberar.')}
+  catch(e){legenda('Não consegui falar com a oficina agora.')}
+}
 let misAcomp={};
 async function criarMissao(txt){
   try{
@@ -814,12 +871,12 @@ function acompanharMissao(id,{rapido=false}={}){
 }
 async function anunciarMissao(m){
   misMarcar(m.id);
-  if(liveAtivo()){L.ws.send(JSON.stringify({realtimeInput:{text:'[AVISO DO SISTEMA, não é o Elias falando] A missão #'+m.id+' '+(m.status==='feita'?'terminou':'deu erro')+'. Resumo: '+(m.resumo||'sem resumo')+'. Conte isso ao Elias agora, em uma ou duas frases.'}}));if(m.anexo_nome&&m.status==='feita')verAnexo(m.id);return}
+  if(liveAtivo()){L.ws.send(JSON.stringify({realtimeInput:{text:'[AVISO DO SISTEMA, não é o Elias falando] A missão #'+m.id+' '+(m.status==='feita'?'terminou':'deu erro')+'. Resumo: '+(m.resumo||'sem resumo')+'. Conte isso ao Elias agora, em uma ou duas frases.'}}));if(m.anexo_nome&&m.status==='feita')verMensagemOuAnexo(m);return}
   const r=(m.resumo||'').trim();
   const fala=m.status==='feita'?('Elias, a missão terminou. '+(r||'Está tudo no painel Missões no PC.')):(m.status==='erro'?('Elias, a missão não deu certo. '+(r||'Veja o painel Missões no PC.')):'');
   if(!fala)return;
   legenda(fala);setUltima((m.status==='feita'?'Missão #'+m.id+': ':'Missão #'+m.id+' com erro: ')+(r||m.pedido));if(liberado)await falar(fala);
-  if(m.anexo_nome&&m.status==='feita')verAnexo(m.id);
+  if(m.anexo_nome&&m.status==='feita')verMensagemOuAnexo(m);
 }
 async function avisarMissoes(g){
   try{
@@ -2021,6 +2078,18 @@ const FERR_LIVE_TAB={
     const j=await misApi({acao:'criar',pedido:pd.slice(0,1500)});acompanharMissao(j.missao.id);
     let pc=true;try{const l=await misApi({acao:'lista'});pc=!!pontePerto(l.ponte_visto_em)}catch(e){}setUltima('Pesquisa #'+j.missao.id+': '+tema.slice(0,60));
     return {ok:true,id:j.missao.id,pc_ligado:pc,aviso:pc?'O PC já começou a pesquisar. Leva de 5 a 20 minutos; quando terminar, você avisa.':'O PC está desligado: a pesquisa fica na fila e começa sozinha quando ele ligar.'}},
+  async preparar_pregacao(a){const tema=String(a.tema||'').replace(/\s+/g,' ').trim().slice(0,600);if(!tema)return {erro:'Diga o tema da mensagem.'};
+    const oc=String(a.ocasiao||'');const quando=/domingo/i.test(oc)?'domingo':/sexta/i.test(oc)?'sexta-feira':'nao informada';
+    const du=String(a.duracao||'20 minutos').replace(/\s+/g,' ').slice(0,30);
+    const r=await enviarPc('[PREGACAO][PREPARAR] tema: '+tema+'; ocasiao: '+quando+'; duracao: '+du+'; texto: '+tema);
+    return {ok:true,id:r.id,pc_ligado:r.pc_ligado,aviso:r.pc_ligado?'Oficina começou, Elias: estou pesquisando o hebraico, a arqueologia e os pais da igreja. Leva de dez a vinte e cinco minutos. Te aviso quando a mensagem estiver pronta.':'O PC está desligado. A oficina fica na fila e começa quando ele ligar.'};
+  },
+  async discutir_pregacao(a){const fala=String(a.fala||'').replace(/\s+/g,' ').trim().slice(0,900);if(!fala)return {erro:'Diga o que quer mudar.'};
+    if(!pregOrigem)return {erro:'Não há mensagem aberta na oficina. Peça uma mensagem primeiro.'};
+    const parte=parseInt(a.parte,10)||pregParte||0;
+    const r=await enviarPc('[PREGACAO][DISCUTIR id='+pregOrigem+'] '+(parte?'Parte '+parte+': ':'')+fala);
+    return {ok:true,pc_ligado:r.pc_ligado,aviso:r.pc_ligado?'Mandei a sua fala para a oficina. Te aviso quando ela responder.':'O PC está desligado. A conversa fica na fila e começa quando ele ligar.'};
+  },
   async ver_missoes(){const j=await misApi({acao:'lista'});return {pc_ligado:!!pontePerto(j.ponte_visto_em),missoes:(j.missoes||[]).slice(0,6).map(m=>({id:m.id,status:m.status,etapa:m.etapa||'',pedido:String(m.pedido||'').slice(0,120),resumo:String(m.resumo||'').slice(0,200)}))}},
   async guardar_memoria(a){const f=String(a.fato||'').replace(/\s+/g,' ').trim().slice(0,300);if(!f)return {erro:'vazio'};const r=await memApi({acao:'guardar',texto:f,tipo:a.tipo||'fato'});memLongaT=0;return r&&r.ok?{ok:true}:{erro:(r&&r.erro)||'não consegui guardar'}},
   async esquecer_memoria(a){const r=await memApi({acao:'esquecer',q:String(a.assunto||'')});memLongaT=0;return r&&r.ok?{ok:true,apagados:r.apagados}:{erro:(r&&r.erro)||'não consegui'}},
