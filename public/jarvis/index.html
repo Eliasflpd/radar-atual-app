@@ -189,6 +189,16 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .capbib .vv.marca{background:rgba(76,201,255,.14);border-left:3px solid var(--cy);padding:4px 10px;border-radius:6px}
 @media(max-width:600px){.bar button.t{display:none}.cfg span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.rot{padding:14px 16px 20px;display:grid;gap:12px}
+.rot-h{margin:0;font-size:22px;color:#f4e7b2}
+.rot-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rot-i{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:#171717;border:1px solid #2c2c2c;font-size:14px}
+.rot-i.ok .rot-m{color:#7fd67f}
+.rot-i.erro .rot-m{color:#ff8a80}
+.rot-m{font-size:18px;line-height:1.2}
+.rot-i b{display:block;font-size:15px;color:#f4e7b2}
+.rot-i small{color:#bdbdbd;font-size:13px}
+.rot-ouvir{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;font-size:22px;padding:18px 26px;border-radius:14px;border:1px solid #c9a227;background:#c9a227;color:#111}
 </style>
 </head>
 <body>
@@ -2004,7 +2014,77 @@ const FERR_LIVE_TAB={
     if(rostoTipo()===tp)return {ok:true,ja_era:true};
     return {ok:true,_depois:()=>setTimeout(()=>{fecharLive('troca');trocarRosto(tp);setTimeout(()=>abrirLive('[Você acabou de assumir a conversa no lugar do outro assistente. Apresente-se numa frase curta e pergunte em que pode ajudar.]'),500)},2500)}},
   encerrar_conversa(){L.porDespedida=true;return {ok:true,_depois:()=>setTimeout(()=>{if(liveOcupado&&!L.falandoIA)fecharLive('tchau')},7000)}},
+  async se_confere(){const r=await saudeDoJarvis();return {ok:r.ok,frase:r.frase,itens:r.itens}},
+  rotina(a){const t=/^n/i.test(String(a.tipo||''))?'noite':'manha';return {ok:true,nota:'A tela ja esta falando a rotina. Diga so: Pronto, Elias.',_depois:()=>rotinaDoDia(t)}},
 };
+
+// ───── J.A.R.V.I.S. ROTINA (09/12/2026): bom dia, boa noite e saúde do Jarvis ─────
+// Os textos vêm do servidor (api/_lib/jarvis-rotina.js). O ar da noite só muda com o sim dele, pela mesma fila do ar.
+const ROTINA={pergunta:false,ate:0,despedida:''};
+async function saudeDoJarvis(){
+  try{
+    const r=await fetch('/api/dados?fn=jarvis-rotina',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'saude'})});
+    const j=await r.json();
+    if(!j.ok)return {ok:false,frase:'Não consegui conferir agora, Elias.',itens:[]};
+    return {ok:!!j.ok,frase:j.frase,itens:j.itens||[]};
+  }catch(e){return {ok:false,frase:'Não consegui conferir agora, Elias.',itens:[]}}
+}
+async function comandoRotinaVoz(q){
+  const n=norm2(q);
+  if(ROTINA.pergunta){
+    ROTINA.pergunta=false;
+    if(Date.now()<=ROTINA.ate){
+      const sim=/\b(sim|pode|faz|faca|isso|claro|quero|ok|beleza)\b/.test(n)&&!/\bnao\b/.test(n);
+      if(sim){
+        const a=await maosExecutar('ar dormir on');const b=await maosExecutar('ar luz off');
+        await falar(a&&a.ok&&b&&b.ok?'Pronto, Elias. O ar está no modo dormir e a luz do painel apagada.':'Não consegui mexer no ar agora, Elias. Tente pelo painel do ar.');
+      }else await falar('Tudo bem, Elias.');
+      await falar(ROTINA.despedida);
+      return true;
+    }
+  }
+  if(/\b(se confere|como voce esta|esta tudo certo|ta tudo certo|tudo certo com voce)\b/.test(n)){
+    const r=await saudeDoJarvis();legenda(r.frase);await falar(r.frase);return true;
+  }
+  if(/^(bom dia|boa noite)( (jarvis|kara|elias))?$/.test(n)){rotinaDoDia(/^boa noite/.test(n)?'noite':'manha');return true}
+  return false;
+}
+async function rotinaDoDia(tipo){
+  const g=geracao,noite=tipo==='noite';
+  let j=null;
+  try{const r=await fetch('/api/dados?fn=jarvis-rotina',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'rotina',tipo})});j=await r.json()}catch(e){j=null}
+  if(!j||!j.ok){const m='Não consegui montar a rotina agora, Elias.';legenda(m);await falar(m);return}
+  cartaoRotina(tipo,j);
+  legenda(j.fala);
+  const t0=Date.now();await falar(j.fala);
+  if(geracao!==g)return;
+  // som bloqueado pelo Chrome: a fala volta na hora, sem tocar. Mostra o botão para ele ouvir com um toque.
+  if(Date.now()-t0<800&&j.fala.length>60)mostrarBotaoOuvir(j.fala,noite);
+  if(!noite)return;
+  ROTINA.despedida=j.despedida;ROTINA.pergunta=true;ROTINA.ate=Date.now()+60000;
+  legenda(j.pergunta);await falar(j.pergunta);
+  if(geracao!==g)return;
+  if(SR&&liberado)ouvir();
+  setTimeout(()=>{if(ROTINA.pergunta){ROTINA.pergunta=false;falar(ROTINA.despedida)}},62000);
+}
+function mostrarBotaoOuvir(fala,noite){
+  const b=document.createElement('button');b.type='button';b.className='rot-ouvir';
+  b.textContent=noite?'Ouvir a rotina da noite':'Ouvir o bom dia';
+  b.onclick=()=>{b.remove();falar(fala)};document.body.appendChild(b);
+}
+function cartaoRotina(tipo,j){
+  const box=document.createElement('div');box.className='rot';
+  const h=document.createElement('p');h.className='rot-h';h.textContent=tipo==='noite'?'Boa noite, Elias':'Bom dia, Elias';box.appendChild(h);
+  const grade=document.createElement('div');grade.className='rot-g';
+  for(const it of (j.itens||[])){
+    const c=document.createElement('div');c.className='rot-i '+(it.ok?'ok':'erro');
+    const m=document.createElement('span');m.className='rot-m';m.textContent=it.ok?'✔':'✖';
+    const t=document.createElement('div');const a=document.createElement('b');a.textContent=it.nome;const s=document.createElement('small');s.textContent=it.texto||'';
+    t.append(a,s);c.append(m,t);grade.appendChild(c);
+  }
+  box.appendChild(grade);
+  abrirPainel((tipo==='noite'?'Boa noite':'Bom dia')+' · J.A.R.V.I.S.',box);
+}
 /* ===== CONTROLE DO AR NA TELA (08/12): cartão pequeno no canto de cima, à direita; o rosto fica livre ===== */
 const AR_EST={pow:null,temp:null,modo:'',vento:'',turbo:null,luz:null};
 let arPnl=null,arPnlTimer=null,arPnlBusy=false;
@@ -2171,6 +2251,7 @@ $('conv').onclick=()=>{conversa=!conversa;try{localStorage.setItem('jarvis_conv'
 document.querySelectorAll('#atalhos [data-p]').forEach(b=>b.onclick=()=>{liberarAudio();perguntar(b.dataset.p)});
 async function perguntar(q,{abertura=false,mensagemDe=null,mostrar=null}={}){
   q=q.trim();if(!q||!liberado)return;
+  if(!abertura&&await comandoRotinaVoz(q))return;
   if(!abertura){
     // resposta "sim" a uma oferta pendente (palavra para uma pessoa, resumo de novidade) executa a oferta
     if(pendente){const pd=pendente;pendente=null;if(pd.missao){if(SIM_RE.test(norm2(q))||/\b(confirmo|confirma|manda|pode mandar)\b/.test(norm2(q)))return criarMissao(/\[WHATSAPP\]/.test(pd.missao)&&/\b(enviar|responder)/i.test(pd.missao)&&!/CONFIRMADO PELO ELIAS/.test(pd.missao)?pd.missao.replace(/\.?\s*$/,'')+'. CONFIRMADO PELO ELIAS.':pd.missao);legenda('Missão cancelada. Nada foi mandado ao PC.');return falar('Tudo bem, Elias. Não mandei nada.',{rapido:true})}if(SIM_RE.test(norm2(q)))return perguntar(pd.instr,{mensagemDe:pd.msg?pd.mostrar:null,mostrar:pd.mostrar})}
@@ -2498,6 +2579,8 @@ function abrir(frase){
   liberado=true;$('portao').hidden=true;mostrar([]);carregarRadar();
   if(!window.__central){window.__central=1;try{iniciarCentral()}catch(e){}}
   const acorda=/[?&]acorda=1/.test(location.search);if(acorda)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  // ROTINA (09/12/2026): ?rotina=manha|noite (o app abre às 06h e às 22h) pula a saudação e fala o bom dia ou a boa noite
+  const rotParam=new URLSearchParams(location.search).get('rotina');if(rotParam){setTimeout(()=>rotinaDoDia(/^n/i.test(rotParam)?'noite':'manha'),400);return}
   legenda(frase);formar('ONLINE');estado('Online','on');
   // INICIATIVA: fala o "bem-vindo" na hora e, em seguida, o Jarvis PROPÕE algo pela memória
   // BUG CORRIGIDO (08/12/2026): antes, a abertura disparava a proposta do modelo mesmo quando o Elias já tinha

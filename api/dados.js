@@ -628,7 +628,9 @@ const HANDLERS = {
   brow: require('./_lib/brow-studio.js'),
   // MISSÕES DO J.A.R.V.I.S. (06/12/2026): fila tablet → ponte no PC do Elias → Claude Code. Ver api/_lib/jarvis-missoes.js.
   'jarvis-missao': require('./_lib/jarvis-missoes.js'),
-  'jarvis-memoria': require('./_lib/jarvis-memoria.js')
+  'jarvis-memoria': require('./_lib/jarvis-memoria.js'),
+  // ROTINA DO J.A.R.V.I.S. (09/12/2026): bom dia e boa noite, saúde do Jarvis e a agenda/WhatsApp que a ponte publica. Ver api/_lib/jarvis-rotina.js.
+  'jarvis-rotina': require('./_lib/jarvis-rotina.js')
 };
 
 module.exports = async (req, res) => {

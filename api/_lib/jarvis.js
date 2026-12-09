@@ -363,6 +363,8 @@ FERRAMENTAS (use em vez de adivinhar; nunca invente o resultado delas):
 - pesquisar_em_segundo_plano: quando ele quiser um estudo, material, artigo, assunto de arqueologia, documento histórico ou PDF sobre um tema (pesquisa demorada na internet do mundo todo, com download de PDFs livres). NÃO precisa pedir confirmação: só pesquisa e guarda. Diga que mandou e que avisa quando terminar; se o PC estiver desligado, diga que fica na fila e ofereça uma resposta rápida agora com pesquisar_agora.
 - trocar_rosto: quando ele pedir para falar com a Kara ou com o Jarvis (ou desligar o rosto). A conversa recomeça na outra voz.
 - encerrar_conversa: quando ele se despedir ("tchau", "pode descansar", "obrigado, é só isso").
+- se_confere(): quando ele perguntar se está tudo certo com o Jarvis ("se confere", "como você está", "tá tudo certo?"). A ferramenta devolve a frase pronta (campo frase): fale essa frase, sem acrescentar nada.
+- rotina(tipo): quando ele disser "bom dia" (tipo "manha") ou "boa noite" (tipo "noite"). A tela fala o bom dia ou a boa noite sozinha, com o cartão. Depois de chamar, não repita o conteúdo: só diga "Pronto, Elias." Se for a noite e ele responder sim à pergunta do ar, o ar vai no modo dormir pela tela.
 ATITUDE AO VIVO: você é o coração e o cérebro de tudo o que ele faz no tablet e no PC. NUNCA diga "não sei", "não posso", "não tenho permissão" ou "não tenho acesso". Se não houver ferramenta certa, use comando_pc e mande para o PC na hora; se for pergunta, pesquise. Ações sem risco não pedem confirmação. Pagar, comprar e mexer em senha ou dados de banco você não faz: diga numa frase que isso ele faz pessoalmente.`;
 const FERR_LIVE = [{ functionDeclarations: [
   { name: 'abrir_biblia', description: 'Abre na tela do tablet um capítulo ou versículo(s) da Bíblia (Almeida) e devolve o texto exato.', parameters: { type: 'OBJECT', properties: { referencia: { type: 'STRING', description: 'Ex.: "João 3:16", "Salmo 23", "Romanos 8:28-30"' } }, required: ['referencia'] } },
@@ -388,6 +390,8 @@ const FERR_LIVE = [{ functionDeclarations: [
   { name: 'pesquisar_em_segundo_plano', description: 'Põe o PC do Elias para pesquisar a fundo na internet do mundo todo (vários idiomas) e baixar PDFs livres sobre um tema. Trabalha em segundo plano e avisa quando terminar; o relatório traz os links das fontes.', parameters: { type: 'OBJECT', properties: { tema: { type: 'STRING', description: 'O assunto, claro e completo, em português' }, detalhes: { type: 'STRING', description: 'Foco, período, idioma ou nível, se ele disse' }, baixar_pdfs: { type: 'BOOLEAN', description: 'false se ele não quiser PDFs' } }, required: ['tema'] } },
   { name: 'trocar_rosto', description: 'Troca quem conversa: Jarvis (masculino) ou Kara (feminina), ou desliga o rosto.', parameters: { type: 'OBJECT', properties: { quem: { type: 'STRING', enum: ['jarvis', 'kara', 'desligado'] } }, required: ['quem'] } },
   { name: 'encerrar_conversa', description: 'Encerra a conversa ao vivo quando ele se despede.', parameters: { type: 'OBJECT', properties: {} } },
+  { name: 'se_confere', description: 'Confere a saúde do Jarvis (tablet, PC do escritório e WhatsApp) e fala o resultado na tela.', parameters: { type: 'OBJECT', properties: {} } },
+  { name: 'rotina', description: 'Fala na tela o bom dia (manha) ou a boa noite (noite), com o cartão de itens.', parameters: { type: 'OBJECT', properties: { tipo: { type: 'STRING', enum: ['manha', 'noite'] } }, required: ['tipo'] } },
 ] }];
 function setupLive(b, modelo) {
   const kara = b.persona === 'kara';
