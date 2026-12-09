@@ -1905,7 +1905,7 @@ async function maosExecutar(pedido){
 // Dentro do gesto do Elias (toque no microfone): põe o app do tablet em modo rápido por ~3 min, para o comando de voz chegar na hora.
 // Não navega a página: só um iframe escondido.
 function acordarMaosNoGesto(){
-  if(!localStorage.getItem(MAOS_PAREADO))return;
+  if(!lerChave())return;
   const f=document.createElement('iframe');f.style.cssText='display:none;width:0;height:0;border:0';
   f.src='intent://acordar#Intent;scheme=jarvismaos;package='+MAOS_PKG+';end';document.body.appendChild(f);setTimeout(()=>f.remove(),3000);
 }
@@ -1915,14 +1915,32 @@ function acordarMaos(id){
 }
 function parearMaos(){
   const k=lerChave();if(!k)return 'Ainda não tenho a chave deste tablet. Abra o Jarvis pelo link de pareamento.';
-  try{localStorage.setItem(MAOS_PAREADO,'1')}catch(e){}
   location.href=maosIntent('parear',{},';S.chave='+k);return 'Pareando o Jarvis Mãos.';
 }
+// CÓDIGO DE 6 DÍGITOS (10/12/2026): caminho sem intent. O servidor cria um código de 5 min ligado a esta chave;
+// o Elias digita os 6 números no app (Parear com código). Vale uma vez e 5 min.
+async function gerarCodigoPareamento(){
+  const r=await fetch('/api/dados?fn=jarvis-missao',{method:'POST',headers:CAB(),body:JSON.stringify({acao:'parear_codigo_criar'})});
+  const j=await r.json().catch(()=>null);
+  if(!j||!j.ok||!j.codigo)return {ok:false,erro:(j&&j.erro)||'Não consegui gerar o código agora. Confira a internet.'};
+  return {ok:true,codigo:j.codigo,validade:j.validade_min||5};
+}
 document.addEventListener('DOMContentLoaded',()=>{
-  try{if(localStorage.getItem(MAOS_PAREADO))return}catch(e){}
+  // Dentro do app Jarvis (WebView): a chave que já existe nesta página vai para o app (caminho b). Sem botões aqui.
+  if(window.JarvisNativo){const k=lerChave();if(k){try{JarvisNativo.parear(k)}catch(e){}}return}
+  // No Chrome: botão de parear (intent) e botão do código de 6 dígitos.
   const b=document.createElement('button');b.id='maosParear';b.textContent='Parear o app Jarvis';
   b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:8px 12px;font-size:14px;border-radius:10px;border:1px solid #c9a227;background:#1b1b1b;color:#f4e7b2';
-  b.onclick=()=>{b.remove();parearMaos()};document.body.appendChild(b);
+  b.onclick=()=>{if(!lerChave()){alert('Ainda não tenho a chave deste tablet. Abra o Jarvis pelo link de pareamento.');return}parearMaos()};document.body.appendChild(b);
+  const cb=document.createElement('button');cb.id='codigoParear';cb.textContent='Código para o app (6 dígitos)';
+  cb.style.cssText='position:fixed;left:8px;bottom:56px;z-index:60;padding:8px 12px;font-size:14px;border-radius:10px;border:1px solid #c9a227;background:#1b1b1b;color:#f4e7b2';
+  const box=document.createElement('div');box.id='codigoResultado';
+  box.style.cssText='position:fixed;left:8px;bottom:104px;z-index:60;max-width:280px;padding:10px 12px;font-size:16px;border-radius:10px;border:1px solid #c9a227;background:#1b1b1b;color:#f4e7b2;display:none';
+  cb.onclick=async()=>{cb.disabled=true;const t=await gerarCodigoPareamento();cb.disabled=false;
+    box.style.display='block';
+    box.textContent=t.ok?('Código: '+t.codigo+' (vale '+t.validade+' min). No app Jarvis, toque em "Parear com código" e digite os 6 números.'):t.erro;
+  };
+  document.body.appendChild(cb);document.body.appendChild(box);
 });
 const FERR_LIVE_TAB={
   async alarme(a){const acao=String(a.acao||'criar');

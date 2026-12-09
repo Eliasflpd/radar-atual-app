@@ -22,8 +22,9 @@ const PC_VIVO = 2 * MIN;            // o PC do escritório fala com a fila a cad
 const APP_VIVO = 2 * HORA;          // pulso de app mais velho que isso = sem sinal
 const WPP_ESTADO_MAX = 3 * HORA;    // estado do WhatsApp mais velho que isso = desconhecido
 
-const REMEDIO_MANHA = 'Hora da Losartana 50.';
-const REMEDIO_NOITE = 'Hora da Pregabalina.';
+// REMÉDIOS (10/12/2026): os NOMES não ficam neste arquivo (repositório público). Vêm do banco (jarvis_config,
+// ligado à chave do aparelho). Sem nome no banco, a fala usa o genérico.
+const falaRemedio = (nome, periodo) => (nome ? 'Hora da ' + nome + '.' : 'Hora do remédio da ' + periodo + '.');
 const DESPEDIDAS = [
   'Boa noite, Elias. Que Deus te dê um sono tranquilo.',
   'Boa noite, Elias. Descanse em paz, o Senhor guarda a sua casa.',
@@ -202,12 +203,13 @@ function montarRotina(tipo, d) {
   const cards = [];
   if (tipo === 'noite') {
     const ag = agendaFalada(d.agenda, 1);
-    cards.push({ nome: 'Remédio', ok: true, texto: 'Pregabalina, às 22h' });
+    const rn = d.remedios && d.remedios.noite;
+    cards.push({ nome: 'Remédio', ok: true, texto: rn ? rn + ', às 22h' : 'Remédio da noite, às 22h' });
     cards.push({ nome: 'Amanhã', ok: ag.ok, texto: ag.curto });
     const despedida = DESPEDIDAS[Number(dataDeHoje().slice(-2)) % DESPEDIDAS.length];
     return {
       tipo,
-      fala: REMEDIO_NOITE + ' ' + ag.texto,
+      fala: falaRemedio(rn, 'noite') + ' ' + ag.texto,
       pergunta: 'Quer que eu deixe o ar no modo dormir e apague a luz do painel?',
       despedida,
       itens: cards,
@@ -215,7 +217,8 @@ function montarRotina(tipo, d) {
   }
   // MANHÃ
   const saudacao = 'Bom dia, Elias. Hoje é ' + dataExtensoBr(0) + '.';
-  const remedio = REMEDIO_MANHA;
+  const rm = d.remedios && d.remedios.manha;
+  const remedio = falaRemedio(rm, 'manhã');
   const tempo = tempoFalado(d.tempo);
   const ag = agendaFalada(d.agenda, 0);
   const msg = mensagensFaladas(d.wpp);
@@ -227,7 +230,7 @@ function montarRotina(tipo, d) {
   const saude = d.saude;
   const partes = [saudacao, remedio, tempo.texto, ag.texto, msg.texto, versoFala, saude.frase];
   const fala = partes.filter(Boolean).join(' ');
-  cards.push({ nome: 'Remédio', ok: true, texto: 'Losartana 50, às 6h' });
+  cards.push({ nome: 'Remédio', ok: true, texto: rm ? rm + ', às 6h' : 'Remédio da manhã, às 6h' });
   cards.push({ nome: 'Tempo', ok: tempo.ok, texto: tempo.curto });
   cards.push({ nome: 'Agenda', ok: ag.ok, texto: ag.curto });
   cards.push({ nome: 'Mensagens', ok: msg.ok, texto: msg.curto });
@@ -249,6 +252,15 @@ async function lerDadosSaude(c) {
   const ponte = await lerLinha(c, 'jarvis_ponte', `select visto_em from jarvis_ponte where id=1`);
   const wpp = await lerLinha(c, 'jarvis_wpp', `select estado, atualizado_em from jarvis_wpp where id=1`);
   return { apps, pontePulso: ponte ? ponte.visto_em : null, wppEstado: wpp ? wpp.estado : null, wppEm: wpp ? wpp.atualizado_em : null };
+}
+// Nomes dos remédios (privados): jarvis_config ligado à chave do aparelho. Sem banco ou sem nome, devolve vazio.
+async function lerRemedios(c) {
+  await c.query(`create table if not exists jarvis_config(
+    aparelho_hash text not null, nome text not null, valor text not null default '',
+    atualizado_em timestamptz default now(), primary key(aparelho_hash, nome))`);
+  const r = await c.query(`select nome, valor from jarvis_config where aparelho_hash=$1`, [HASH_TABLET]);
+  const m = {}; r.rows.forEach((x) => { m[x.nome] = x.valor; });
+  return { manha: m.remedio_manha || '', noite: m.remedio_noite || '' };
 }
 async function lerCache(c, chave) {
   const r = await lerLinha(c, 'jarvis_rotina', `select dados, atualizado_em from jarvis_rotina where chave='${chave}'`);
@@ -283,19 +295,20 @@ module.exports = async (req, res) => {
     if (tablet && acao === 'rotina') {
       const tipo = String(b.tipo || '') === 'noite' ? 'noite' : 'manha';
       const host = req.headers.host;
-      const [tempo, cat, agendaC, wppC, dados] = await Promise.all([
+      const [tempo, cat, agendaC, wppC, dados, remedios] = await Promise.all([
         tipo === 'manha' ? tempoDaCidade() : Promise.resolve(null),
         catalogoEbd(host),
         lerCache(c, 'agenda'),
         tipo === 'manha' ? lerCache(c, 'wpp') : Promise.resolve(null),
         lerDadosSaude(c).catch(() => ({ apps: [], pontePulso: null, wppEstado: null, wppEm: null })),
+        lerRemedios(c).catch(() => ({ manha: '', noite: '' })),
       ]);
       const agenda = agendaC && idadeMs(agendaC.em) <= VALIDADE.agenda ? { dias: agendaC.dados.dias || [], itens: agendaC.dados.itens || [] } : null;
       const wpp = wppC && idadeMs(wppC.em) <= VALIDADE.wpp ? wppC.dados : null;
       const verso = versiculoDoDia(cat);
       const licao = tipo === 'manha' && [0, 6].includes(new Date(Date.now() - 3 * HORA).getUTCDay()) ? licaoDaSemana(cat) : null;
       const saude = montarSaude(dados);
-      const r = montarRotina(tipo, { tempo, agenda, wpp, verso, licao, saude });
+      const r = montarRotina(tipo, { tempo, agenda, wpp, verso, licao, saude, remedios });
       res.status(200).json({ ok: true, ...r });
       return;
     }

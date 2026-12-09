@@ -55,6 +55,28 @@ async function ensure(c){
     png text default '',
     atualizado_em timestamptz default now()
   )`);
+  // 10/12/2026 (aditivo): diagnóstico sem chave, código de pareamento e configuração privada (nomes dos remédios)
+  await c.query(`create table if not exists jarvis_diag(
+    id_instalacao text primary key,
+    dados jsonb not null default '{}'::jsonb,
+    visto_em timestamptz default now()
+  )`);
+  await c.query(`create table if not exists jarvis_codigos(
+    codigo text primary key,
+    chave text not null,
+    expira_em timestamptz not null
+  )`);
+  await c.query(`create table if not exists jarvis_codigo_erros(
+    id serial primary key,
+    em timestamptz default now()
+  )`);
+  await c.query(`create table if not exists jarvis_config(
+    aparelho_hash text not null,
+    nome text not null,
+    valor text not null default '',
+    atualizado_em timestamptz default now(),
+    primary key(aparelho_hash, nome)
+  )`);
   // TELEMETRIA (09/12/2026, aditiva): cada app do tablet (acorda, maos) grava o seu pulso aqui. A ponte lê com tablet_estado.
   await c.query(`create table if not exists jarvis_tablet(
     app text primary key,
@@ -62,6 +84,66 @@ async function ensure(c){
     visto_em timestamptz default now()
   )`);
 }
+
+// DIAGNÓSTICO SEM CHAVE (10/12/2026, aditivo): o app sem pareamento ainda não tem a chave, então manda o diagnóstico
+// sem autenticação. Só guarda a ÚLTIMA linha por id_instalacao (UUID do app), 1 por minuto por id, no máximo 50 linhas.
+// Nenhuma chave entra aqui: campos com chave/senha/token/segredo são descartados.
+// PAREAMENTO POR CÓDIGO (aditivo): o tablet gera um código de 6 dígitos (5 min) e o app digita; sem chave, troca o código
+// pela chave UMA vez. Erros de código contam para um limite global (30 em 10 min).
+async function semChave(req, res, b, acao){
+  const cs = (process.env.RADAR_DB_DATABASE_URL || process.env.RADAR_DB);
+  if(!cs){ res.status(200).json({ ok:false, erro:'db não configurado' }); return; }
+  const c = new Client({ connectionString: cs, ssl:{ rejectUnauthorized:false } });
+  try{
+    await c.connect(); await ensure(c);
+
+    if(acao === 'tablet_diag'){
+      const id = String(b.id_instalacao || '');
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){ res.status(400).json({ ok:false, erro:'id inválido' }); return; }
+      let d = b.dados; if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ d = null; } }
+      if(!d || typeof d !== 'object' || Array.isArray(d)){ res.status(400).json({ ok:false, erro:'dados inválidos' }); return; }
+      const limpo = {};
+      for(const k of Object.keys(d)){ if(!DIAG_CHAVES_PROIBIDAS.test(k)) limpo[k] = d[k]; }
+      const txt = JSON.stringify(limpo);
+      if(txt.length > 4096){ res.status(413).json({ ok:false, erro:'diagnóstico grande demais' }); return; }
+      const antes = await c.query(`select visto_em from jarvis_diag where id_instalacao=$1`, [id]);
+      if(antes.rows[0] && Date.now() - new Date(antes.rows[0].visto_em).getTime() < 60000){ res.json({ ok:true, limitado:true }); return; }
+      await c.query(`insert into jarvis_diag(id_instalacao,dados,visto_em) values($1,$2::jsonb,now())
+                     on conflict (id_instalacao) do update set dados=excluded.dados, visto_em=now()`, [id, txt]);
+      await c.query(`delete from jarvis_diag where id_instalacao not in (select id_instalacao from jarvis_diag order by visto_em desc limit 50)`);
+      res.json({ ok:true }); return;
+    }
+
+    if(acao === 'parear_codigo_usar'){
+      const cod = String(b.codigo || '').replace(/\D/g, '');
+      if(!/^\d{6}$/.test(cod)){ res.json({ ok:false, erro:'O código tem 6 números.' }); return; }
+      await c.query(`delete from jarvis_codigo_erros where em < now() - interval '1 day'`);
+      const falhas = await c.query(`select count(*)::int as n from jarvis_codigo_erros where em > now() - interval '10 minutes'`);
+      if(falhas.rows[0].n >= 30){ res.json({ ok:false, erro:'Muitas tentativas. Espere 10 minutos e gere um código novo no Chrome.' }); return; }
+      await c.query(`delete from jarvis_codigos where expira_em < now()`);
+      // apaga o código ao usar (uma vez só)
+      const r = await c.query(`delete from jarvis_codigos where codigo=$1 and expira_em > now() returning chave`, [cod]);
+      if(!r.rows[0]){
+        await c.query(`insert into jarvis_codigo_erros(em) values(now())`);
+        res.json({ ok:false, erro:'Código errado ou vencido. Gere um código novo na página do Jarvis no Chrome.' }); return;
+      }
+      res.json({ ok:true, chave: r.rows[0].chave }); return;
+    }
+    res.status(400).json({ ok:false, erro:'ação desconhecida' });
+  }catch(e){
+    res.status(200).json({ ok:false, erro:String(e.message || e).slice(0, 200) });
+  }finally{
+    try{ await c.end(); }catch(e){}
+  }
+}
+
+// Nomes dos remédios: ficam SÓ no banco (jarvis_config, ligados à chave do aparelho). Sem nome, o app usa o genérico.
+async function lerConfig(c){
+  const r = await c.query(`select nome, valor from jarvis_config where aparelho_hash=$1`, [HASH_TABLET]);
+  const o = {}; r.rows.forEach((x) => { o[x.nome] = x.valor; });
+  return o;
+}
+const DIAG_CHAVES_PROIBIDAS = /chave|senha|token|key|segredo/i;
 
 module.exports = async (req, res) => {
   // (ver comentário no topo: ações tablet_pulso e tablet_estado são aditivas)
@@ -71,6 +153,11 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if(req.method === 'OPTIONS'){ res.status(200).end(); return; }
   if(req.method !== 'POST'){ res.status(405).json({ ok:false }); return; }
+
+  // Ações sem chave (diagnóstico e troca do código de pareamento): tratadas antes da trava.
+  let pre = req.body; if(typeof pre === 'string'){ try{ pre = JSON.parse(pre); }catch(e){ pre = {}; } }
+  const acaoPre = String((pre && pre.acao) || '');
+  if(acaoPre === 'tablet_diag' || acaoPre === 'parear_codigo_usar'){ await semChave(req, res, pre || {}, acaoPre); return; }
 
   const tablet = confere(req.headers['x-jarvis-chave'], HASH_TABLET);
   const ponte  = confere(req.headers['x-ponte-chave'], HASH_PONTE);
@@ -141,9 +228,40 @@ module.exports = async (req, res) => {
                      on conflict (app) do update set dados=excluded.dados, visto_em=now()`, [app, txt]);
       res.json({ ok:true }); return;
     }
-    if(ponte && acao === 'tablet_estado'){
+    // PAREAMENTO POR CÓDIGO: o tablet (com a chave) gera o código de 6 dígitos, válido por 5 min, ligado a esta chave
+    if(tablet && acao === 'parear_codigo_criar'){
+      const chaveAtual = String(req.headers['x-jarvis-chave'] || '').trim();
+      await c.query(`delete from jarvis_codigos where expira_em < now() or chave=$1`, [chaveAtual]);
+      let codigo = '';
+      for(let i = 0; i < 20 && !codigo; i++){
+        const cand = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        const q = await c.query(`select 1 from jarvis_codigos where codigo=$1`, [cand]);
+        if(!q.rows.length) codigo = cand;
+      }
+      if(!codigo){ res.json({ ok:false, erro:'tente de novo' }); return; }
+      await c.query(`insert into jarvis_codigos(codigo,chave,expira_em) values($1,$2,now() + interval '5 minutes')`, [codigo, chaveAtual]);
+      res.json({ ok:true, codigo, validade_min:5 }); return;
+    }
+    // CONFIGURAÇÃO PRIVADA: o app (com a chave) lê os nomes dos remédios; a ponte grava (script local, fora do repositório)
+    if(tablet && acao === 'config_ver'){
+      res.json({ ok:true, config: await lerConfig(c) }); return;
+    }
+    if(ponte && acao === 'config_gravar'){
+      const nome = String(b.nome || '');
+      if(!['remedio_manha','remedio_noite'].includes(nome)){ res.json({ ok:false, erro:'nome desconhecido' }); return; }
+      const valor = String(b.valor || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if(!valor){ await c.query(`delete from jarvis_config where aparelho_hash=$1 and nome=$2`, [HASH_TABLET, nome]); }
+      else{
+        await c.query(`insert into jarvis_config(aparelho_hash,nome,valor,atualizado_em) values($1,$2,$3,now())
+                       on conflict (aparelho_hash,nome) do update set valor=excluded.valor, atualizado_em=now()`, [HASH_TABLET, nome, valor]);
+      }
+      res.json({ ok:true }); return;
+    }
+
+    if(ponte && (acao === 'tablet_estado' || acao === 'tablet_diag_ver')){
       const r = await c.query(`select app,dados,visto_em from jarvis_tablet order by app`);
-      res.json({ ok:true, apps:r.rows }); return;
+      const d = await c.query(`select id_instalacao,dados,visto_em from jarvis_diag order by visto_em desc limit 50`);
+      res.json({ ok:true, apps:r.rows, diag:d.rows }); return;
     }
 
     if(ponte){
