@@ -258,6 +258,11 @@ module.exports = async (req, res) => {
       res.json({ ok:true }); return;
     }
 
+    // limpeza (ponte): apaga a linha de diagnostico de um aparelho (usado para apagar linhas de teste)
+    if(ponte && acao === 'tablet_diag_apagar'){
+      await c.query(`delete from jarvis_diag where id_instalacao=$1`, [String(b.id_instalacao || '')]);
+      res.json({ ok:true }); return;
+    }
     if(ponte && (acao === 'tablet_estado' || acao === 'tablet_diag_ver')){
       const r = await c.query(`select app,dados,visto_em from jarvis_tablet order by app`);
       const d = await c.query(`select id_instalacao,dados,visto_em from jarvis_diag order by visto_em desc limit 50`);
