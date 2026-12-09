@@ -1853,9 +1853,9 @@ async function tocarNoJarvis(a){
 // O app Jarvis Mãos roda NO TABLET (alarmes, ar-condicionado Gree na casa, abrir apps, música e volume).
 // O Jarvis cria uma missão [MAOS] na fila, abre o app pelo link jarvismaos://fila?id=N; o app executa e grava
 // o resultado; esta página lê o resultado e o Jarvis fala. Se o app não estiver instalado, o link cai na página de instalação.
-const MAOS_PKG='br.elias.jarvismaos';
+const MAOS_PKG='br.elias.jarvisacorda';
 const MAOS_PAGINA='/jarvis/maos/';
-const MAOS_PAREADO='jarvis_maos_pareado_v1';
+const MAOS_PAREADO='jarvis_app_pareado_v2';
 const maosIntent=(host,params,extra)=>{const qs=new URLSearchParams(params||{}).toString();return 'intent://'+host+(qs?'?'+qs:'')+'#Intent;scheme=jarvismaos;package='+MAOS_PKG+';S.browser_fallback_url='+encodeURIComponent(location.origin+MAOS_PAGINA)+(extra||'')+';end'};
 // Manda a missão e espera o resultado SEM sair do Jarvis: o app do tablet pega a missão sozinho (fila rápida).
 // Só se ele não pegar em ~2,5 s, acorda o app por um iframe escondido (não navega a página).
@@ -1910,7 +1910,7 @@ function parearMaos(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   try{if(localStorage.getItem(MAOS_PAREADO))return}catch(e){}
-  const b=document.createElement('button');b.id='maosParear';b.textContent='Parear Jarvis Mãos';
+  const b=document.createElement('button');b.id='maosParear';b.textContent='Parear o app Jarvis';
   b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:8px 12px;font-size:14px;border-radius:10px;border:1px solid #c9a227;background:#1b1b1b;color:#f4e7b2';
   b.onclick=()=>{b.remove();parearMaos()};document.body.appendChild(b);
 });
@@ -2543,6 +2543,8 @@ setTimeout(conferirVersao,8000);setInterval(conferirVersao,10*60000);
 
 // Início: o 1º toque libera câmera + som (o Chrome exige um gesto)
 formar('JARVIS');
+// APP UNICO (10/12/2026): o app do tablet recebe a chave do aparelho pela ponte; o Elias nao digita nada.
+if(window.JarvisNativo&&lerChave()){try{JarvisNativo.parear(lerChave())}catch(e){}}
 if(lerChave()&&PORTAO_PIN_ROSTO)carregarModelos();
 if(!lerChave())naoAutorizado();
 else if(!PORTAO_PIN_ROSTO){for(const id of ['recad','trocapin'])$(id).hidden=true;liberarAudio();abrir('Bem-vindo, Elias.')}
