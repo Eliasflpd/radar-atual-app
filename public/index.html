@@ -132,7 +132,6 @@
           <button class="nh-item" onclick="abrirMod('jornal')"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><b>Jornal de Jerusalém</b></button>
           <button class="nh-item" onclick="abrirMod('paulo')"><svg viewBox="0 0 24 24"><path d="M14.1 6.2 9 3.6a2 2 0 0 0-1.8 0L3.6 5.4A1 1 0 0 0 3 6.3v13.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 6v15M9 3v15"/></svg><b>Seguindo Paulo</b></button>
           <button class="nh-item" onclick="location.href='/biblioteca/oracoes/'"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>Oração de Guerra</b> <i class="nh-novo">NOVO</i></button>
-          <button class="nh-item" id="nh-jarvis" style="display:none" onclick="location.href='/jarvis/'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><b>J.A.R.V.I.S.</b></button>
         </div></section>
       </div>
 
@@ -335,10 +334,7 @@
           <div class="vit-ico">🧠</div>
           <div class="vit-nome">Quiz Bíblico</div><div class="vit-desc">Desafie seu conhecimento</div>
         </div>
-        <!-- 06/12/2026: o "Conversar por voz" saiu da interface; o J.A.R.V.I.S. (/jarvis/) tomou o lugar. A página antiga continua em /biblioteca/voz/ (os materiais salvos abrem por ?materiais=1). A PORTA DO GLOBO DE VOZ (antiga). A pagina /biblioteca/voz/ existia desde 19/09
-     mas NENHUM lugar do app levava ate ela — so digitando o endereco na mao.
-     O Elias procurou e nao achou, com razao: nao havia por onde chegar. -->
-        <div class="vit-card" onclick="location.href='/biblioteca/voz/'">
+                <div class="vit-card" onclick="location.href='/biblioteca/voz/'">
           <div class="vit-ico">🔮</div>
           <div class="vit-nome">Conversar por Voz</div><div class="vit-desc">Fale e ouça a resposta</div>
         </div>
@@ -2258,7 +2254,6 @@ function compartilharApp(nome){
 <script src="/biblioteca/mensagens/_novas.js?v=401" defer></script>
 <script>/* ?abrir=plano: o Plano que não acusa leva aos planos antigos (05/12/2026) */(function(){if(/[?&]abrir=plano\b/.test(location.search)){history.replaceState({},"",location.pathname);window.addEventListener("load",function(){setTimeout(function(){try{abrirMod("plano")}catch(e){}},900)})}})();</script>
 <style>/* emblema próprio do J.A.R.V.I.S. (06/12/2026): anéis girando + núcleo que pulsa + onda de voz */.jv-emb{overflow:visible}.nh-ouca-voz svg.jv-emb{width:34px;height:34px}.nh-item svg.jv-emb{width:30px;height:30px}.jv-emb .jv-a,.jv-emb .jv-b,.jv-emb .jv-c{transform-box:view-box;transform-origin:24px 24px}.jv-emb .jv-a{animation:jvGira 16s linear infinite}.jv-emb .jv-b{animation:jvGira 9s linear infinite reverse}.jv-emb .jv-c{animation:jvPulsa 2.6s ease-in-out infinite;filter:drop-shadow(0 0 4px #4cc9ff)}@keyframes jvGira{to{transform:rotate(360deg)}}@keyframes jvPulsa{50%{transform:scale(.86);opacity:.85}}@media (min-width:700px){.nh-ouca-voz svg.jv-emb{width:calc(var(--u,1px)*58);height:calc(var(--u,1px)*58)}}@media (prefers-reduced-motion:reduce){.jv-emb *{animation:none!important}}</style>
-<script>/* J.A.R.V.I.S. só aparece no tablet do Elias (06/12/2026): os irmãos continuam com o "Conversar por voz" */(function(){try{if(!localStorage.getItem('jarvis_chave_v1'))return;var E="<svg class=\"jv-emb\" viewBox=\"0 0 48 48\" style=\"fill:none;stroke:none\"><defs><radialGradient id=\"jvC\" cx=\"50%\" cy=\"45%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".35\" stop-color=\"#8fe3ff\"/><stop offset=\"1\" stop-color=\"#1a6dff\"/></radialGradient><linearGradient id=\"jvO\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F3C969\"/><stop offset=\"1\" stop-color=\"#b97d22\"/></linearGradient></defs><g class=\"jv-a\"><circle cx=\"24\" cy=\"24\" r=\"21.5\" style=\"fill:none;stroke:url(#jvO);stroke-width:2.2;stroke-dasharray:22 5 3 5;stroke-linecap:round\"/></g><g class=\"jv-b\"><circle cx=\"24\" cy=\"24\" r=\"16\" style=\"fill:none;stroke:#4cc9ff;stroke-width:1.6;stroke-dasharray:14 4 2 4;opacity:.9\"/></g><circle class=\"jv-c\" cx=\"24\" cy=\"24\" r=\"10\" style=\"fill:url(#jvC);stroke:none\"/><path d=\"M19 24v0M21.5 21.5v5M24 19.5v9M26.5 21.5v5M29 24v0\" style=\"fill:none;stroke:#05224d;stroke-width:1.8;stroke-linecap:round\"/></svg>";var b=document.getElementById('nh-jarvis');if(b){b.style.display="";var o=b.querySelector('svg');if(o)o.outerHTML=E;}var v=document.getElementById('nh-voz');if(v){v.setAttribute('onclick',"location.href='/jarvis/'");var o2=v.querySelector('svg');if(o2)o2.outerHTML=E.replace(/jvC/g,'jvC2').replace(/jvO/g,'jvO2');var s=v.querySelector('b');if(s)s.textContent='J.A.R.V.I.S.';}}catch(e){}})();</script>
 <script src="/avisos/_avisos-home.js?v=401" defer></script>
 </body>
 </html>

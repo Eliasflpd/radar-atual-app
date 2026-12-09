@@ -277,7 +277,7 @@ module.exports = async (req, res) => {
     const admin=(q.token||'')===ADM;
 
     // === NOVIDADES DO CURSO PARA O J.A.R.V.I.S. (08/12/2026): só títulos de aulas dos últimos 14 dias.
-    // Protegido pelo mesmo segredo do cron (fica no servidor; o Jarvis chama por dentro do próprio site). ===
+    // Protegido pelo mesmo segredo do cron (fica no servidor; o assistente chama por dentro do próprio site). ===
     if(q.acao==='curso-novas'){
       if((q.k||'')!==(process.env.PUSH_CRON_SECRET||'__x__')){ res.status(403).json({ok:false}); return; }
       try{
