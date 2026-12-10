@@ -106,7 +106,7 @@ main{padding:4px 16px calc(28px + env(safe-area-inset-bottom));max-width:1200px;
     }).join('');
     if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}
   }
-  fetch('/avisos/avisos.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){montar(j.avisos);})
+  fetch('/avisos/avisos.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){montar((j.avisos||[]).filter(function(a){return !a.link;}));})
     .catch(function(){document.getElementById('lista').innerHTML='<div class="vazio">Sem conexão para carregar os avisos.</div>';});
 })();
 </script>

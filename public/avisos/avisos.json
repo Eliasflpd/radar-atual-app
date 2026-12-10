@@ -2,6 +2,130 @@
   "_como_usar": "AVISOS DO RADAR (05/12/2026, pedido do Elias: 'avisos por datas, com essa paleta e sempre desse jeito'). Cada aviso entra aqui, no mesmo formato. Aparece na home até o dia 'fim' e some sozinho depois. A página /avisos/ mostra a programação completa na paleta azul e dourada.",
   "avisos": [
     {
+      "id": "agenda-nov-dez-2026",
+      "inicio": "2026-11-01",
+      "fim": "2026-12-31",
+      "selo": "AGENDA NOV/DEZ",
+      "titulo": "Agenda Bimestral Novembro e Dezembro 2026",
+      "curto": "Agenda do Templo Central",
+      "cidade": "Tuntum-MA",
+      "link": "/biblioteca/agenda-nov-dez.html",
+      "eventos": [
+        {
+          "data": "2026-11-02",
+          "titulo": "Culto de Santa Ceia"
+        },
+        {
+          "data": "2026-11-05",
+          "titulo": "Cultos simultâneos nos pontos de pregação"
+        },
+        {
+          "data": "2026-11-07",
+          "titulo": "2º Congresso da UFADEAS · UMADET local"
+        },
+        {
+          "data": "2026-11-08",
+          "titulo": "Culto da Família"
+        },
+        {
+          "data": "2026-11-10",
+          "titulo": "Reunião com dirigentes"
+        },
+        {
+          "data": "2026-11-12",
+          "titulo": "Encontro da UCADET"
+        },
+        {
+          "data": "2026-11-14",
+          "titulo": "UMADET — Culto local de jovens"
+        },
+        {
+          "data": "2026-11-15",
+          "titulo": "Culto local de missões"
+        },
+        {
+          "data": "2026-11-21",
+          "titulo": "Festa da UFADET"
+        },
+        {
+          "data": "2026-11-26",
+          "titulo": "Novembro Azul — UHADET"
+        },
+        {
+          "data": "2026-11-28",
+          "titulo": "Encontro geral da UMADET"
+        },
+        {
+          "data": "2026-11-29",
+          "titulo": "Culto de Ceia nas congregações"
+        },
+        {
+          "data": "2026-12-03",
+          "titulo": "Encontro da UCADET"
+        },
+        {
+          "data": "2026-12-05",
+          "titulo": "Encontro UMADET · Projeto Silas"
+        },
+        {
+          "data": "2026-12-06",
+          "titulo": "Culto da Família"
+        },
+        {
+          "data": "2026-12-07",
+          "titulo": "Culto de Santa Ceia"
+        },
+        {
+          "data": "2026-12-09",
+          "titulo": "Encontro geral da UFADET"
+        },
+        {
+          "data": "2026-12-10",
+          "titulo": "Encontro da UCADET"
+        },
+        {
+          "data": "2026-12-12",
+          "titulo": "Confraternização da UMADET"
+        },
+        {
+          "data": "2026-12-13",
+          "titulo": "Culto de Ceia nas congregações"
+        },
+        {
+          "data": "2026-12-14",
+          "titulo": "87ª AGO da CEADEMA (14 a 18/12)"
+        },
+        {
+          "data": "2026-12-17",
+          "titulo": "UHADET"
+        },
+        {
+          "data": "2026-12-19",
+          "titulo": "Confraternização local da UMADET"
+        },
+        {
+          "data": "2026-12-20",
+          "titulo": "Culto de Missões"
+        },
+        {
+          "data": "2026-12-25",
+          "titulo": "Natal"
+        },
+        {
+          "data": "2026-12-27",
+          "titulo": "Culto de Gratidão, Louvor e Adoração"
+        },
+        {
+          "data": "2026-12-28",
+          "titulo": "Culto administrativo · Eleição 2027"
+        },
+        {
+          "data": "2026-12-31",
+          "titulo": "Culto da Virada · Ceia geral · Posse 2027"
+        }
+      ]
+    },
+    {
       "id": "ceedc-2027",
       "inicio": "2027-01-21",
       "fim": "2027-01-23",
@@ -18,32 +142,78 @@
           "data": "2027-01-21",
           "nome": "Quinta-feira",
           "itens": [
-            { "hora": "19h", "titulo": "Abertura e Plenária 1", "detalhe": "“A EBD no século XXI: novos tempos, a mesma essência.”", "quem": "Ministração: Pr. Douglas Batista – DF" }
+            {
+              "hora": "19h",
+              "titulo": "Abertura e Plenária 1",
+              "detalhe": "“A EBD no século XXI: novos tempos, a mesma essência.”",
+              "quem": "Ministração: Pr. Douglas Batista – DF"
+            }
           ]
         },
         {
           "data": "2027-01-22",
           "nome": "Sexta-feira",
           "itens": [
-            { "hora": "8h30", "titulo": "Plenária 2" },
-            { "hora": "9h45", "titulo": "Vitamina 1" },
-            { "hora": "10h15", "titulo": "Plenária 3" },
-            { "hora": "14h30", "titulo": "Plenária 4" },
-            { "hora": "15h40", "titulo": "Vitamina 2" },
-            { "hora": "16h10", "titulo": "Fórum" },
-            { "hora": "19h20", "titulo": "Plenária 5" },
-            { "hora": "20h20", "titulo": "EBD em Ação" }
+            {
+              "hora": "8h30",
+              "titulo": "Plenária 2"
+            },
+            {
+              "hora": "9h45",
+              "titulo": "Vitamina 1"
+            },
+            {
+              "hora": "10h15",
+              "titulo": "Plenária 3"
+            },
+            {
+              "hora": "14h30",
+              "titulo": "Plenária 4"
+            },
+            {
+              "hora": "15h40",
+              "titulo": "Vitamina 2"
+            },
+            {
+              "hora": "16h10",
+              "titulo": "Fórum"
+            },
+            {
+              "hora": "19h20",
+              "titulo": "Plenária 5"
+            },
+            {
+              "hora": "20h20",
+              "titulo": "EBD em Ação"
+            }
           ]
         },
         {
           "data": "2027-01-23",
           "nome": "Sábado",
           "itens": [
-            { "hora": "8h30", "titulo": "Seminários", "detalhe": "Para todas as faixas etárias" },
-            { "hora": "10h15", "titulo": "Workshops", "detalhe": "Simultâneos" },
-            { "hora": "14h30", "titulo": "Plenária 6" },
-            { "hora": "15h55", "titulo": "Plenária 7" },
-            { "hora": "17h30", "titulo": "Encerramento" }
+            {
+              "hora": "8h30",
+              "titulo": "Seminários",
+              "detalhe": "Para todas as faixas etárias"
+            },
+            {
+              "hora": "10h15",
+              "titulo": "Workshops",
+              "detalhe": "Simultâneos"
+            },
+            {
+              "hora": "14h30",
+              "titulo": "Plenária 6"
+            },
+            {
+              "hora": "15h55",
+              "titulo": "Plenária 7"
+            },
+            {
+              "hora": "17h30",
+              "titulo": "Encerramento"
+            }
           ]
         }
       ]
