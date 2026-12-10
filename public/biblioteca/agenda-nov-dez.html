@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda Nov/Dez 2026 — IEADET Templo Central</title>
+<style>
+  :root{
+    --ardosia:#3B475B;   /* azul-ardósia do cabeçalho da agenda */
+    --ardosia-escuro:#090C11;
+    --cinza-claro:#D5DCE3;
+    --cinza-medio:#8E9AAB;
+    --fds:#FFFFCC;       /* destaque amarelo claro dos sábados/domingos */
+    --texto:#090C11;
+    --branco:#FFFFFF;
+    --linha:#D5DCE3;
+  }
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  html,body{height:100%}
+  body{margin:0 auto;max-width:900px;height:100vh;height:100dvh;background:#EEF1F4;color:var(--texto);
+    font-family:'Segoe UI',system-ui,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;
+    padding:10px 12px}
+  .barra{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .barra button{border:none;border-radius:999px;padding:9px 16px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer}
+  .voltar{background:var(--ardosia-escuro);color:#fff}
+  .aba{background:var(--cinza-claro);color:var(--ardosia)}
+  .aba.ativa{background:var(--ardosia);color:#fff}
+  .cab{background:var(--ardosia);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:8px;text-align:center}
+  .cab .sel{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cinza-claro);font-weight:700}
+  .cab h1{margin:2px 0 0;font-size:21px;font-weight:800}
+  .cab .sub{font-size:14px;color:var(--cinza-claro)}
+  .painel{flex:1;min-height:0;overflow:hidden;display:none}
+  .painel.ativo{display:flex;flex-direction:column}
+  .tabela{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--branco);border:1px solid var(--linha);border-radius:14px;overflow:hidden}
+  .cabec,.linha{display:grid;grid-template-columns:118px 1fr}
+  .cabec{background:var(--ardosia);color:#fff;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:9px 14px}
+  .linha{flex:1 1 0;min-height:0;align-items:center;padding:0 14px;border-top:1px solid var(--linha);font-size:17px;line-height:1.25}
+  .linha .d{font-weight:800;color:var(--ardosia)}
+  .linha .d small{display:block;font-size:13px;font-weight:700;color:var(--cinza-medio);text-transform:uppercase}
+  .linha .t{font-weight:600;color:var(--texto)}
+  .linha.fds{background:var(--fds)}
+  .linha.destaque .t{color:var(--ardosia-escuro);font-weight:800}
+  .rodape{margin-top:6px;color:#5b6676;font-size:12px;text-align:center}
+  .bl{display:none}
+  .bl.ativo{display:block}
+</style>
+</head>
+<body>
+  <div class="barra">
+    <button class="voltar" onclick="location.href='/'">← Início</button>
+    <button class="aba ativa" id="ab-nov" onclick="mostrar('nov')">Novembro</button>
+    <button class="aba" id="ab-dez" onclick="mostrar('dez')">Dezembro</button>
+  </div>
+  <div class="cab">
+    <div class="sel">IEADET · Templo Central · Tuntum-MA</div>
+    <h1>Agenda Bimestral Nov / Dez 2026</h1>
+    <div class="sub">Fonte: agenda bimestral oficial</div>
+  </div>
+
+  <div class="painel ativo" id="p-nov">
+    <div class="tabela">
+      <div class="cabec"><div>Data</div><div>Agendamento</div></div>
+      <div id="nov" style="display:contents"></div>
+    </div>
+  </div>
+
+  <div class="painel" id="p-dez">
+    <div class="tabela">
+      <div class="cabec"><div>Data</div><div>Agendamento</div></div>
+      <div id="dez" style="display:contents"></div>
+    </div>
+  </div>
+
+  <div class="rodape">Linhas amarelas = sábados e domingos. Em conflito de datas, vale a agenda oficial impressa.</div>
+
+<script>
+var NOV=[
+ ['02/nov','Seg','Culto de Santa Ceia'],
+ ['05/nov','Qui','Cultos simultâneos nos pontos de pregação'],
+ ['07–08/nov','Sáb–Dom','2º Congresso da UFADEAS — AD Eugênio Barros'],
+ ['07/nov','Sáb','UMADET — Culto local de jovens'],
+ ['08/nov','Dom','Culto da Família'],
+ ['10/nov','Ter','Reunião com dirigentes de congregação'],
+ ['12/nov','Qui','Encontro da UCADET'],
+ ['14/nov','Sáb','UMADET — Culto local de jovens'],
+ ['15/nov','Dom','Culto local de missões'],
+ ['21–22/nov','Sáb–Dom','Festa da UFADET'],
+ ['26/nov','Qui','Novembro Azul — UHADET'],
+ ['28/nov','Sáb','Encontro geral da UMADET — Cong. Monte Hermon'],
+ ['29/nov','Dom','Culto de Ceia nas congregações']
+];
+var DEZ=[
+ ['03/dez','Qui','Encontro da UCADET'],
+ ['05/dez','Sáb','Encontro UMADET — Cong. Moriá'],
+ ['05/dez','Sáb','3º Encontro do Projeto Silas — Crioli do Bina'],
+ ['06/dez','Dom','Culto da Família'],
+ ['07/dez','Seg','Culto de Santa Ceia'],
+ ['09/dez','Qua','Encontro geral da UFADET'],
+ ['10/dez','Qui','Encontro da UCADET'],
+ ['12/dez','Sáb','Confraternização da UMADET'],
+ ['13/dez','Dom','Culto de Ceia nas congregações'],
+ ['14–18/dez','Seg–Sex','87ª AGO da CEADEMA — AD Barra do Corda'],
+ ['17/dez','Qui','UHADET'],
+ ['19/dez','Sáb','Confraternização local da UMADET'],
+ ['20/dez','Dom','Culto de Missões'],
+ ['25/dez','Sex','NATAL'],
+ ['27/dez','Dom','Culto de Gratidão, Louvor e Adoração'],
+ ['28/dez','Seg','Culto administrativo / Eleição da diretoria 2027'],
+ ['31/dez','Qui','Culto da Virada / Ceia geral / Posse da diretoria 2027']
+];
+function esc(s){return (s||'').replace(/[&<>]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[m];});}
+function linhas(arr){return arr.map(function(e){
+  var fds=/Sáb|Dom/.test(e[1]);
+  var dest=/NATAL|Virada|AGO|Santa Ceia|Posse/i.test(e[2]);
+  return '<div class="linha'+(fds?' fds':'')+(dest?' destaque':'')+'"><div class="d">'+esc(e[0])+'<small>'+esc(e[1])+'</small></div><div class="t">'+esc(e[2])+'</div></div>';
+}).join('');}
+document.getElementById('nov').innerHTML=linhas(NOV);
+document.getElementById('dez').innerHTML=linhas(DEZ);
+function mostrar(q){
+  var n=q==='nov';
+  document.getElementById('p-nov').classList.toggle('ativo',n);
+  document.getElementById('p-dez').classList.toggle('ativo',!n);
+  document.getElementById('ab-nov').classList.toggle('ativa',n);
+  document.getElementById('ab-dez').classList.toggle('ativa',!n);
+}
+if(location.hash==='#dez')mostrar('dez');
+</script>
+</body>
+</html>
