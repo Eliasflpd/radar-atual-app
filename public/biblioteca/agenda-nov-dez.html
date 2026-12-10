@@ -42,6 +42,7 @@
   .linha.fds{background:var(--fds)}
   .linha.destaque .t{color:var(--ardosia-escuro);font-weight:800}
   .rodape{margin-top:6px;color:#5b6676;font-size:12px;text-align:center}
+  .compartilhar{margin-left:auto;background:#25D366;color:#fff}
   .bl{display:none}
   .bl.ativo{display:block}
 </style>
@@ -51,6 +52,7 @@
     <button class="voltar" onclick="location.href='/'">← Início</button>
     <button class="aba ativa" id="ab-nov" onclick="mostrar('nov')">Novembro</button>
     <button class="aba" id="ab-dez" onclick="mostrar('dez')">Dezembro</button>
+    <button class="compartilhar" onclick="compartilhar()">📤 Compartilhar</button>
   </div>
   <div class="cab">
     <div class="sel">IEADET · Templo Central · Tuntum-MA</div>
@@ -123,6 +125,14 @@ function mostrar(q){
   document.getElementById('p-dez').classList.toggle('ativo',!n);
   document.getElementById('ab-nov').classList.toggle('ativa',n);
   document.getElementById('ab-dez').classList.toggle('ativa',!n);
+}
+function compartilhar(){
+  var dez=document.getElementById('p-dez').classList.contains('ativo');
+  var arr=dez?DEZ:NOV, mes=dez?'DEZEMBRO':'NOVEMBRO';
+  var link=location.origin+location.pathname+(dez?'#dez':'');
+  var txt='📅 *AGENDA '+mes+' 2026*\nIEADET · Templo Central · Tuntum-MA\n\n'+arr.map(function(e){return '*'+e[0]+'* ('+e[1]+') — '+e[2];}).join('\n')+'\n\nAgenda completa (Nov/Dez): '+link;
+  if(navigator.share){navigator.share({title:'Agenda '+mes+' 2026',text:txt}).catch(function(){});}
+  else{location.href='https://wa.me/?text='+encodeURIComponent(txt);}
 }
 if(location.hash==='#dez')mostrar('dez');
 </script>
