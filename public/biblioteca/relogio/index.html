@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1729">
+<title>Relógio das Horas Bíblicas — RADAR ATUAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+/* RELÓGIO DAS HORAS BÍBLICAS (11/12/2026). Mostra o que a Bíblia registra na hora em que a pessoa abre.
+   Dados em horas.json (24 horas, cada uma com versículo). Hora do aparelho; as horas bíblicas são aproximadas:
+   o dia judeu ia do nascer ao pôr do sol (Jo 11:9) e a noite romana tinha 4 vigílias (Mc 13:35). */
+:root{--az:#0A1729;--az2:#11233B;--ouro:#E9B54C;--ouro2:#F3C969;--txt:#F1F4F8;--sub:#A9B6C6;--papel:#fbf7ee;--tinta:#1c2230}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:radial-gradient(120% 50% at 50% 0%,#14294a 0%,var(--az) 60%) fixed,var(--az);min-height:100vh}
+.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 4px}
+.voltar{background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);border-radius:10px;height:40px;padding:0 14px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
+h1{font:800 28px/1.15 'Playfair Display',Georgia,serif;margin:12px 0 4px;text-align:center}
+h1 em{color:var(--ouro);font-style:italic}
+.intro{font:italic 400 15.5px/1.5 Lora,Georgia,serif;color:var(--sub);margin:0 0 6px;text-align:center}
+.mostrador{position:relative;width:min(310px,78vw);aspect-ratio:1;margin:14px auto 10px}
+.mostrador svg{width:100%;height:100%;display:block}
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.centro .hr{font:800 44px/1 'Playfair Display',Georgia,serif;color:var(--txt)}
+.centro .nm{font:700 19px/1.2 'Playfair Display',Georgia,serif;color:var(--ouro2);margin-top:8px;max-width:70%}
+.centro .sb{font-size:12.5px;color:var(--sub);margin-top:4px;max-width:66%}
+.agora{display:inline-block;font:900 11px/1 system-ui,sans-serif;letter-spacing:2px;color:#0A1729;background:var(--ouro);border-radius:20px;padding:5px 10px;margin:0 auto}
+.cartao{background:var(--papel);color:var(--tinta);border-radius:16px;padding:20px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-top:8px}
+.cartao h2{font:800 23px/1.2 'Playfair Display',Georgia,serif;color:#0c2055;margin:0 0 2px}
+.cartao .quando{font:700 13px/1.3 system-ui,sans-serif;color:#962030;letter-spacing:.4px;margin-bottom:12px}
+.rot{display:block;font:900 12px/1 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;margin:16px 0 8px;color:#0c2055}
+.fato{display:flex;gap:10px;padding:10px 0;border-top:1px solid #e8dfc8}
+.fato:first-of-type{border-top:0}
+.fato i{flex:0 0 8px;height:8px;border-radius:50%;background:var(--ouro);margin-top:9px}
+.fato p{margin:0;font:400 17.5px/1.55 Lora,Georgia,serif}
+.fato b{display:block;font:700 13.5px/1.3 system-ui,sans-serif;color:#962030;margin-top:4px}
+.sem{font:italic 400 16px/1.5 Lora,Georgia,serif;color:#6b6457}
+.ore{border-left:4px solid var(--ouro);background:#fff3d6;border-radius:0 10px 10px 0;padding:12px 14px;font:600 18px/1.5 Lora,Georgia,serif;color:#0c2055}
+.ore b{display:block;font:700 13px/1.3 system-ui,sans-serif;color:#8a5a00;margin-top:6px}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav button{flex:1;height:46px;border-radius:11px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;background:transparent;border:1.5px solid rgba(233,181,76,.6);color:var(--ouro2)}
+.nav .volta{background:linear-gradient(180deg,#F3C969,#d39a32);border:0;color:#0A1729}
+.dia{margin-top:22px}
+.dia h3{font:800 20px/1.2 'Playfair Display',Georgia,serif;margin:0 0 10px}
+.faixa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.faixa button{text-align:left;background:var(--az2);border:1px solid rgba(160,185,215,.2);border-left:4px solid rgba(233,181,76,.5);border-radius:10px;padding:10px 12px;color:var(--txt);cursor:pointer;font-family:inherit}
+.faixa button.on{border-left-color:var(--ouro);background:#1a3256}
+.faixa button.vazio{opacity:.6}
+.faixa b{display:block;font:700 15px/1.2 'Playfair Display',Georgia,serif}
+.faixa span{font-size:12.5px;color:var(--ouro2)}
+.nota{font-size:13.5px;line-height:1.5;color:var(--sub);margin-top:18px}
+@media(min-width:700px){.cartao{padding:26px 30px 20px}}
+</style>
+</head>
+<body>
+<div class="topo"><button class="voltar" id="btn-voltar">← Voltar</button></div>
+<main>
+  <h1>Relógio das <em>Horas Bíblicas</em></h1>
+  <p class="intro">O que a Bíblia registra na hora em que você está agora.</p>
+  <div class="mostrador">
+    <svg viewBox="0 0 200 200" id="dial" aria-hidden="true"></svg>
+    <div class="centro"><div class="hr" id="hr">--:--</div><div class="nm" id="nm"></div><div class="sb" id="sb"></div></div>
+  </div>
+  <div style="text-align:center"><span class="agora" id="selo">AGORA</span></div>
+  <div class="cartao" id="cartao"></div>
+  <div class="nav" id="nav"><button id="ant">← Hora anterior</button><button id="prox">Próxima hora →</button></div>
+  <section class="dia"><h3>O dia inteiro</h3><div class="faixa" id="faixa"></div></section>
+  <p class="nota">As horas são aproximadas. Os judeus contavam as 12 horas do dia a partir do nascer do sol (Jo 11:9), por isso a hora terceira fica perto das 9h, a sexta perto do meio-dia e a nona perto das 15h. A noite era dividida em quatro vigílias (Mc 13:35). O relógio usa a hora do seu aparelho.</p>
+</main>
+<script>
+(function(){
+  var HORAS=[], POR={}, ver=null; // ver = índice do período mostrado; null = acompanhar a hora atual
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function agoraIdx(){return POR[new Date().getHours()];}
+  function faixaHoras(p){var a=p.h[0],b=p.h[p.h.length-1];return a===b?pad(a)+'h':pad(a)+'h às '+pad((b+1)%24)+'h';}
+  function pad(n){return (n<10?'0':'')+n;}
+
+  function dial(idx){
+    var s='', R=92, cx=100, cy=100, h=new Date().getHours(), m=new Date().getMinutes();
+    var on=HORAS[idx]?HORAS[idx].h:[];
+    for(var i=0;i<24;i++){
+      var a0=(i/24)*2*Math.PI-Math.PI/2, a1=((i+1)/24)*2*Math.PI-Math.PI/2;
+      var x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1);
+      var r2=R-12, x2=cx+r2*Math.cos(a1), y2=cy+r2*Math.sin(a1), x3=cx+r2*Math.cos(a0), y3=cy+r2*Math.sin(a0);
+      var dia=i>=6&&i<18, sel=on.indexOf(i)>=0;
+      var cor=sel?'#E9B54C':(dia?'#2a4a78':'#16294a');
+      s+='<path d="M'+x0+' '+y0+' A'+R+' '+R+' 0 0 1 '+x1+' '+y1+' L'+x2+' '+y2+' A'+r2+' '+r2+' 0 0 0 '+x3+' '+y3+'Z" fill="'+cor+'" stroke="#0A1729" stroke-width="1"/>';
+      if(i%3===0){var am=(i/24)*2*Math.PI-Math.PI/2, rt=R+0.5-24; s+='<text x="'+(cx+rt*Math.cos(am))+'" y="'+(cy+rt*Math.sin(am)+3)+'" fill="#A9B6C6" font-size="8" text-anchor="middle" font-family="system-ui">'+i+'</text>';}
+    }
+    var ap=((h+m/60)/24)*2*Math.PI-Math.PI/2;
+    s+='<circle cx="'+(cx+(R-6)*Math.cos(ap))+'" cy="'+(cy+(R-6)*Math.sin(ap))+'" r="4.5" fill="#fff" stroke="#0A1729" stroke-width="1.5"/>';
+    document.getElementById('dial').innerHTML=s;
+  }
+
+  function mostra(){
+    var atual=agoraIdx(), idx=(ver===null?atual:ver), p=HORAS[idx]; if(!p) return;
+    var d=new Date();
+    document.getElementById('hr').textContent=ver===null?pad(d.getHours())+':'+pad(d.getMinutes()):faixaHoras(p).split(' ')[0];
+    document.getElementById('nm').textContent=p.nome;
+    document.getElementById('sb').textContent=p.sub;
+    document.getElementById('selo').textContent=idx===atual?'AGORA':'OUTRA HORA';
+    dial(idx);
+    var f=p.fatos.length?p.fatos.map(function(x){return '<div class="fato"><i></i><p>'+esc(x.t)+'<b>'+esc(x.r)+'</b></p></div>';}).join('')
+      :'<p class="sem">A Bíblia não registra um fato marcado para esta hora. Use este momento para orar com a Palavra.</p>';
+    document.getElementById('cartao').innerHTML='<h2>'+esc(p.nome)+'</h2><div class="quando">'+faixaHoras(p)+' · '+esc(p.sub)+'</div>'+
+      '<span class="rot">Nesta hora, na Bíblia</span>'+f+
+      '<span class="rot">Ore com esta palavra</span><div class="ore">'+esc(p.ore.t)+'<b>'+esc(p.ore.r)+'</b></div>';
+    var bt=document.querySelectorAll('#faixa button');
+    for(var i=0;i<bt.length;i++) bt[i].classList.toggle('on',+bt[i].getAttribute('data-i')===idx);
+    var nav=document.getElementById('nav');
+    if(ver!==null&&ver!==atual){ if(!document.getElementById('volta')){var b=document.createElement('button');b.id='volta';b.className='volta';b.textContent='Voltar para agora';b.onclick=function(){ver=null;mostra();};nav.appendChild(b);} }
+    else { var v=document.getElementById('volta'); if(v) v.remove(); }
+  }
+
+  function ordemDoDia(){ // começa na quarta vigília (madrugada) e segue o relógio
+    return HORAS.map(function(p,i){return i;}).sort(function(a,b){return ((HORAS[a].h[0]+21)%24)-((HORAS[b].h[0]+21)%24);});
+  }
+
+  fetch('horas.json').then(function(r){return r.json();}).then(function(j){
+    HORAS=j; HORAS.forEach(function(p,i){p.h.forEach(function(h){POR[h]=i;});});
+    var ord=ordemDoDia();
+    document.getElementById('faixa').innerHTML=ord.map(function(i){var p=HORAS[i];
+      return '<button data-i="'+i+'" class="'+(p.fatos.length?'':'vazio')+'"><b>'+esc(p.nome)+'</b><span>'+faixaHoras(p)+'</span></button>';}).join('');
+    document.getElementById('faixa').onclick=function(e){var b=e.target.closest('button');if(!b)return;ver=+b.getAttribute('data-i');mostra();window.scrollTo({top:0,behavior:'smooth'});};
+    function passo(n){var o=ordemDoDia(),cur=(ver===null?agoraIdx():ver),k=o.indexOf(cur);ver=o[(k+n+o.length)%o.length];mostra();}
+    document.getElementById('ant').onclick=function(){passo(-1);};
+    document.getElementById('prox').onclick=function(){passo(1);};
+    mostra(); setInterval(function(){if(ver===null)mostra();else dial(ver);},30000);
+  }).catch(function(){document.getElementById('cartao').innerHTML='<p class="sem">Não deu para carregar agora. Tente de novo.</p>';});
+
+  document.getElementById('btn-voltar').onclick=function(){if(history.length>1)history.back(); else location.href='/';};
+})();
+</script>
+</body>
+</html>

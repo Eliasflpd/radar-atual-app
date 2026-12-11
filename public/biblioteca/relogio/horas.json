@@ -1,0 +1,78 @@
+[
+ {"h":[3,4,5],"nome":"Quarta vigília","sub":"De madrugada, ainda escuro","fatos":[
+  {"t":"Jesus anda sobre o mar e vai ao encontro dos discípulos no barco.","r":"Mt 14:25"},
+  {"t":"Jesus sai para um lugar deserto e ora, antes de o dia clarear.","r":"Mc 1:35"},
+  {"t":"Na vigília da manhã, o Senhor olha para o exército do Egito e o confunde.","r":"Êx 14:24"},
+  {"t":"Maria Madalena vai ao sepulcro e encontra a pedra removida.","r":"Jo 20:1"}],
+  "ore":{"t":"Ó Deus, tu és o meu Deus; de madrugada te buscarei.","r":"Sl 63:1"}},
+ {"h":[6],"nome":"Amanhecer","sub":"O dia começa ao nascer do sol","fatos":[
+  {"t":"As mulheres chegam ao sepulcro ao nascer do sol, no primeiro dia da semana.","r":"Mc 16:2"},
+  {"t":"Jesus é levado de Caifás ao pretório. Era de manhã cedo.","r":"Jo 18:28"},
+  {"t":"O povo recolhe o maná, manhã após manhã.","r":"Êx 16:21"}],
+  "ore":{"t":"As misericórdias do Senhor se renovam cada manhã.","r":"Lm 3:22-23"}},
+ {"h":[7],"nome":"Hora primeira","sub":"Primeira hora do dia","fatos":[
+  {"t":"O dono da vinha sai de madrugada para contratar trabalhadores.","r":"Mt 20:1"},
+  {"t":"Ao romper da manhã, Jesus ressuscitado aparece na praia aos discípulos.","r":"Jo 21:4"}],
+  "ore":{"t":"Pela manhã ouvirás a minha voz; pela manhã apresentarei a ti a minha oração.","r":"Sl 5:3"}},
+ {"h":[8],"nome":"Hora segunda","sub":"Manhã","fatos":[],
+  "ore":{"t":"Faze-me ouvir pela manhã a tua benignidade, pois em ti confio.","r":"Sl 143:8"}},
+ {"h":[9],"nome":"Hora terceira","sub":"Hora do sacrifício da manhã","fatos":[
+  {"t":"Jesus é crucificado.","r":"Mc 15:25"},
+  {"t":"Pentecostes: Pedro explica que os discípulos não estão bêbados, pois é a hora terceira.","r":"At 2:15"},
+  {"t":"O dono da vinha contrata mais trabalhadores que estavam ociosos na praça.","r":"Mt 20:3"},
+  {"t":"Um cordeiro era oferecido pela manhã no altar, todos os dias.","r":"Êx 29:39"}],
+  "ore":{"t":"Enche-nos de manhã da tua benignidade, para que nos regozijemos todos os nossos dias.","r":"Sl 90:14"}},
+ {"h":[10],"nome":"Hora quarta","sub":"Meio da manhã","fatos":[],
+  "ore":{"t":"Ensina-nos a contar os nossos dias, de tal maneira que alcancemos coração sábio.","r":"Sl 90:12"}},
+ {"h":[11],"nome":"Hora quinta","sub":"Perto do meio-dia","fatos":[],
+  "ore":{"t":"Andai com prudência, remindo o tempo, porquanto os dias são maus.","r":"Ef 5:15-16"}},
+ {"h":[12],"nome":"Hora sexta","sub":"Meio-dia","fatos":[
+  {"t":"Jesus, cansado, senta junto ao poço e pede água à mulher samaritana.","r":"Jo 4:6-7"},
+  {"t":"Pilatos apresenta Jesus: Eis aqui o vosso Rei.","r":"Jo 19:14"},
+  {"t":"Trevas cobrem toda a terra enquanto Jesus está na cruz.","r":"Mc 15:33"},
+  {"t":"Pedro sobe ao terraço para orar e recebe a visão do lençol.","r":"At 10:9"},
+  {"t":"Perto do meio-dia, uma luz do céu cerca Saulo no caminho de Damasco.","r":"At 22:6"}],
+  "ore":{"t":"À tarde, pela manhã e ao meio-dia orarei e clamarei, e ele ouvirá a minha voz.","r":"Sl 55:17"}},
+ {"h":[13],"nome":"Hora sétima","sub":"Começo da tarde","fatos":[
+  {"t":"Nesta hora, a febre deixa o filho do oficial, quando Jesus diz: Teu filho vive.","r":"Jo 4:52-53"}],
+  "ore":{"t":"Ele enviou a sua palavra, e os sarou.","r":"Sl 107:20"}},
+ {"h":[14],"nome":"Hora oitava","sub":"Tarde","fatos":[
+  {"t":"As trevas continuam sobre a terra, e o sol escurece, enquanto Jesus está na cruz.","r":"Lc 23:44-45"}],
+  "ore":{"t":"Ainda que eu ande pelo vale da sombra da morte, não temerei mal algum.","r":"Sl 23:4"}},
+ {"h":[15],"nome":"Hora nona","sub":"Hora da oração da tarde","fatos":[
+  {"t":"Jesus clama: Eloí, Eloí, lamá sabactâni? e pouco depois entrega o espírito.","r":"Mc 15:34-37"},
+  {"t":"Pedro e João sobem ao templo para orar e curam o coxo da porta Formosa.","r":"At 3:1-7"},
+  {"t":"Um anjo aparece a Cornélio enquanto ele ora.","r":"At 10:3, 30"}],
+  "ore":{"t":"Suba a minha oração perante a tua face como incenso, e o levantar das minhas mãos como o sacrifício da tarde.","r":"Sl 141:2"}},
+ {"h":[16],"nome":"Hora décima","sub":"Fim da tarde","fatos":[
+  {"t":"André e o outro discípulo vão ver onde Jesus mora e ficam com ele aquele dia.","r":"Jo 1:39-40"}],
+  "ore":{"t":"Vinde e vede.","r":"Jo 1:39"}},
+ {"h":[17],"nome":"Hora undécima","sub":"A última hora de trabalho","fatos":[
+  {"t":"O dono da vinha chama os últimos trabalhadores, e eles recebem o mesmo salário dos primeiros.","r":"Mt 20:6-9"}],
+  "ore":{"t":"Assim, os derradeiros serão primeiros, e os primeiros, derradeiros.","r":"Mt 20:16"}},
+ {"h":[18],"nome":"Pôr do sol","sub":"Para os judeus, aqui começa o novo dia","fatos":[
+  {"t":"Ao pôr do sol, trazem a Jesus todos os enfermos, e ele cura muitos.","r":"Mc 1:32-34"},
+  {"t":"Os discípulos de Emaús pedem: Fica conosco, porque é tarde.","r":"Lc 24:29"},
+  {"t":"O dia de descanso era guardado de uma tarde à outra tarde.","r":"Lv 23:32"}],
+  "ore":{"t":"Não se ponha o sol sobre a vossa ira.","r":"Ef 4:26"}},
+ {"h":[19,20],"nome":"Primeira vigília","sub":"À tarde, início da noite","fatos":[
+  {"t":"Chegada a tarde, Jesus se assenta à mesa com os doze e institui a Ceia.","r":"Mt 26:20, 26-28"},
+  {"t":"Na tarde da ressurreição, Jesus aparece no meio dos discípulos de portas fechadas.","r":"Jo 20:19"},
+  {"t":"O cordeiro da Páscoa era sacrificado à tarde.","r":"Êx 12:6"}],
+  "ore":{"t":"Em paz também me deitarei e dormirei, porque só tu, Senhor, me fazes habitar em segurança.","r":"Sl 4:8"}},
+ {"h":[21,22,23],"nome":"Segunda vigília","sub":"Noite","fatos":[
+  {"t":"Jesus ora no Getsêmani e encontra os discípulos dormindo: Nem uma hora pudestes vigiar comigo?","r":"Mt 26:36-40"},
+  {"t":"Jesus passa a noite inteira orando antes de escolher os doze.","r":"Lc 6:12-13"},
+  {"t":"Nicodemos vai a Jesus de noite.","r":"Jo 3:1-2"}],
+  "ore":{"t":"Vigiai e orai, para que não entreis em tentação.","r":"Mt 26:41"}},
+ {"h":[0],"nome":"Meia-noite","sub":"O meio da noite","fatos":[
+  {"t":"Paulo e Silas, presos, oram e cantam hinos. A terra treme e as portas se abrem.","r":"At 16:25-26"},
+  {"t":"À meia-noite, ouve-se o clamor: Aí vem o noivo!","r":"Mt 25:6"},
+  {"t":"À meia-noite, o Senhor fere os primogênitos do Egito, e Israel sai livre.","r":"Êx 12:29-31"},
+  {"t":"Paulo prega em Trôade até a meia-noite.","r":"At 20:7"}],
+  "ore":{"t":"À meia-noite me levantarei para te louvar.","r":"Sl 119:62"}},
+ {"h":[1,2],"nome":"Terceira vigília","sub":"Ao cantar do galo","fatos":[
+  {"t":"Pedro nega Jesus pela terceira vez, e o galo canta. Ele chora amargamente.","r":"Mc 14:72"},
+  {"t":"Jesus avisa: vigiai, pois não sabeis se o Senhor virá à tarde, à meia-noite, ao cantar do galo ou pela manhã.","r":"Mc 13:35"}],
+  "ore":{"t":"Os que esperam no Senhor renovarão as suas forças.","r":"Is 40:31"}}
+]
