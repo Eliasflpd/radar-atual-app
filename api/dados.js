@@ -625,7 +625,9 @@ const HANDLERS = {
   fontes: require('./_lib/fontes.js'),
   // BROW STUDIO (10/11/2026): cadastro de clientes do app de sobrancelhas (não é do RADAR; tabelas brow_*).
   // Ver api/_lib/brow-studio.js.
-  brow: require('./_lib/brow-studio.js')
+  brow: require('./_lib/brow-studio.js'),
+  // PERGUNTA SEM VERGONHA (11/12/2026): dúvidas anônimas que o pastor responde. Ver api/_lib/perguntas.js.
+  perguntas: require('./_lib/perguntas.js')
 };
 
 module.exports = async (req, res) => {

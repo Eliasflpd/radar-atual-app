@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1729">
+<title>Pergunta sem Vergonha — RADAR ATUAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+/* PERGUNTA SEM VERGONHA (11/12/2026). Pergunta anônima, resposta do pastor pública. Servidor: api/_lib/perguntas.js.
+   Nada que identifique a pessoa sai deste aparelho: nem nome, nem telefone. */
+:root{--az:#0A1729;--az2:#11233B;--ouro:#E9B54C;--ouro2:#F3C969;--txt:#F1F4F8;--sub:#A9B6C6;--papel:#fbf7ee;--tinta:#1c2230}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:radial-gradient(120% 50% at 50% 0%,#14294a 0%,var(--az) 60%) fixed,var(--az);min-height:100vh}
+.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 4px}
+.voltar{background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);border-radius:10px;height:40px;padding:0 14px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
+h1{font:800 30px/1.15 'Playfair Display',Georgia,serif;margin:14px 0 6px}
+h1 em{color:var(--ouro);font-style:italic}
+.intro{font:400 17px/1.55 Lora,Georgia,serif;color:var(--sub);margin:0 0 14px}
+.traco{width:48px;height:4px;border-radius:3px;background:var(--ouro);margin:0 0 16px}
+.abas{display:flex;gap:8px;margin:0 0 16px}
+.abas button{flex:1;height:44px;border-radius:11px;border:1.5px solid rgba(233,181,76,.5);background:transparent;color:var(--ouro2);font:700 15px/1 system-ui,sans-serif;cursor:pointer}
+.abas button.on{background:linear-gradient(180deg,#F3C969,#d39a32);color:#0A1729;border-color:transparent}
+.tela{display:none}.tela.on{display:block}
+.caixa{background:var(--az2);border:1px solid rgba(160,185,215,.2);border-radius:14px;padding:16px}
+textarea{width:100%;min-height:150px;border-radius:10px;border:1px solid rgba(160,185,215,.35);background:#0d1c31;color:var(--txt);padding:12px;font:400 17px/1.5 Lora,Georgia,serif;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--ouro);outline-offset:1px}
+.conta{font-size:13px;color:var(--sub);text-align:right;margin:6px 0 10px}
+.enviar{width:100%;height:50px;border:0;border-radius:12px;background:linear-gradient(180deg,#F3C969,#d39a32);color:#0A1729;font:800 16px/1 system-ui,sans-serif;cursor:pointer}
+.enviar:disabled{opacity:.55}
+.garantia{font-size:14px;line-height:1.5;color:var(--sub);margin:12px 2px 0}
+.garantia b{color:var(--ouro2)}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:15px;display:none}
+.msg.ok{display:block;background:rgba(80,180,120,.15);border:1px solid rgba(80,180,120,.5)}
+.msg.er{display:block;background:rgba(220,80,80,.15);border:1px solid rgba(220,80,80,.5)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.busca{width:100%;height:44px;border-radius:10px;border:1px solid rgba(160,185,215,.35);background:#0d1c31;color:var(--txt);padding:0 12px;font-size:16px;margin:0 0 12px}
+.it{background:var(--papel);color:var(--tinta);border-radius:14px;padding:16px 16px 14px;margin:0 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.it .q{font:italic 400 17px/1.5 Lora,Georgia,serif;color:#5b5446;background:#efe8d6;border-radius:10px;padding:10px 12px}
+.it .rot{display:block;font:900 12px/1 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;margin:14px 0 8px;color:#0c2055}
+.it .r{font:400 17.5px/1.65 Lora,Georgia,serif;white-space:pre-wrap}
+.it .v{display:inline-block;margin-top:10px;color:#962030;font-weight:700;text-decoration:none}
+.it .dt{font-size:12.5px;color:#8a7f66;margin-top:10px}
+.vazio{color:var(--sub);font:italic 400 16px/1.5 Lora,Georgia,serif;text-align:center;padding:24px 8px}
+/* área do pastor */
+.pastor{margin-top:26px;border-top:1px dashed rgba(233,181,76,.4);padding-top:16px}
+.pastor h2{font:800 22px/1.2 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--ouro2)}
+.pq{background:var(--az2);border:1px solid rgba(160,185,215,.2);border-left:4px solid var(--ouro);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.pq.feita{border-left-color:#4caf7a;opacity:.85}
+.pq .q{font:italic 400 16px/1.5 Lora,Georgia,serif;margin-bottom:8px}
+.pq textarea{min-height:110px;font-size:16px}
+.pq input{width:100%;height:40px;border-radius:9px;border:1px solid rgba(160,185,215,.35);background:#0d1c31;color:var(--txt);padding:0 10px;font-size:15px;margin-top:8px}
+.pq label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin-top:8px}
+.pq .acoes{display:flex;gap:8px;margin-top:10px}
+.pq .acoes button{flex:1;height:42px;border-radius:10px;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.pq .salvar{border:0;background:linear-gradient(180deg,#F3C969,#d39a32);color:#0A1729}
+.pq .apagar{flex:0 0 96px;background:transparent;border:1.5px solid rgba(220,80,80,.6);color:#f19a9a}
+.pq .dt{font-size:12px;color:var(--sub);margin-top:6px}
+@media(min-width:700px){.it{padding:20px 24px 16px}}
+</style>
+</head>
+<body>
+<div class="topo"><button class="voltar" id="btn-voltar">← Voltar</button></div>
+<main>
+  <h1>Pergunta <em>sem Vergonha</em></h1>
+  <div class="traco"></div>
+  <p class="intro">Aquela dúvida que você nunca teve coragem de fazer em voz alta. Pergunte aqui, sem nome. O pastor responde, e a resposta fica para todos lerem.</p>
+
+  <div class="abas">
+    <button id="aba-perguntar" class="on">Perguntar</button>
+    <button id="aba-respostas">Respostas</button>
+  </div>
+
+  <section id="tela-perguntar" class="tela on">
+    <div class="caixa">
+      <textarea id="txt" maxlength="1000" placeholder="Escreva sua pergunta. Pode ser sobre a Bíblia, fé, dúvidas, pecado, família, qualquer coisa."></textarea>
+      <input class="hp" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="conta"><span id="cont">0</span>/1000</div>
+      <button class="enviar" id="btn-enviar">Enviar sem meu nome</button>
+      <p class="garantia"><b>Ninguém sabe quem perguntou.</b> Não pedimos nome nem telefone, e o servidor não guarda de onde veio. Evite escrever nomes de outras pessoas na pergunta.</p>
+      <div class="msg" id="msg"></div>
+    </div>
+    <p class="garantia" style="margin-top:16px">“Se algum de vós tem falta de sabedoria, peça-a a Deus, que a todos dá liberalmente e o não lança em rosto.” Tiago 1:5</p>
+  </section>
+
+  <section id="tela-respostas" class="tela">
+    <input class="busca" id="busca" placeholder="Procurar nas respostas">
+    <div id="lista"><div class="vazio">Carregando…</div></div>
+  </section>
+
+  <section class="pastor" id="pastor" hidden>
+    <h2>Área do pastor</h2>
+    <p class="garantia">Só aparece neste aparelho porque ele tem a chave de administrador. Responda e a pergunta passa a aparecer em Respostas. Desmarque “Mostrar para todos” se quiser responder sem publicar.</p>
+    <div id="fila"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var API='/api/perguntas';
+  var ITENS=[];
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function dt(s){try{return new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return '';}}
+  function adm(){try{return localStorage.getItem('radar_adm')||'';}catch(e){return '';}}
+  function videoOk(v){return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v||'');}
+
+  // abas
+  function aba(qual){
+    ['perguntar','respostas'].forEach(function(n){
+      document.getElementById('aba-'+n).classList.toggle('on',n===qual);
+      document.getElementById('tela-'+n).classList.toggle('on',n===qual);
+    });
+    if(qual==='respostas') carregar();
+  }
+  document.getElementById('aba-perguntar').onclick=function(){aba('perguntar');};
+  document.getElementById('aba-respostas').onclick=function(){aba('respostas');};
+
+  // enviar
+  var txt=document.getElementById('txt'), msg=document.getElementById('msg'), btn=document.getElementById('btn-enviar');
+  txt.oninput=function(){document.getElementById('cont').textContent=txt.value.length;};
+  function aviso(t,ok){msg.className='msg '+(ok?'ok':'er');msg.textContent=t;}
+  btn.onclick=function(){
+    var t=txt.value.trim();
+    if(t.length<8){aviso('Escreva um pouco mais para o pastor entender a pergunta.',false);return;}
+    btn.disabled=true;btn.textContent='Enviando…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'enviar',texto:t,site:document.getElementById('site').value})})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(x){
+        if(x.ok&&x.j.ok){txt.value='';txt.oninput();aviso('Pergunta enviada. Quando o pastor responder, ela aparece em Respostas.',true);}
+        else aviso((x.j&&x.j.error)||'Não deu para enviar agora. Tente de novo.',false);
+      })
+      .catch(function(){aviso('Sem conexão. Tente de novo quando a internet voltar.',false);})
+      .then(function(){btn.disabled=false;btn.textContent='Enviar sem meu nome';});
+  };
+
+  // respostas públicas
+  function desenha(){
+    var q=(document.getElementById('busca').value||'').toLowerCase();
+    var l=ITENS.filter(function(x){return !q||(x.texto+' '+x.resposta).toLowerCase().indexOf(q)>=0;});
+    document.getElementById('lista').innerHTML=l.length?l.map(function(x){
+      return '<article class="it"><div class="q">'+esc(x.texto)+'</div><span class="rot">O pastor responde</span><div class="r">'+esc(x.resposta)+'</div>'+
+        (videoOk(x.video)?'<a class="v" href="'+esc(x.video)+'" target="_blank" rel="noopener">▶ Ver a resposta em vídeo</a>':'')+
+        '<div class="dt">'+dt(x.respondido_em)+'</div></article>';
+    }).join(''):'<div class="vazio">'+(ITENS.length?'Nada encontrado com essa palavra.':'Ainda não há respostas publicadas. Seja o primeiro a perguntar.')+'</div>';
+  }
+  var carregado=false;
+  function carregar(){
+    if(carregado) return;
+    fetch(API+'?acao=publicas').then(function(r){return r.json();}).then(function(j){ITENS=(j&&j.itens)||[];carregado=true;desenha();})
+      .catch(function(){document.getElementById('lista').innerHTML='<div class="vazio">Não deu para carregar agora.</div>';});
+  }
+  document.getElementById('busca').oninput=desenha;
+
+  // área do pastor: só com a chave de administrador deste aparelho
+  function pastor(){
+    var tk=adm(); if(!tk) return;
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'listar',token:tk})})
+      .then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(!j||!j.ok) return;
+        document.getElementById('pastor').hidden=false;
+        var f=document.getElementById('fila');
+        f.innerHTML=j.itens.length?j.itens.map(function(x){
+          return '<div class="pq'+(x.resposta?' feita':'')+'" data-id="'+x.id+'"><div class="q">'+esc(x.texto)+'</div>'+
+            '<textarea placeholder="Sua resposta">'+esc(x.resposta||'')+'</textarea>'+
+            '<input placeholder="Link do YouTube (opcional)" value="'+esc(x.video||'')+'">'+
+            '<label><input type="checkbox"'+(x.publica===false?'':' checked')+' style="width:auto;height:auto;margin:0"> Mostrar para todos</label>'+
+            '<div class="acoes"><button class="salvar">'+(x.resposta?'Atualizar':'Responder')+'</button><button class="apagar">Apagar</button></div>'+
+            '<div class="dt">Chegou em '+dt(x.criado_em)+(x.resposta?' · respondida':' · sem resposta')+'</div></div>';
+        }).join(''):'<div class="vazio">Nenhuma pergunta chegou ainda.</div>';
+      }).catch(function(){});
+  }
+  document.getElementById('fila').onclick=function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var card=b.closest('.pq'), id=card.getAttribute('data-id'), tk=adm();
+    if(b.classList.contains('apagar')){
+      if(!confirm('Apagar esta pergunta para sempre?')) return;
+      fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'apagar',id:id,token:tk})})
+        .then(function(r){if(r.ok){card.remove();carregado=false;}});
+      return;
+    }
+    var resp=card.querySelector('textarea').value.trim();
+    if(!resp){alert('Escreva a resposta antes.');return;}
+    b.disabled=true;b.textContent='Salvando…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'responder',id:id,token:tk,
+      resposta:resp,video:card.querySelector('input:not([type=checkbox])').value.trim(),publica:card.querySelector('input[type=checkbox]').checked})})
+      .then(function(r){b.disabled=false;b.textContent=r.ok?'Atualizar':'Tentar de novo';if(r.ok){card.classList.add('feita');carregado=false;}});
+  };
+  pastor();
+
+  document.getElementById('btn-voltar').onclick=function(){if(history.length>1)history.back(); else location.href='/';};
+  if(location.hash==='#respostas') aba('respostas');
+})();
+</script>
+</body>
+</html>
