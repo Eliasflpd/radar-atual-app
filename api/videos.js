@@ -82,13 +82,27 @@ module.exports = async (req, res) => {
       let b=req.body; if(typeof b==='string'){ try{ b=JSON.parse(b); }catch(e){ b={}; } }
       b=b||{};
 
+      // === PIN MESTRE DO APP (11/12/2026) ===
+      // POST {acao:'pin', pin} -> {ok}. O PIN é conferido AQUI, nunca no navegador
+      // (antes ficava escrito no app.js, à vista de qualquer um). Mora só na Vercel,
+      // em CURSO_PIN. Sem a variável, nenhum PIN abre nada (trava fechada).
+      if(b.acao==='pin'){
+        const PINM=process.env.CURSO_PIN;
+        const ok=!!PINM && (b.pin||'').toString().trim()===PINM;
+        res.json({ok}); return;
+      }
+
       // === CURSO DE TEOLOGIA (área trancada a senha) ===
       // POST {acao:'curso', senha, curso?} -> se a senha bater, devolve módulos+aulas com os links.
+      // 11/12/2026: senha e PIN vêm SÓ da Vercel (CURSO_SENHA / CURSO_PIN). Sem valor
+      // padrão no código: variável vazia = aquela porta fica fechada, nunca aberta.
       if(b.acao==='curso'){
-        const SENHA=process.env.CURSO_SENHA||'__sem_senha_configurada__';
-        const PIN=process.env.CURSO_PIN||'0607';
+        const SENHA=process.env.CURSO_SENHA;
+        const PIN=process.env.CURSO_PIN;
         const tent=(b.senha||'').toString().trim();
-        if(tent!==SENHA && tent!==PIN){ res.status(403).json({ok:false,erro:'senha'}); return; }
+        const okSenha=!!SENHA && tent===SENHA;
+        const okPin=!!PIN && tent===PIN;
+        if(!okSenha && !okPin){ res.status(403).json({ok:false,erro:'senha'}); return; }
         await c.query(`create table if not exists curso_aulas(
           id bigserial primary key, curso text not null default 'escatologia-ivan-santos',
           modulo_ordem int not null, modulo_nome text not null, aula_ordem int not null,

@@ -3,9 +3,12 @@ const { Client } = require('pg');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.status(200).json({ ok:true }); return; }
-  // segurança opcional: se ASAAS_WEBHOOK_TOKEN estiver setado, exige o header
+  // 11/12/2026: a senha do aviso é SEMPRE exigida. Antes era opcional: se a variável
+  // ASAAS_WEBHOOK_TOKEN sumisse, qualquer um mandava um "PIX confirmado" falso e se
+  // liberava 1 mês. Agora, sem a variável, o aviso é recusado (trava fechada).
+  // A mesma senha precisa estar no painel do Asaas, no campo "Token de autenticação" do webhook.
   const tk = process.env.ASAAS_WEBHOOK_TOKEN;
-  if (tk && req.headers['asaas-access-token'] !== tk) { res.status(401).json({ error:'token' }); return; }
+  if (!tk || req.headers['asaas-access-token'] !== tk) { res.status(401).json({ error:'token' }); return; }
 
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (_) { b = {}; } } b = b || {};
   const evento = b.event || '';

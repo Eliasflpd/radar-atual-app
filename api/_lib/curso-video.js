@@ -23,7 +23,10 @@ const FATIA = 16 * 1024 * 1024;
 let LISTA = { t: 0, ids: null };
 async function idsDoCurso() {
   if (LISTA.ids && Date.now() - LISTA.t < 10 * 60 * 1000) return LISTA.ids;
-  const pin = (typeof process !== 'undefined' && process.env && process.env.CURSO_PIN) || '0607';
+  // 11/12/2026: sem PIN padrão no código. Usa o PIN (ou a senha) da Vercel; sem nenhum dos dois, falha fechado.
+  const env = (typeof process !== 'undefined' && process.env) || {};
+  const pin = env.CURSO_PIN || env.CURSO_SENHA || '';
+  if (!pin) throw new Error('CURSO_PIN não configurado');
   const r = await fetch(ORIGEM + '/api/videos', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ acao: 'curso', senha: pin }),

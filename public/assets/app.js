@@ -3041,14 +3041,21 @@ function ebdProgTurma(turma){
   return {feitas,total};
 }
 
-// ══ PIN MESTRE (0607) — abre QUALQUER bloqueio do app ════════════
+// ══ PIN MESTRE — abre QUALQUER bloqueio do app ════════════
 // O Elias nem sempre está por perto; com o PIN ele destrava tudo (lições futuras,
 // 4º tri, configs). Fica guardado no aparelho até ele sair (basta digitar 1 vez).
+// 11/12/2026: o PIN NÃO mora mais aqui. Quem confere é o servidor (/api/videos,
+// acao 'pin'), contra a variável CURSO_PIN da Vercel.
 function pinMaster(){ try{ return localStorage.getItem('radar_pin_master')==='1'; }catch(_){ return false; } }
-function pedirPinMaster(aposOk){
+async function pedirPinMaster(aposOk){
   const p=prompt('🔒 Conteúdo bloqueado.\nDigite o PIN para abrir:');
-  if(p===null) return;
-  if(p.trim()==='0607'){ try{ localStorage.setItem('radar_pin_master','1'); }catch(_){ } if(typeof showToast==='function') showToast('🔓 Desbloqueado com PIN'); if(aposOk) aposOk(); }
+  if(p===null || !p.trim()) return;
+  let ok=false;
+  try{
+    const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'pin',pin:p.trim()})});
+    const d=await r.json(); ok=!!(d&&d.ok===true);
+  }catch(_){ if(typeof showToast==='function') showToast('Sem conexão. Tente de novo.'); return; }
+  if(ok){ try{ localStorage.setItem('radar_pin_master','1'); }catch(_){ } if(typeof showToast==='function') showToast('🔓 Desbloqueado com PIN'); if(aposOk) aposOk(); }
   else if(typeof showToast==='function') showToast('PIN incorreto');
 }
 
@@ -3793,7 +3800,8 @@ async function submitIgreja(){
     endereco:document.getElementById('igr-endereco').value.trim(),
     responsavel:document.getElementById('igr-responsavel').value.trim(),
     whatsapp:document.getElementById('igr-whatsapp').value.replace(/\D/g,''),
-    capa:_igrejaForm.capa, fotos:_igrejaForm.fotos, videos:_igrejaForm.videos, avisos:_igrejaForm.avisos
+    capa:_igrejaForm.capa, fotos:_igrejaForm.fotos, videos:_igrejaForm.videos, avisos:_igrejaForm.avisos,
+    token:_admToken()||undefined
   };
   try{
     var r=await fetch('/api/igrejas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
