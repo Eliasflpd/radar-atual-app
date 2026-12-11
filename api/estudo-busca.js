@@ -169,7 +169,7 @@ module.exports = async (req,res) => {
   // ===== KITTEL — fonte privada do Concílio (nunca vai pro navegador) =====
   if(q.fn==='kittel'){
     const ADMK=process.env.RADAR_ADMIN_TOKEN;
-    if(ADMK && q.token!==ADMK){ res.status(403).json({ok:false,err:'token'}); return; }
+    if(!ADMK || q.token!==ADMK){ res.status(403).json({ok:false,err:'token'}); return; }
     const semAcento=(s)=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
       .replace(/[\u00f5\u00f4\u014d]/g,'o').replace(/[\u00ea\u0113\u1e17]/g,'e')
       .replace(/[\u00e1\u00e0\u00e2\u0101]/g,'a').replace(/[\u00ed\u00ec\u00ee\u012b]/g,'i')
@@ -208,7 +208,7 @@ module.exports = async (req,res) => {
   //   ?fn=avaliacao&acao=listar&user=..&token=..             -> tudo que ele já avaliou
   if(q.fn==='avaliacao'){
     const ADMA=process.env.RADAR_ADMIN_TOKEN;
-    if(ADMA && q.token!==ADMA){ res.status(403).json({ok:false,err:'token'}); return; }
+    if(!ADMA || q.token!==ADMA){ res.status(403).json({ok:false,err:'token'}); return; }
 
     const acao=(q.acao||'ler').toString().trim().toLowerCase();
     // O whatsapp é gravado SÓ COM DÍGITOS em radar_cadastros (índice uq_cad_whats usa
