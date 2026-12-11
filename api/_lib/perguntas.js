@@ -4,7 +4,7 @@
 // de respondida. Entra no /api/dados porque precisa de pg e nenhuma função nova cabe no plano Hobby.
 //
 // Público:  POST {acao:'enviar', texto}            -> grava anônimo
-//           GET  ?acao=publicas                    -> lista só as respondidas
+//           GET  &acao=publicas (chamado como /api/dados?fn=perguntas)                    -> lista só as respondidas
 // Pastor:   POST {acao:'listar'|'responder'|'apagar', token, ...}
 //           token = RADAR_ADMIN_TOKEN, conferido de forma fechada (sem token configurado, ninguém entra).
 const { Client } = require('pg');

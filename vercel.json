@@ -71,10 +71,6 @@
       "destination": "/api/dados?fn=igrejas"
     },
     {
-      "source": "/api/perguntas",
-      "destination": "/api/dados?fn=perguntas"
-    },
-    {
       "source": "/api/acesso",
       "destination": "/api/dados?fn=acesso"
     },

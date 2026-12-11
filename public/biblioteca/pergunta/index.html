@@ -100,7 +100,7 @@ textarea:focus,input:focus{outline:2px solid var(--ouro);outline-offset:1px}
 </main>
 <script>
 (function(){
-  var API='/api/perguntas';
+  var API='/api/dados?fn=perguntas';
   var ITENS=[];
   function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function dt(s){try{return new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return '';}}
@@ -149,7 +149,7 @@ textarea:focus,input:focus{outline:2px solid var(--ouro);outline-offset:1px}
   var carregado=false;
   function carregar(){
     if(carregado) return;
-    fetch(API+'?acao=publicas').then(function(r){return r.json();}).then(function(j){ITENS=(j&&j.itens)||[];carregado=true;desenha();})
+    fetch(API+'&acao=publicas').then(function(r){return r.json();}).then(function(j){ITENS=(j&&j.itens)||[];carregado=true;desenha();})
       .catch(function(){document.getElementById('lista').innerHTML='<div class="vazio">Não deu para carregar agora.</div>';});
   }
   document.getElementById('busca').oninput=desenha;
