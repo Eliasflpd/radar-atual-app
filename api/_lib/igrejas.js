@@ -58,6 +58,11 @@ module.exports = async (req, res) => {
       const videos = JSON.stringify(Array.isArray(b.videos) ? b.videos.slice(0, 10) : []);
       const avisos = JSON.stringify(Array.isArray(b.avisos) ? b.avisos.slice(0, 30) : []);
 
+      // 11/12/2026: qualquer pessoa ainda pode DIVULGAR uma igreja nova (é a tela pública),
+      // mas EDITAR uma igreja que já existe exige a senha de admin. Antes, qualquer um
+      // mudava nome, fotos e WhatsApp de qualquer igreja só sabendo o número dela.
+      const ehAdmin = !!ADM && (b.token || '') === ADM;
+      if (id && !ehAdmin) { res.status(401).json({ error: 'não autorizado' }); return; }
       if (id) {
         await c.query(
           `update radar_igrejas set nome_igreja=$1,endereco=$2,cidade=$3,responsavel=$4,whatsapp=$5,capa=$6,fotos=$7,videos=$8,avisos=$9 where id=$10`,
@@ -71,10 +76,12 @@ module.exports = async (req, res) => {
         [nome, endereco, cidade, responsavel, whatsapp, capa, fotos, videos, avisos]
       );
       const novoId = r.rows[0].id;
-      // Confirmação no WhatsApp do responsável (via Fonnte)
+      // Confirmação no WhatsApp do responsável (via Fonnte).
+      // 11/12/2026: só sai quando quem cadastra é o admin. Antes, qualquer pessoa
+      // fazia o RADAR mandar WhatsApp para qualquer número, gastando a conta Fonnte.
       let avisado = false;
       const FT = process.env.FONNTE_TOKEN;
-      if (FT && whatsapp) {
+      if (FT && whatsapp && ehAdmin) {
         let alvo = String(whatsapp).replace(/\D/g, ''); if (!alvo.startsWith('55') && pareceBrasil(alvo)) alvo = '55' + alvo;
         const primeiro = (responsavel || '').split(/\s+/)[0] || 'Pastor';
         const msg = 'Ola ' + primeiro + '! ⛪ A igreja *' + nome + '* foi cadastrada no *RADAR* e ja aparece pra galera divulgar.'
