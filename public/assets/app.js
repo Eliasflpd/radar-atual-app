@@ -2059,7 +2059,7 @@ function abrirMod(id){
   if(id==='raiox'){
     if(typeof abrirRaiox==='function'){ abrirRaiox(); return; }
     if(window._raioxCarregando) return; window._raioxCarregando=true;
-    var srx=document.createElement('script'); srx.src='/assets/raiox.js?v=373';
+    var srx=document.createElement('script'); srx.src='/assets/raiox.js?v=406';
     srx.onload=function(){ abrirRaiox(); };
     srx.onerror=function(){ alert('Não consegui abrir o Raio-X agora. Verifique a internet.'); voltarHome(); };
     document.head.appendChild(srx); return;
@@ -2067,7 +2067,7 @@ function abrirMod(id){
   if(id==='ouvinte'){
     if(typeof abrirOuvinte==='function'){ abrirOuvinte(); return; }
     if(window._ouvinteCarregando) return; window._ouvinteCarregando=true;
-    var sov=document.createElement('script'); sov.src='/assets/ouvinte.js?v=373';
+    var sov=document.createElement('script'); sov.src='/assets/ouvinte.js?v=406';
     sov.onload=function(){ abrirOuvinte(); };
     sov.onerror=function(){ alert('Não consegui abrir o Ouvinte agora. Verifique a internet.'); voltarHome(); };
     document.head.appendChild(sov); return;
