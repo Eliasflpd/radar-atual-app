@@ -6,16 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dicas de IA — RADAR</title>
 <style>
-  /* 12/12/2026 — TELA FIXA: nada rola. A lista mostra quantas dicas couberem na tela (com ‹ › e "1 de N");
-     cada dica abre em telas: resumo, um passo por tela, e cuidado + link do vídeo. Conteúdo igual ao de antes. */
+  /* 12/12/2026 — TELA FIXA: nada rola.
+     Lista: mostra quantas dicas couberem (‹ › e "1 de N").
+     Detalhe: um cartão do tamanho do conteúdo (resumo, passos numerados, cuidado e link). Só divide em páginas
+     se não couber na altura disponível, medido no próprio aparelho. */
   :root{--branco:#fff;--texto:#1c2230;--navy:#0f3d5c;--teal:#0f6d78;--dourado:#a9791c;--vinho:#8a1c1c;--verde:#1a8a4a}
   *{box-sizing:border-box;-webkit-text-size-adjust:100%}
   html{font-size:17px}
   html,body{height:100%;margin:0;overflow:hidden}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:820px;margin:0 auto;width:100%;background:#f6f8fb;color:var(--texto);font-family:'Segoe UI',system-ui,Arial,sans-serif;line-height:1.45;padding:10px 13px calc(14px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
-  .topo{display:flex;gap:6px;flex-shrink:0;align-items:center}
-  .voltar{display:inline-block;background:#1c2230;color:#fff;border:none;border-radius:999px;min-height:40px;padding:8px 14px;font-size:.84rem;font-weight:700;font-family:inherit;cursor:pointer}
+  .topo{display:flex;flex-wrap:nowrap;gap:6px;flex-shrink:0;align-items:center}
+  .voltar{display:inline-block;flex:0 0 auto;background:#1c2230;color:#fff;border:none;border-radius:999px;min-height:40px;padding:8px 14px;font-size:.84rem;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
   .voltar.inicio{background:#0f3d5c}
+  .voltar[hidden]{display:none}
   main{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   .view{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   .view[hidden]{display:none}
@@ -40,26 +43,26 @@
   .st.citado{background:#fff1d6;color:#8a5a00}
   .vazio{text-align:center;color:#9aa1ad;padding:26px 0;display:none}
   .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;flex-shrink:0;margin-top:8px}
+  .pager.inv{visibility:hidden}
   .pager[hidden]{display:none}
   .pager button{min-width:58px;height:44px;border-radius:12px;background:#fff;border:1px solid #cfd6df;color:var(--navy);font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;padding:0 12px;font-family:inherit}
-  .pager button.txt-b{font-size:.9rem;font-weight:800}
   .pager button:disabled{opacity:.35;cursor:default}
   .contagem{font-size:.9rem;font-weight:700;color:#5b6270;text-align:center}
   .rodape{text-align:center;color:#9aa1ad;font-size:.76rem;margin-top:6px;flex-shrink:0}
   .aviso-btn{display:block;width:100%;min-height:44px;margin-top:8px;background:#fff;border:1px solid #f0c9c9;border-left:5px solid var(--vinho);border-radius:12px;color:var(--vinho);font-weight:800;font-family:inherit;font-size:.9rem;cursor:pointer;padding:8px 12px;flex-shrink:0;text-align:left}
-  /* detalhe: uma tela por vez */
-  .det-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;flex-shrink:0}
-  .det-cont{font-size:.9rem;font-weight:700;color:#5b6270}
-  .det{flex:1 1 0;min-height:0;background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:22px 20px;box-shadow:0 4px 16px rgba(15,61,92,.08);overflow:hidden;display:flex;flex-direction:column;gap:14px}
+  /* detalhe */
+  .det-area{flex:1 1 0;min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column;padding-top:4px}
+  .det-card{background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(15,61,92,.08);display:flex;flex-direction:column;gap:14px;flex:0 0 auto}
+  .det-medida{position:absolute;top:4px;left:0;right:0;visibility:hidden;pointer-events:none}
   .det-head{display:flex;gap:14px;align-items:center}
-  .det-head .ic{width:64px;height:64px;flex:0 0 auto;border-radius:18px;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center;font-size:32px}
-  .det-tit{font-family:Georgia,serif;font-weight:800;font-size:1.35rem;color:var(--navy);line-height:1.25}
-  .det-res{font-size:1.12rem;color:#3a4250;margin:0}
-  .det-info{font-size:.92rem;color:#7a8190;margin:0}
-  .pass-n{font-size:.9rem;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
-  .pass-t{font-size:1.3rem;line-height:1.5;color:var(--texto)}
+  .det-head .ic{width:60px;height:60px;flex:0 0 auto;border-radius:18px;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center;font-size:30px}
+  .det-tit{font-family:Georgia,serif;font-weight:800;font-size:1.3rem;color:var(--navy);line-height:1.25;margin-bottom:4px}
+  .det-res{font-size:1.05rem;color:#3a4250;margin:0}
+  .passo{display:flex;gap:12px;align-items:flex-start}
+  .passo .num{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .pass-t{font-size:1.1rem;line-height:1.5;color:var(--texto);padding-top:4px}
   .pass-t b{color:var(--vinho)}
-  .cuidado{background:#fff8ec;border:1px solid #f0dcae;border-left:5px solid var(--dourado);border-radius:12px;padding:12px 14px;font-size:1.02rem;color:#5a4a1a}
+  .cuidado{background:#fff8ec;border:1px solid #f0dcae;border-left:5px solid var(--dourado);border-radius:12px;padding:12px 14px;font-size:1rem;color:#5a4a1a}
   .fonte{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none;font-size:.95rem;padding:8px 12px;text-align:center}
   /* avisos */
   .aviso{background:#fff;border:1px solid #f0c9c9;border-left:5px solid var(--vinho);border-radius:14px;padding:13px 14px;margin-bottom:12px}
@@ -69,7 +72,11 @@
 </style>
 </head>
 <body>
-  <div class="topo"><button class="voltar" id="b-biblioteca">← Biblioteca</button><button class="voltar inicio" id="b-inicio">🏠 Início</button></div>
+  <div class="topo">
+    <button class="voltar" id="b-biblioteca">← Biblioteca</button>
+    <button class="voltar inicio" id="b-inicio">🏠 Início</button>
+    <button class="voltar" id="b-lista" hidden>← Lista de dicas</button>
+  </div>
   <main>
     <section class="view" id="v-lista">
       <h1>🤖 Dicas de IA</h1>
@@ -89,17 +96,18 @@
     </section>
 
     <section class="view" id="v-detalhe" hidden>
-      <div class="det-top"><button class="voltar" id="det-voltar">← Lista de dicas</button><span class="det-cont" id="det-cont"></span></div>
-      <div class="det" id="det"></div>
-      <nav class="pager" id="pg-det">
-        <button class="txt-b" id="ant-det">‹ Anterior</button>
+      <div class="det-area" id="det-area">
+        <div class="det-card" id="det"></div>
+        <div class="det-card det-medida" id="det-medida"></div>
+      </div>
+      <nav class="pager inv" id="pg-det">
+        <button id="ant-det" aria-label="Tela anterior">‹</button>
         <span class="contagem" id="cont-det"></span>
-        <button class="txt-b" id="prox-det">Próximo ›</button>
+        <button id="prox-det" aria-label="Próxima tela">›</button>
       </nav>
     </section>
 
     <section class="view" id="v-avisos" hidden>
-      <div class="det-top"><button class="voltar" id="av-voltar">← Lista de dicas</button></div>
       <h2>⚠️ Dicas que eu NÃO recomendo</h2>
       <div id="avisos"></div>
     </section>
@@ -110,7 +118,8 @@
   var CATS = {"todas":"✨ Todas","claude":"🧠 Claude","ia":"🤖 Ferramentas","criar":"🎨 Imagem e vídeo","slides":"📊 Slides","celular":"📱 Celular","familia":"👪 Família"};
   var TIPS = [{"cat":"celular","emoji":"🔋","titulo":"Celular sem bateria: desvie as chamadas","st":"ok","fonte":[35,"Jornada Top"],"resumo":"Quando a bateria está acabando e você precisa receber ligações, mande tudo para o número de alguém que está com você.","passos":["Abra o discador do celular.","Digite \u003cb>**21*NÚMERO#\u003c/b> (o número é o de quem vai atender, com DDD) e toque em ligar.","Quando o seu celular estiver carregado, digite \u003cb>##21#\u003c/b> e ligue — o desvio é desfeito."],"cuidado":"É um código padrão das operadoras (GSM), mas teste antes, num momento tranquilo: alguns planos cobram pelo desvio, e é preciso lembrar de desativar depois.","url":"https://www.facebook.com/share/r/14osBd53KMg/","n":35,"autor":"Jornada Top"},{"cat":"celular","emoji":"🖼️","titulo":"Foto do WhatsApp sem cortar (formato quadrado)","st":"citado","fonte":[31,"Suha Tech AI"],"resumo":"Quando a foto não cabe no perfil do WhatsApp, a IA completa as bordas e deixa a imagem quadrada.","passos":["No ChatGPT, envie a foto.","Peça: “expanda esta foto para a proporção 1:1 (quadrada)”.","Baixe o resultado e use como foto de perfil."],"cuidado":"A IA inventa o que não existe nas bordas. Confira se o rosto e o fundo não ficaram estranhos.","url":"https://www.facebook.com/share/r/1GrJFhSBBr/","n":31,"autor":"Suha Tech AI"},{"cat":"slides","emoji":"🎞️","titulo":"Efeito de movimento nos slides do PowerPoint","st":"ok","fonte":[9,"Powerppt"],"resumo":"Dá para criar slides com cara de vídeo usando só formas e ícones — ótimo para os slides da EBD no telão.","passos":["Inserir → Formas → Retângulo; mude a cor e a cor da linha.","Coloque o texto e um ícone ou imagem (de preferência PNG com fundo transparente).","Repita para os outros temas. Por cima, ponha outro ícone/imagem para dar sensação de movimento.","Duplique o slide e, na cópia, mova ou gire o ícone.","Aplique a transição \u003cb>Morfar (Morph)\u003c/b> entre os dois slides para o movimento aparecer."],"cuidado":"O vídeo mostra a técnica; o nome “Morfar/Morph” é a transição do PowerPoint que faz esse efeito. Teste com poucos slides antes de refazer uma lição inteira.","url":"https://www.facebook.com/share/v/1MH5jq8RJH/","n":9,"autor":"Powerppt"},{"cat":"slides","emoji":"📑","titulo":"Apresentação pronta com IA","st":"citado","fonte":[20,"André Lug"],"resumo":"Uma ferramenta de slides que gera a apresentação (com gráficos) a partir de um pedido em texto e deixa editar com IA.","passos":["Entre no site, escolha “Slides” e cole o pedido (ex.: “apresentação moderna e limpa sobre…”).","Para ajustar um trecho, use o botão de editar com IA, selecione o que quer mudar e escreva o pedido."],"cuidado":"O nome da ferramenta não ficou claro no áudio do vídeo — veja o vídeo original antes de criar conta. Alternativas conhecidas: Gamma, Canva e o Designer do PowerPoint.","url":"https://www.facebook.com/share/v/1EUAGJz79r/","n":20,"autor":"André Lug"},{"cat":"claude","emoji":"⌨️","titulo":"7 comandos do Claude Code","st":"ok","fonte":[7,"Le Monde du Marketing"],"resumo":"Atalhos que poupam tempo no Claude Code, o programa que cuida do RADAR.","passos":["\u003cb>/compact\u003c/b> — resume uma conversa longa quando ele começa a esquecer coisas. ✅","\u003cb>/memory\u003c/b> — guarda suas preferências para as próximas sessões. ✅","\u003cb>/fast\u003c/b> — respostas mais rápidas. ✅","\u003cb>/security-review\u003c/b> — revisa a segurança do código antes de publicar. ✅","\u003cb>/goal\u003c/b> — fixa um objetivo e segue até cumprir (citado no vídeo).","\u003cb>/btw\u003c/b> — pergunta lateral sem perder o fio do projeto (citado no vídeo).","\u003cb>/mobile\u003c/b> — QR code para continuar a mesma sessão no celular (citado no vídeo)."],"cuidado":"Os quatro marcados com ✅ eu confirmei que existem. Os outros três vêm do vídeo; digite “/” no Claude Code para ver se aparecem na sua versão.","url":"https://www.facebook.com/share/r/1J3s2M4bRU/","n":7,"autor":"Le Monde du Marketing"},{"cat":"claude","emoji":"🧩","titulo":"4 plugins contra o limite de uso do Claude Code","st":"citado","fonte":[24,"100xEngineers"],"resumo":"Ideias para não esbarrar no limite de uso no meio do trabalho.","passos":["\u003cb>Roteador de modelos\u003c/b> — quando um modelo bate o limite, passa para o próximo sozinho.","\u003cb>Headroom\u003c/b> — comprime o seu pedido antes de enviar, gastando menos.","\u003cb>claude-mem\u003c/b> — memória de longo prazo entre as sessões (para não explicar o projeto toda vez).","\u003cb>Um quarto plugin\u003c/b> — analisa como você trabalha e cria skills para o que você repete."],"cuidado":"Os nomes vêm do áudio e podem estar imprecisos. Plugin de terceiros roda no seu computador: veja quem fez e leia o que ele pede antes de instalar.","url":"https://www.facebook.com/share/r/1HqTS82nST/","n":24,"autor":"100xEngineers"},{"cat":"ia","emoji":"🧪","titulo":"5 ferramentas de IA do Google","st":"citado","fonte":[13,"Izabela Anholett"],"resumo":"O vídeo fala de 9 ferramentas gratuitas do Google; cita estas cinco.","passos":["\u003cb>Pomelli\u003c/b> — você cola o link do seu site e ela cria posts, anúncios e fotos de produto no estilo da marca.","\u003cb>Stitch\u003c/b> — descreva a tela de um app e ele desenha o design e entrega o código.","\u003cb>Opal\u003c/b> — encadeia várias etapas (pesquisar, resumir, gerar imagem) num mini-aplicativo automático.","\u003cb>Antigravity\u003c/b> — plataforma onde você descreve o que quer construir e o agente escreve, testa e corrige o código.","\u003cb>Mixboard\u003c/b> — um quadro de ideias visuais: descreva, a IA gera várias imagens e você combina."],"cuidado":"Os nomes foram entendidos pelo áudio. “Grátis” costuma ser fase de testes: confira o preço atual antes de contar com a ferramenta.","url":"https://www.facebook.com/share/v/18ajNzmv3r/","n":13,"autor":"Izabela Anholett"},{"cat":"criar","emoji":"🎬","titulo":"Foto vira vídeo no Google Flow","st":"citado","fonte":[36,"Adnan Sleem"],"resumo":"Em vez de escrever pedidos longos, o vídeo mostra comandos curtos de câmera aplicados a uma foto.","passos":["Abra o Google Flow e envie a foto.","Escreva um comando de câmera, por exemplo: \u003cb>orbit 360\u003c/b> (gira em volta), \u003cb>drone fly\u003c/b> (vista aérea) ou \u003cb>speed ramp\u003c/b> (começa lento e acelera).","Compare os resultados e escolha o melhor."],"cuidado":"Os nomes dos comandos são os que aparecem nos vídeos (também no vídeo 32); podem mudar ou ter limite de uso na conta gratuita.","url":"https://www.facebook.com/share/r/1FuoU5Wyd1/","n":36,"autor":"Adnan Sleem"},{"cat":"criar","emoji":"🍌","titulo":"Fotos com efeitos: Banana Prompts + Nano Banana","st":"citado","fonte":[33,"Ediel Costa"],"resumo":"Um site de pedidos prontos que, colados no Nano Banana junto com sua foto, geram efeitos de “antes e depois”.","passos":["Abra o site \u003cb>Banana Prompts\u003c/b> e escolha um dos modelos de efeito.","Copie o pedido (prompt).","No Nano Banana (Gemini), envie a sua foto, cole o pedido e envie."],"cuidado":"Não envie fotos de crianças nem de outras pessoas sem permissão. A foto do seu rosto fica com a empresa da IA.","url":"https://www.facebook.com/share/r/1H3hQW5AdZ/","n":33,"autor":"Ediel Costa"},{"cat":"criar","emoji":"📦","titulo":"Vídeo de produto no Claude com o Morphix","st":"citado","fonte":[15,"Guilherme Vilas"],"resumo":"O vídeo conecta um serviço de vídeo ao Claude e cria animações de produto em 4K.","passos":["No site do serviço (morphix.pro), copie o link do MCP.","No Claude: Personalizar → Conectores → adicionar conector personalizado, com o nome e o link copiado.","Clique em vincular e autorize no site.","Ative a skill de motion design e peça o vídeo."],"cuidado":"Conectar um serviço de terceiro dá acesso à sua conta no Claude: só conecte se confiar. “Comente e receba o guia” é jeito de captar contato. Nunca digite senhas nesses fluxos.","url":"https://www.facebook.com/share/r/1MgYyuRUVf/","n":15,"autor":"Guilherme Vilas"},{"cat":"familia","emoji":"🌳","titulo":"Árvore genealógica com ChatGPT","st":"citado","fonte":[12,"Gabriel Barbosa"],"resumo":"Quatro pedidos em sequência para montar a história da sua família.","passos":["“Quero montar minha árvore genealógica completa. Faça todas as perguntas de que precisa” — ele pergunta nome, origem e parentes que você lembra (10 a 15 perguntas).","“Com base no meu sobrenome e na origem da minha família, conte a história da linhagem e até quantas gerações dá para traçar.”","“Procure em registros públicos, bases de genealogia e obituários parentes ligados à minha família que eu não conheço.”","“Agora monte a árvore genealógica visual completa.”"],"cuidado":"A IA pode inventar nomes e datas que parecem reais. Confirme em registros de verdade (certidões, cartório, FamilySearch). Não coloque dados de pessoas vivas sem permissão.","url":"https://www.facebook.com/share/r/1PwqXcrPXY/","n":12,"autor":"Gabriel Barbosa"}];
   var AVISOS = [{"emoji":"🚫","t":"“Todas as IAs pagas de graça num só site”","d":"Aparece nos vídeos 14, 17, 19 e 22. Nenhum dá o endereço de forma verificável: pedem para “comentar” ou “seguir” para receber o link. Sites assim costumam ser golpe, captura de dados ou revenda irregular de contas. Nomes como “GPT-6 Astra” eu não consigo confirmar. Evite."},{"emoji":"🚫","t":"Achar qualquer pessoa pelo e-mail ou telefone","d":"Vídeos 18 e 21. Vasculha dados pessoais de terceiros sem consentimento, o que pode violar a privacidade e a LGPD. Não use."}];
-  var cat = 'todas', busca = '', filtrados = [], primeiro = 0, tipAtual = null, slides = [], slideAtual = 0, visao = 'lista';
+  var cat = 'todas', busca = '', filtrados = [], primeiro = 0, visao = 'lista';
+  var tipAtual = null, blocos = [], paginas = [], pagDet = 0;
   var ROW = 76, GAP = 8;
   var novo = (Date.now() - new Date(DATA + 'T12:00:00').getTime()) < DIAS_NOVO * 864e5;
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -130,8 +139,8 @@
     return Math.max(1, Math.floor((h + GAP) / (ROW + GAP)));
   }
   function desenharLista(){
-    var cap = capacidade(), total = filtrados.length, paginas = Math.max(1, Math.ceil(total / cap));
-    var pag = Math.min(Math.floor(primeiro / cap), paginas - 1);
+    var cap = capacidade(), total = filtrados.length, paginas_ = Math.max(1, Math.ceil(total / cap));
+    var pag = Math.min(Math.floor(primeiro / cap), paginas_ - 1);
     primeiro = pag * cap;
     var fatia = filtrados.slice(primeiro, primeiro + cap);
     document.getElementById('lista').innerHTML = fatia.map(function(t, k){
@@ -144,67 +153,80 @@
     }).join('');
     document.getElementById('vazio').style.display = total ? 'none' : 'block';
     document.getElementById('pg-lista').hidden = total === 0;
-    document.getElementById('cont-lista').textContent = (pag + 1) + ' de ' + paginas;
+    document.getElementById('cont-lista').textContent = (pag + 1) + ' de ' + paginas_;
     document.getElementById('ant-lista').disabled = pag === 0;
-    document.getElementById('prox-lista').disabled = pag >= paginas - 1;
+    document.getElementById('prox-lista').disabled = pag >= paginas_ - 1;
     document.getElementById('ant-lista').dataset.pag = pag - 1;
     document.getElementById('prox-lista').dataset.pag = pag + 1;
   }
-  function irPaginaLista(p){
-    primeiro = p * capacidade();
-    desenharLista();
-  }
+  function irPaginaLista(p){ primeiro = p * capacidade(); desenharLista(); }
+
   function mostrarVisao(v){
     visao = v;
     document.getElementById('v-lista').hidden = v !== 'lista';
     document.getElementById('v-detalhe').hidden = v !== 'detalhe';
     document.getElementById('v-avisos').hidden = v !== 'avisos';
+    document.getElementById('b-lista').hidden = v === 'lista';
     if (v === 'lista') desenharLista();
+    if (v === 'detalhe') desenharDet();
     window.scrollTo(0, 0);
   }
-  function abrirDica(t){
-    tipAtual = t;
-    slides = [{k:'resumo'}];
-    t.passos.forEach(function(p, i){ slides.push({k:'passo', i:i, p:p}); });
-    slides.push({k:'cuidado'});
-    slideAtual = 0;
-    mostrarVisao('detalhe');
-    desenharSlide();
+
+  /* detalhe: blocos = cabeçalho com resumo, um bloco por passo (numerado) e o bloco de cuidado com o link */
+  function montarBlocos(t){
+    var b = [];
+    b.push('<div class="det-head"><div class="ic">' + t.emoji + '</div><div><div class="det-tit">' + esc(t.titulo) + '</div>'
+      + '<span class="st ' + t.st + '">' + stTxt(t) + '</span> ' + (novo ? '<span class="novo">NOVO</span>' : '') + '</div></div>'
+      + '<p class="det-res">' + esc(t.resumo) + '</p>');
+    t.passos.forEach(function(p, i){
+      b.push('<div class="passo"><span class="num">' + (i + 1) + '</span><div class="pass-t">' + p + '</div></div>');
+    });
+    b.push('<div class="cuidado">⚠️ <b>Cuidado:</b> ' + esc(t.cuidado) + '</div>'
+      + '<a class="fonte" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">▶ Ver o vídeo original (' + esc(t.autor) + ')</a>');
+    return b;
   }
-  function desenharSlide(){
-    var t = tipAtual, s = slides[slideAtual], n = t.passos.length, h = '';
-    if (s.k === 'resumo'){
-      h = '<div class="det-head"><div class="ic">' + t.emoji + '</div><div><div class="det-tit">' + esc(t.titulo) + '</div>'
-        + '<span class="st ' + t.st + '">' + stTxt(t) + '</span> ' + (novo ? '<span class="novo">NOVO</span>' : '') + '</div></div>'
-        + '<p class="det-res">' + esc(t.resumo) + '</p>'
-        + '<p class="det-info">' + n + ' passo' + (n > 1 ? 's' : '') + ' para fazer. Use “Próximo” para ver cada um.</p>';
-    } else if (s.k === 'passo'){
-      h = '<div class="pass-n">Passo ' + (s.i + 1) + ' de ' + n + '</div><div class="pass-t">' + s.p + '</div>';
-    } else {
-      h = '<div class="cuidado">⚠️ <b>Cuidado:</b> ' + esc(t.cuidado) + '</div>'
-        + '<a class="fonte" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">▶ Ver o vídeo original (' + esc(t.autor) + ')</a>';
+  /* mede de verdade: enche cada tela com blocos enquanto o cartão couber na altura disponível */
+  function paginar(){
+    var area = document.getElementById('det-area'), H = area.clientHeight, med = document.getElementById('det-medida');
+    paginas = [];
+    var i = 0;
+    while (i < blocos.length){
+      var k = i + 1;
+      while (k < blocos.length){
+        med.innerHTML = blocos.slice(i, k + 1).join('');
+        if (med.offsetHeight > H) break;
+        k++;
+      }
+      paginas.push([i, k]);
+      i = k;
     }
-    document.getElementById('det').innerHTML = h;
-    document.getElementById('cont-det').textContent = (slideAtual + 1) + ' de ' + slides.length;
-    document.getElementById('ant-det').textContent = slideAtual === 0 ? '‹ Lista' : '‹ Anterior';
-    document.getElementById('prox-det').disabled = slideAtual === slides.length - 1;
-    document.getElementById('prox-det').textContent = slideAtual === slides.length - 1 ? 'Fim' : 'Próximo ›';
+    if (pagDet >= paginas.length) pagDet = paginas.length - 1;
+    if (pagDet < 0) pagDet = 0;
+  }
+  function desenharDet(){
+    if (!tipAtual) return;
+    paginar();
+    var p = paginas[pagDet];
+    document.getElementById('det').innerHTML = blocos.slice(p[0], p[1]).join('');
+    var multi = paginas.length > 1;
+    document.getElementById('pg-det').classList.toggle('inv', !multi);
+    document.getElementById('cont-det').textContent = (pagDet + 1) + ' de ' + paginas.length;
+    document.getElementById('ant-det').disabled = pagDet === 0;
+    document.getElementById('prox-det').disabled = pagDet >= paginas.length - 1;
+  }
+  function abrirDica(t){
+    tipAtual = t; pagDet = 0; blocos = montarBlocos(t);
+    mostrarVisao('detalhe');
   }
 
   document.getElementById('b-biblioteca').onclick = function(){ location.href = '/?mod=manuais'; };
   document.getElementById('b-inicio').onclick = function(){ location.href = '/'; };
+  document.getElementById('b-lista').onclick = function(){ mostrarVisao('lista'); };
   document.getElementById('b-avisos').onclick = function(){ mostrarVisao('avisos'); };
-  document.getElementById('av-voltar').onclick = function(){ mostrarVisao('lista'); };
-  document.getElementById('det-voltar').onclick = function(){ mostrarVisao('lista'); };
   document.getElementById('ant-lista').onclick = function(){ irPaginaLista(parseInt(this.dataset.pag, 10)); };
   document.getElementById('prox-lista').onclick = function(){ irPaginaLista(parseInt(this.dataset.pag, 10)); };
-  document.getElementById('ant-det').onclick = function(){
-    if (slideAtual === 0) { mostrarVisao('lista'); return; }
-    slideAtual--; desenharSlide();
-  };
-  document.getElementById('prox-det').onclick = function(){
-    if (slideAtual < slides.length - 1) { slideAtual++; desenharSlide(); }
-  };
+  document.getElementById('ant-det').onclick = function(){ if (pagDet > 0) { pagDet--; desenharDet(); } };
+  document.getElementById('prox-det').onclick = function(){ if (pagDet < paginas.length - 1) { pagDet++; desenharDet(); } };
   document.getElementById('lista').addEventListener('click', function(e){
     var b = e.target.closest('.linha'); if (!b) return;
     abrirDica(filtrados[parseInt(b.getAttribute('data-k'), 10)]);
@@ -219,7 +241,10 @@
   document.getElementById('busca').addEventListener('input', function(){
     busca = this.value; primeiro = 0; filtrar(); desenharLista();
   });
-  window.addEventListener('resize', function(){ if (visao === 'lista') desenharLista(); });
+  window.addEventListener('resize', function(){
+    if (visao === 'lista') desenharLista();
+    if (visao === 'detalhe') desenharDet();
+  });
   document.getElementById('avisos').innerHTML = AVISOS.map(function(a){
     return '<div class="aviso"><div class="t">' + a.emoji + ' ' + esc(a.t) + '</div><div class="d">' + esc(a.d) + '</div></div>'; }).join('');
   filtrar();
