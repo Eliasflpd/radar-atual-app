@@ -1,5 +1,7 @@
 // Cria a cobrança PIX (Asaas) da assinatura do RADAR e devolve o QR + copia-e-cola.
 // POST {nome, phone, cpf?}  -> {ok, paymentId, qr, copia, venc}
+// 12/12/2026: com COBRANCA_ATIVA desligada, recusa (403) ANTES de falar com o Asaas.
+const { cobrancaAtiva } = require('./_lib/cobranca.js');
 const BASE = 'https://api.asaas.com/v3';
 const VALOR = 9.90;
 
@@ -19,6 +21,7 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if (req.method==='OPTIONS'){ res.status(200).end(); return; }
   if (req.method!=='POST'){ res.status(405).json({error:'POST'}); return; }
+  if (!cobrancaAtiva()){ res.status(403).json({ok:false, motivo:'cobranca_desativada', err:'cobrança desativada: o RADAR está liberado'}); return; }
   if (!process.env.ASAAS_API_KEY){ res.status(200).json({ok:false, err:'sem chave asaas'}); return; }
 
   let b=req.body; if(typeof b==='string'){ try{b=JSON.parse(b);}catch(_){b={};} } b=b||{};
