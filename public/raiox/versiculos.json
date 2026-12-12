@@ -1,0 +1,187 @@
+{
+  "_aviso": "PROVISÓRIO — conferir com STEPBible antes de publicar. Dois versículos (João 1:1 e João 3:16) com palavras preenchidas à mão, marcados completo:false (parciais). Os demais aguardam STEPBible a partir de conhecimento, sem a fonte baixada. 'contagens' fica null até os dados do STEPBible serem carregados: a interface mostra 'aguardando dados', nunca número inventado. Dados do original: STEPBible.org (CC BY 4.0).",
+  "credito": "Dados do original: STEPBible.org (CC BY 4.0)",
+  "versiculos": [
+    {
+      "ref": "João 1:1",
+      "livro": "João",
+      "testamento": "NT",
+      "lingua": "grego",
+      "status": "PROVISÓRIO",
+      "palavras": [
+        {
+          "original": "ἐν",
+          "translit": "en",
+          "strong": "G1722",
+          "glosa": "em",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "Em",
+            "nvi": "No"
+          },
+          "lema": "ἐν",
+          "contagem": null
+        },
+        {
+          "original": "ἀρχῇ",
+          "translit": "archē",
+          "strong": "G746",
+          "glosa": "princípio",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "princípio",
+            "nvi": "princípio"
+          },
+          "lema": "ἀρχή",
+          "contagem": null
+        },
+        {
+          "original": "ἦν",
+          "translit": "ēn",
+          "strong": "G1510",
+          "glosa": "era",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "era",
+            "nvi": "estava"
+          },
+          "lema": "εἰμί",
+          "contagem": null
+        },
+        {
+          "original": "ὁ λόγος",
+          "translit": "ho logos",
+          "strong": "G3056",
+          "glosa": "palavra, discurso, razão",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "Verbo",
+            "nvi": "Verbo"
+          },
+          "lema": "λόγος",
+          "contagem": null
+        },
+        {
+          "original": "θεόν",
+          "translit": "theon",
+          "strong": "G2316",
+          "glosa": "Deus",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "Deus",
+            "nvi": "Deus"
+          },
+          "lema": "θεός",
+          "contagem": null
+        }
+      ],
+      "completo": false
+    },
+    {
+      "ref": "João 3:16",
+      "livro": "João",
+      "testamento": "NT",
+      "lingua": "grego",
+      "status": "PROVISÓRIO",
+      "palavras": [
+        {
+          "original": "ἠγάπησεν",
+          "translit": "ēgapēsen",
+          "strong": "G25",
+          "glosa": "amou",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "amou",
+            "nvi": "amou"
+          },
+          "lema": "ἀγαπάω",
+          "contagem": null
+        },
+        {
+          "original": "κόσμον",
+          "translit": "kosmon",
+          "strong": "G2889",
+          "glosa": "mundo",
+          "fonte": "STEPBible TAGNT (a conferir)",
+          "status": "PROVISÓRIO",
+          "traducoes": {
+            "almeida": "mundo",
+            "nvi": "mundo"
+          },
+          "lema": "κόσμος",
+          "contagem": null
+        }
+      ],
+      "completo": false
+    },
+    {
+      "ref": "Gênesis 1:1",
+      "livro": "Gênesis",
+      "testamento": "AT",
+      "lingua": "hebraico",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    },
+    {
+      "ref": "Salmos 23:1",
+      "livro": "Salmos",
+      "testamento": "AT",
+      "lingua": "hebraico",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    },
+    {
+      "ref": "Provérbios 3:5",
+      "livro": "Provérbios",
+      "testamento": "AT",
+      "lingua": "hebraico",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    },
+    {
+      "ref": "Isaías 40:31",
+      "livro": "Isaías",
+      "testamento": "AT",
+      "lingua": "hebraico",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    },
+    {
+      "ref": "Mateus 6:33",
+      "livro": "Mateus",
+      "testamento": "NT",
+      "lingua": "grego",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    },
+    {
+      "ref": "Romanos 8:28",
+      "livro": "Romanos",
+      "testamento": "NT",
+      "lingua": "grego",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    },
+    {
+      "ref": "Filipenses 4:13",
+      "livro": "Filipenses",
+      "testamento": "NT",
+      "lingua": "grego",
+      "status": "AGUARDANDO STEPBIBLE",
+      "completo": false,
+      "palavras": []
+    }
+  ]
+}

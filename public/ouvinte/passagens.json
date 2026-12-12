@@ -1,0 +1,70 @@
+{
+  "_aviso": "Dados do Ouvinte Original. Cada cartão tem fonte e grau de certeza (fato | consenso | hipótese | a conferir). Medidas convertidas são estimativas. Nada aqui é inventado: o que não foi confirmado está marcado 'a conferir'.",
+  "passagens": [
+    {
+      "id": "joao-2-1-11",
+      "titulo": "Bodas de Caná",
+      "referencia": "João 2:1–11",
+      "cartoes": [
+        {
+          "tipo": "moeda",
+          "titulo": "Moeda e medidas",
+          "texto": "Seis talhas de pedra, cada uma com duas ou três metretas. Uma metreta equivale a cerca de 39 litros, então cada talha guardava cerca de 80 a 120 litros.",
+          "fontes": [
+            {"nome": "João 2:6 (texto bíblico)", "url": "https://biblehub.com/john/2-6.htm"},
+            {"nome": "Bible Hub, Strong G3355 (metrētēs)", "url": "https://biblehub.com/strongs/new/greek/3355.htm"}
+          ],
+          "certeza": "consenso",
+          "nota": "O número de litros é conversão aproximada; fontes dão valores próximos, não idênticos."
+        },
+        {
+          "tipo": "distancia",
+          "titulo": "Distância e rota",
+          "texto": "Caná: o local mais citado é Khirbet Qana, em uma colina sobre o vale de Bet Netofa. A distância até Cafarnaum ainda não foi confirmada.",
+          "fontes": [
+            {"nome": "João 2:12 (texto: desceram a Cafarnaum)", "url": "https://biblehub.com/john/2-12.htm"},
+            {"nome": "Bible Places, João 2", "url": "https://www.bibleplaces.com/john2/"}
+          ],
+          "certeza": "hipótese",
+          "nota": "Local de Caná ainda é debatido. Distância: a conferir antes de exibir um número."
+        },
+        {
+          "tipo": "epoca",
+          "titulo": "Época do ano e clima",
+          "texto": "O texto não diz em que estação a festa aconteceu. A passagem só fala do terceiro dia.",
+          "fontes": [
+            {"nome": "João 2:1 (texto: terceiro dia)", "url": "https://biblehub.com/john/2-1.htm"}
+          ],
+          "certeza": "hipótese",
+          "nota": "Qualquer dado de clima precisa de fonte própria antes de entrar."
+        },
+        {
+          "tipo": "costume",
+          "titulo": "O costume por trás da frase",
+          "texto": "Em Juízes 14:12, uma festa de casamento durava sete dias. Não é o mesmo casamento, mas mostra o costume de festas longas.",
+          "fontes": [
+            {"nome": "Juízes 14:12 (texto bíblico)", "url": "https://biblehub.com/judges/14-12.htm"}
+          ],
+          "certeza": "fato",
+          "nota": "Fato sobre o texto de Juízes; aplicação a Caná é inferência."
+        }
+      ]
+    },
+    {
+      "id": "lucas-15-8-10",
+      "titulo": "A dracma perdida",
+      "referencia": "Lucas 15:8–10",
+      "cartoes": [
+        {"tipo": "moeda", "titulo": "Moeda", "texto": "Uma dracma, moeda grega de prata. Valor e fonte a conferir em referência de numismática.", "fontes": [{"nome": "Lucas 15:8 (texto bíblico)", "url": "https://biblehub.com/luke/15-8.htm"}], "certeza": "a conferir", "nota": "Pendente."}
+      ]
+    },
+    {
+      "id": "mateus-20-1-16",
+      "titulo": "Os trabalhadores da vinha",
+      "referencia": "Mateus 20:1–16",
+      "cartoes": [
+        {"tipo": "moeda", "titulo": "Denário e o dia de trabalho", "texto": "O acordo foi um denário pelo dia de trabalho.", "fontes": [{"nome": "Mateus 20:2 (texto bíblico)", "url": "https://biblehub.com/matthew/20-2.htm"}, {"nome": "Bible Hub, Matthew 20:2 (paralelos e comentários)", "url": "https://biblehub.com/parallel/matthew/20-2.htm"}], "certeza": "fato", "nota": "Fato sobre o texto. Poder de compra não foi confirmado por fonte acadêmica."}
+      ]
+    }
+  ]
+}
