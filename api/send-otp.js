@@ -22,13 +22,6 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-// IP do cliente: primeiro IP do x-forwarded-for (a Vercel põe o IP real ali).
-function ipDe(req) {
-  const h = req.headers || {};
-  return String(h['x-forwarded-for'] || h['x-real-ip'] || (req.socket && req.socket.remoteAddress) || 'desconhecido')
-    .split(',')[0].trim().slice(0, 64);
-}
-
 module.exports = async (req, res) => {
   for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
   if (req.method === 'OPTIONS') { res.status(200).end(); return; }
@@ -65,7 +58,7 @@ module.exports = async (req, res) => {
   const c = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
   try {
     await c.connect();
-    const pode = await LIM.podeEnviar(c, cleanPhone, ipDe(req));
+    const pode = await LIM.podeEnviar(c, cleanPhone, LIM.ipDoCliente(req));
     if (!pode) { res.status(429).json({ error: LIM.MSG_ENVIO }); return; }
   } catch (e) {
     console.error('limites de envio indisponíveis:', e.message);

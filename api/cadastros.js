@@ -160,15 +160,19 @@ module.exports = async (req, res) => {
           // precisa do código (precisa_codigo abaixo). É isto que fecha o buraco.
           // LIMITE DE TENTATIVAS (12/12/2026): código errado conta; 5 erradas bloqueiam o número por 15 min
           // e queimam o token. Banco falhando cai no catch abaixo: sem crachá (falha fechada).
-          const tentouCodigo = !!(b && b.otp_token && b.otp_code);
-          if (tentouCodigo && await LIM.verifBloqueado(c, whatsapp, b.otp_token)) {
-            codigoOk = false;
+          // Só conta tentativa com assinatura de token válida (senão lixo bloquearia o número).
+          // Conta ANTES de comparar; acima do limite nem compara.
+          const tentouCodigo = !!(b && b.otp_token && b.otp_code) && LIM.tokenAssinado(b.otp_token, whatsapp);
+          if (tentouCodigo) {
+            const t = await LIM.iniciarTentativa(c, whatsapp, b.otp_token);
+            if (!t.permitido) codigoOk = false;
+            else {
+              codigoOk = confereCodigo(b.otp_token, b.otp_code, whatsapp);
+              if (codigoOk) await LIM.acertou(c, whatsapp);
+              else await LIM.errouTentativa(c, whatsapp, b.otp_token, t.n);
+            }
           } else {
             codigoOk = confereCodigo(b && b.otp_token, b && b.otp_code, whatsapp);
-            if (tentouCodigo) {
-              if (codigoOk) await LIM.verifAcertou(c, whatsapp);
-              else await LIM.verifErrou(c, whatsapp, b.otp_token);
-            }
           }
           if (!mesmoAparelho && codigoOk) {
             const e = await CHAVE.emitir(c, whatsapp, cargo || 'aparelho');

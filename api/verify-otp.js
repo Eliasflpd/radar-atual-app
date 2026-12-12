@@ -87,21 +87,20 @@ module.exports = async (req, res) => {
   const c = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
   try {
     await c.connect();
-    if (await LIM.verifBloqueado(c, payload.phone, tok)) {
-      res.status(429).json({ error: LIM.MSG_VERIF });
-      return;
-    }
+    // CONTA A TENTATIVA ANTES DE COMPARAR (atômico). Acima do limite: 429 sem comparar nada.
+    const t = await LIM.iniciarTentativa(c, payload.phone, tok);
+    if (!t.permitido) { res.status(429).json({ error: LIM.MSG_VERIF }); return; }
 
     // Check code: recalcula o ch com o código digitado e compara em tempo constante
     const esperadoCh = hmacSign(String(payload.phone) + ':' + String(code).trim() + ':' + payload.exp, secret);
     if (iguaisTempoConstante(payload.ch, esperadoCh)) {
-      await LIM.verifAcertou(c, payload.phone);
+      await LIM.acertou(c, payload.phone);
       const uid = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       res.status(200).json({ ok: true, uid });
       return;
     }
 
-    const bloqueou = await LIM.verifErrou(c, payload.phone, tok);
+    const bloqueou = await LIM.errouTentativa(c, payload.phone, tok, t.n);
     if (bloqueou) { res.status(429).json({ error: LIM.MSG_VERIF }); return; }
     res.status(400).json({ error: 'Código incorreto. Tente novamente.' });
   } catch (e) {
