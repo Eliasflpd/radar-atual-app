@@ -1421,6 +1421,8 @@ function jsArg(s){ return "decodeURIComponent('"+encodeURIComponent(String(s==nu
 function imgSegura(u){ u=(u||'').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(u) || /^\/(?![\/\\])[^\s"'<>]*$/.test(u); }
 function embedMedia(u){
   u=(u||'').trim();
+  // Links antigos gravados sem esquema (ex.: "youtu.be/abc") ganham https:// — só para hosts conhecidos.
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u) && /^(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|fb\.me|drive\.google\.com)\//i.test(u)) u='https://'+u;
   // Link de vídeo tem que começar com http:// ou https:// — senão não é exibido (bloqueia javascript:, data:, etc.)
   if(!/^https?:\/\//i.test(u)) return {type:'invalido', src:''};
   var yt=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);

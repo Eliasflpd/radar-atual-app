@@ -67,7 +67,7 @@ export default async function handler(req) {
   // Tokens antigos traziam o código em texto (campo `code`), sem `ch`. Recusa:
   // expiram em 10 min de qualquer jeito, e o código deles já pode ter sido lido.
   if (typeof payload.ch !== 'string' || !payload.phone) {
-    return Response.json({ error: 'Token inválido' }, { status: 400, headers: CORS });
+    return Response.json({ error: 'Código expirado. Solicite um novo.' }, { status: 400, headers: CORS });
   }
 
   // Check code: recalcula o ch com o código digitado e compara em tempo constante
