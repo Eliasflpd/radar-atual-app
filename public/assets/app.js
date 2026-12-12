@@ -2522,7 +2522,114 @@ function hinoProximo(){
 // ══ EBD ═══════════════════════════════════════════
 // ══════════════════════════════════════════════════
 
+/* 1º tri 2027 — revistas infantis/juvenis (CPAD, alunos): mesma regra de liberação das do Adultos/Jovens 1º tri 2027 */
+const EBD_INF1=['bercario1','jardim1','primarios1','juniores1','preadolescentes1','adolescentes1','juvenis1'];
 const EBD_LICOES = {
+  bercario1:[
+    {n:1 , titulo:'MARIA VAI SER MAMÃE', licao:'/ebd/bercario1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'O BEBÊ MAIS ESPECIAL DO MUNDO', licao:'/ebd/bercario1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'O BEBÊ JESUS VAI À IGREJA', licao:'/ebd/bercario1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'JESUS, O BEBÊ REI', licao:'/ebd/bercario1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'JESUS FEZ GRANDES AMIGOS', licao:'/ebd/bercario1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'EU JÁ SEI ORAR', licao:'/ebd/bercario1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'O PODER DE JESUS É GRANDE!', licao:'/ebd/bercario1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'JESUS CURA O MEU DODÓI', licao:'/ebd/bercario1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'SOU UMA OVELHINHA FELIZ, JESUS CUIDA DE MIM', licao:'/ebd/bercario1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'JESUS AMA TODAS AS CRIANÇAS', licao:'/ebd/bercario1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'JESUS É QUEM DÁ O MEU LANCHINHO', licao:'/ebd/bercario1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'JAIRO ACREDITOU EM JESUS, EU TAMBÉM ACREDITO', licao:'/ebd/bercario1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'JESUS AJUDOU BARTIMEU', licao:'/ebd/bercario1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
+  jardim1:[
+    {n:1 , titulo:'O PAPAI DO CÉU FALA COM MARIA E JOSÉ', licao:'/ebd/jardim1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'O NASCIMENTO DO MEU AMIGO JESUS', licao:'/ebd/jardim1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'OS ANJOS E OS PASTORES LOUVAM AO PAPAI DO CÉU', licao:'/ebd/jardim1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'PRESENTES PARA O MEU AMIGO JESUS', licao:'/ebd/jardim1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'SIMEÃO E ANA CONHECEM O MEU AMIGO JESUS', licao:'/ebd/jardim1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'O MEU AMIGO JESUS VISITA A CASA DO PAPAI DO CÉU', licao:'/ebd/jardim1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'O MEU AMIGO JESUS É BATIZADO', licao:'/ebd/jardim1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'O MEU AMIGO JESUS FOI TENTADO E VENCEU', licao:'/ebd/jardim1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'OS AJUDANTES DO MEU AMIGO JESUS', licao:'/ebd/jardim1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'O MEU AMIGO JESUS AMA AS CRIANÇAS', licao:'/ebd/jardim1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'O MEU AMIGO JESUS É PODEROSO', licao:'/ebd/jardim1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'O MEU AMIGO JESUS PROVA QUE NOS AMA', licao:'/ebd/jardim1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'O MEU AMIGO JESUS VOLTA A VIVER E VAI PARA O CÉU', licao:'/ebd/jardim1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
+  primarios1:[
+    {n:1 , titulo:'SEJA FORTE E CORAJOSO!', licao:'/ebd/primarios1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'A CORAGEM E A FÉ DE UMA HEROÍNA IMPROVÁVEL', licao:'/ebd/primarios1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'UNIÃO E CORAGEM PARA ROMPER MURALHAS!', licao:'/ebd/primarios1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'A CORAGEM DE AJUDAR', licao:'/ebd/primarios1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'A CORAGEM DO PROFETA QUE CONFRONTOU O REI', licao:'/ebd/primarios1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'UMA MAMÃE CORAJOSA E CHEIA DE FÉ', licao:'/ebd/primarios1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'CORAGEM E PERSEVERANÇA PARA RECOMEÇAR', licao:'/ebd/primarios1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'CORAGEM PARA VENCER GIGANTES!', licao:'/ebd/primarios1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'CORAGEM PARA LOUVAR A DEUS NA GUERRA', licao:'/ebd/primarios1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'CORAGEM E FÉ À PROVA DE FOGO', licao:'/ebd/primarios1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'CORAGEM PARA VENCER LEÕES', licao:'/ebd/primarios1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'CORAGEM PARA ANUNCIAR A SALVAÇÃO', licao:'/ebd/primarios1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'O AMOR E A CORAGEM QUE VENCERAM A MORTE', licao:'/ebd/primarios1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
+  juniores1:[
+    {n:1 , titulo:'A FELICIDADE DO JUSTO', licao:'/ebd/juniores1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'O BOM PASTOR', licao:'/ebd/juniores1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'O REI DA GLÓRIA', licao:'/ebd/juniores1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'ESPERANDO COM PACIÊNCIA NO SENHOR', licao:'/ebd/juniores1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'O CORAÇÃO ENTRISTECIDO', licao:'/ebd/juniores1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'A FÉ INABALÁVEL EM DEUS', licao:'/ebd/juniores1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'O ARREPENDIMENTO DO PECADOR', licao:'/ebd/juniores1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'A PROTEÇÃO DE DEUS', licao:'/ebd/juniores1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'LOUVANDO A DEUS POR SUA GRAÇA', licao:'/ebd/juniores1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'A PALAVRA DE DEUS', licao:'/ebd/juniores1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'DEUS GUARDA O SEU POVO', licao:'/ebd/juniores1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'O AMOR ENTRE IRMÃOS', licao:'/ebd/juniores1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'DEUS CONHECE TUDO', licao:'/ebd/juniores1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
+  preadolescentes1:[
+    {n:1 , titulo:'A PALAVRA DOS PROFETAS SOBRE AS ÚLTIMAS COISAS', licao:'/ebd/preadolescentes1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'SINAIS DA VOLTA DE JESUS', licao:'/ebd/preadolescentes1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'O ARREBATAMENTO DA IGREJA', licao:'/ebd/preadolescentes1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'O TRIBUNAL DE CRISTO', licao:'/ebd/preadolescentes1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'AS BODAS DO CORDEIRO', licao:'/ebd/preadolescentes1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'O INÍCIO DA TRIBULAÇÃO', licao:'/ebd/preadolescentes1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'A GRANDE TRIBULAÇÃO', licao:'/ebd/preadolescentes1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'O DOMÍNIO DO MAL SOBRE A TERRA', licao:'/ebd/preadolescentes1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'A VOLTA GLORIOSA DE JESUS', licao:'/ebd/preadolescentes1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'O PERÍODO DO MILÊNIO', licao:'/ebd/preadolescentes1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'O JULGAMENTO FINAL', licao:'/ebd/preadolescentes1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'A NOVA JERUSALÉM', licao:'/ebd/preadolescentes1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'A IGREJA PREPARADA', licao:'/ebd/preadolescentes1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
+  adolescentes1:[
+    {n:1 , titulo:'CRIACIONISMO X EVOLUCIONISMO', licao:'/ebd/adolescentes1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'QUEM É O CRIADOR', licao:'/ebd/adolescentes1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'A GRANDEZA DA CRIAÇÃO', licao:'/ebd/adolescentes1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'HUMANIDADE, A COROA DA CRIAÇÃO', licao:'/ebd/adolescentes1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'O GRANDE ERRO DA HUMANIDADE', licao:'/ebd/adolescentes1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'O NASCIMENTO DA SOCIEDADE', licao:'/ebd/adolescentes1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'NOÉ E O RECOMEÇO DA VIDA', licao:'/ebd/adolescentes1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'ABRAÃO E SARA: A SEMENTE DE UM POVO', licao:'/ebd/adolescentes1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'ISAQUE E REBECA, UM CASAL ESPECIAL', licao:'/ebd/adolescentes1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'ESAÚ E JACÓ: DOIS IRMÃOS E UMA PROMESSA', licao:'/ebd/adolescentes1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'ISRAEL: O PRÍNCIPE QUE LUTOU COM DEUS', licao:'/ebd/adolescentes1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'JOSÉ: CHAMADO PARA VIVER O PLANO DE DEUS', licao:'/ebd/adolescentes1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'ERA UMA VEZ UMA FAMÍLIA QUE SE TORNOU UM POVO', licao:'/ebd/adolescentes1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
+  juvenis1:[
+    {n:1 , titulo:'APRENDENDO A ESTENDER A MÃO', licao:'/ebd/juvenis1/html/licao-01.html', ppt:null, apoio:null, mapa:null},
+    {n:2 , titulo:'DEPRESSÃO, COMO LIVRAR-SE DELA?', licao:'/ebd/juvenis1/html/licao-02.html', ppt:null, apoio:null, mapa:null},
+    {n:3 , titulo:'VENCENDO O MEDO E A TIMIDEZ', licao:'/ebd/juvenis1/html/licao-03.html', ppt:null, apoio:null, mapa:null},
+    {n:4 , titulo:'A INFLUÊNCIA DAS AMIZADES', licao:'/ebd/juvenis1/html/licao-04.html', ppt:null, apoio:null, mapa:null},
+    {n:5 , titulo:'NÃO FAÇA ACEPÇÃO DE PESSOAS', licao:'/ebd/juvenis1/html/licao-05.html', ppt:null, apoio:null, mapa:null},
+    {n:6 , titulo:'AS GRANDES ESCOLHAS DA VIDA', licao:'/ebd/juvenis1/html/licao-06.html', ppt:null, apoio:null, mapa:null},
+    {n:7 , titulo:'A IMPORTÂNCIA DA COMUNICAÇÃO', licao:'/ebd/juvenis1/html/licao-07.html', ppt:null, apoio:null, mapa:null},
+    {n:8 , titulo:'COMO VENCER AS INFLUÊNCIAS MUNDANAS', licao:'/ebd/juvenis1/html/licao-08.html', ppt:null, apoio:null, mapa:null},
+    {n:9 , titulo:'VIVENDO OS VALORES DO REINO DE DEUS', licao:'/ebd/juvenis1/html/licao-09.html', ppt:null, apoio:null, mapa:null},
+    {n:10, titulo:'VALE A PENA ESPERAR', licao:'/ebd/juvenis1/html/licao-10.html', ppt:null, apoio:null, mapa:null},
+    {n:11, titulo:'COMO TER UMA VIDA VITORIOSA?', licao:'/ebd/juvenis1/html/licao-11.html', ppt:null, apoio:null, mapa:null},
+    {n:12, titulo:'A TEMPERANÇA NA VIDA CRISTÃ', licao:'/ebd/juvenis1/html/licao-12.html', ppt:null, apoio:null, mapa:null},
+    {n:13, titulo:'SER UM CRISTÃO FIEL, UM GRANDE DESAFIO', licao:'/ebd/juvenis1/html/licao-13.html', ppt:null, apoio:null, mapa:null},
+  ],
   adulto:[
     {n:1,  titulo:'O CHAMADO PARA OS GENTIOS',
      licao:'/ebd/adulto/licoes/licao-1.docx',  ppt:null,
@@ -3103,8 +3210,8 @@ function abrirEbdTurma(turma){
   carregarPrevia();
   try{ var _te=document.getElementById('tela-ebd-turma'); _te.classList.toggle('ebd-mag',turma==='adulto4'||turma==='jovem4'||turma==='adulto1'||turma==='jovem1'); _te.classList.toggle('j',turma==='jovem4'||turma==='jovem1'); _te.classList.toggle('t1',turma==='adulto1'); }catch(_){}
   const lics=EBD_LICOES[turma];
-  const label={adulto:'LIÇÃO ADULTO',jovem:'LIÇÃO JOVEM',juvenis:'LIÇÃO JUVENIS',adolescentes:'LIÇÃO ADOLESCENTES',juniores:'LIÇÃO JUNIORES',adulto4:'ADULTO · 4º TRI',jovem4:'JOVEM · 4º TRI',adulto1:'ADULTO · 1º TRI 2027',jovem1:'JOVEM · 1º TRI 2027'}[turma]||'LIÇÃO';
-  const icon={adulto:'👨',jovem:'🧑',juvenis:'🧒',adolescentes:'🧑‍🎓',juniores:'🧒',adulto4:'📘',jovem4:'📗',adulto1:'📘',jovem1:'📗'}[turma]||'📖';
+  const label={adulto:'LIÇÃO ADULTO',jovem:'LIÇÃO JOVEM',juvenis:'LIÇÃO JUVENIS',adolescentes:'LIÇÃO ADOLESCENTES',juniores:'LIÇÃO JUNIORES',adulto4:'ADULTO · 4º TRI',jovem4:'JOVEM · 4º TRI',adulto1:'ADULTO · 1º TRI 2027',jovem1:'JOVEM · 1º TRI 2027',bercario1:'BERÇÁRIO · 1º TRI 2027',jardim1:'JARDIM DE INFÂNCIA · 1º TRI 2027',primarios1:'PRIMÁRIOS · 1º TRI 2027',juniores1:'JUNIORES · 1º TRI 2027',preadolescentes1:'PRÉ-ADOLESCENTES · 1º TRI 2027',adolescentes1:'ADOLESCENTES · 1º TRI 2027',juvenis1:'JUVENIS · 1º TRI 2027'}[turma]||'LIÇÃO';
+  const icon={adulto:'👨',jovem:'🧑',juvenis:'🧒',adolescentes:'🧑‍🎓',juniores:'🧒',adulto4:'📘',jovem4:'📗',adulto1:'📘',jovem1:'📗',bercario1:'👶',jardim1:'🧸',primarios1:'🎨',juniores1:'📗',preadolescentes1:'📙',adolescentes1:'🧑‍🎓',juvenis1:'🎧'}[turma]||'📖';
   document.getElementById('ebd-turma-titulo').textContent=label;
   document.getElementById('ebd-turma-icon').textContent=icon;
   const body=document.getElementById('ebd-turma-body');
@@ -3136,7 +3243,7 @@ function abrirEbdTurma(turma){
       const _feita=ebdConcluida(turma,lic.n);
       const _selo=_feita?'<div style="position:absolute;top:10px;left:10px;background:#25D366;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.4)">✓ CONCLUÍDA</div>':'';
       const _selo2=_feita?'<span style="background:#25D366;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;flex-shrink:0">✓</span>':'';
-      const isLocked=pinMaster()?false:(turma.endsWith('4') ? ebd4TriTravado() : (turma==='adulto1'||turma==='jovem1') ? ebd1T27Travado() : (lic.n!==licaoDaSemana())); /* PIN mestre abre tudo; senão 4º tri travado até OUT, 1º tri 2027 até 01/01/2027, e só a do domingo atual */
+      const isLocked=pinMaster()?false:(turma.endsWith('4') ? ebd4TriTravado() : (turma==='adulto1'||turma==='jovem1'||EBD_INF1.indexOf(turma)>=0) ? ebd1T27Travado() : (lic.n!==licaoDaSemana())); /* PIN mestre abre tudo; senão 4º tri travado até OUT, 1º tri 2027 até 01/01/2027, e só a do domingo atual */
       const tags=[lic.licao?'Lição':'',lic.ppt?'PPT':'',lic.apoio?'Apoio':'',(turma==='adulto1'&&_pg1[lic.n-1])?'p. '+_pg1[lic.n-1]:''].filter(Boolean).join(' · ');
       if(ebdTurmaAtual==='adulto' && lic.n>=1 && lic.n<=13){
         const nn=String(lic.n).padStart(2,'0');
@@ -3161,7 +3268,7 @@ function abrirEbdTurma(turma){
         </div>`;
       }
       /* 15/11/2026: 2027 — miniatura da capa de cada lição na lista (a revista bem organizada: capa, lições, contracapa) */
-      const _thumb=(turma==='adulto1'||turma==='jovem1')?`<img class="ebd-thumb" src="/ebd/${turma}/img/capa-licao-${String(lic.n).padStart(2,'0')}.jpg?d=2" alt="" loading="lazy" onerror="this.remove()">`:'';
+      const _thumb=EBD_INF1.indexOf(turma)>=0?`<img class="ebd-thumb" src="/ebd/${turma}/img/licao-${String(lic.n).padStart(2,'0')}.jpg" alt="" loading="lazy" onerror="this.remove()">`:(turma==='adulto1'||turma==='jovem1')?`<img class="ebd-thumb" src="/ebd/${turma}/img/capa-licao-${String(lic.n).padStart(2,'0')}.jpg?d=2" alt="" loading="lazy" onerror="this.remove()">`:'';
       if(isLocked){
         return `<div class="ebd-item ppt-item" style="opacity:.72;cursor:pointer" onclick="abrirLicaoDetalhe(${idx})">
           ${_thumb}<div class="ebd-lic-num">${String(lic.n).padStart(2,'0')}</div>
@@ -3206,7 +3313,7 @@ function fecharEbdTurma(){
 
 function abrirLicaoDetalhe(idx){
   const _lc=EBD_LICOES[ebdTurmaAtual][idx];
-  const _detLocked=pinMaster()?false:(ebdTurmaAtual.endsWith('4') ? ebd4TriTravado() : (ebdTurmaAtual==='adulto1'||ebdTurmaAtual==='jovem1') ? ebd1T27Travado() : !!(_lc && _lc.n>0 && _lc.n>licaoDaSemana()));  /* PIN mestre abre; senão 4º tri travado até OUT e só a FUTURA trava */
+  const _detLocked=pinMaster()?false:(ebdTurmaAtual.endsWith('4') ? ebd4TriTravado() : (ebdTurmaAtual==='adulto1'||ebdTurmaAtual==='jovem1'||EBD_INF1.indexOf(ebdTurmaAtual)>=0) ? ebd1T27Travado() : !!(_lc && _lc.n>0 && _lc.n>licaoDaSemana()));  /* PIN mestre abre; senão 4º tri travado até OUT e só a FUTURA trava */
   const _needPrevia=_detLocked && !EBD_PREVIA;
   ebdDetalheIdx=idx;
   const lic=EBD_LICOES[ebdTurmaAtual][idx];

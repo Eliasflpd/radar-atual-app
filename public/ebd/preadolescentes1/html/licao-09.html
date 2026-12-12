@@ -1,0 +1,66 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 09 — A VOLTA GLORIOSA DE JESUS</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
+[hidden]{display:none!important}
+.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
+.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
+.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
+.bar .pos small{display:block;font-size:12px;opacity:.85}
+.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
+.stage img.on{display:block}
+#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
+#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
+#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
+#texto p{margin:0 0 12px}
+#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
+</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 44</b><small id="cont">1 de 4</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="44" src="/ebd/preadolescentes1/img/paginas/p044.jpg" alt="Página 44 da revista, lição 9" ><img data-n="45" src="/ebd/preadolescentes1/img/paginas/p045.jpg" alt="Página 45 da revista, lição 9" loading="lazy"><img data-n="46" src="/ebd/preadolescentes1/img/paginas/p046.jpg" alt="Página 46 da revista, lição 9" loading="lazy"><img data-n="47" src="/ebd/preadolescentes1/img/paginas/p047.jpg" alt="Página 47 da revista, lição 9" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
+(function(){
+  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
+  var pos=0, modo='pag';
+  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
+  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
+  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
+  var nav=document.getElementById('nav');
+  function mostrar(k){
+    if(!imgs.length) return;
+    pos=Math.max(0,Math.min(imgs.length-1,k));
+    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
+    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
+    cont.textContent=(pos+1)+' de '+imgs.length;
+    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
+    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
+  }
+  function ir(d){ mostrar(pos+d); }
+  if(ant) ant.addEventListener('click',function(){ ir(-1); });
+  if(prox) prox.addEventListener('click',function(){ ir(1); });
+  if(btnTxt) btnTxt.addEventListener('click',function(){
+    modo = modo==='pag' ? 'txt' : 'pag';
+    stage.hidden = modo==='txt';
+    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
+    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
+    texto.hidden = modo!=='txt';
+    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
+    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
+    else { mostrar(pos); }
+  });
+  document.addEventListener('keydown',function(e){
+    if(modo!=='pag') return;
+    if(e.key==='ArrowRight') ir(1);
+    if(e.key==='ArrowLeft') ir(-1);
+  });
+  var tx=null;
+  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(tx===null||modo!=='pag') return;
+    var dx=e.changedTouches[0].clientX-tx; tx=null;
+    if(Math.abs(dx)>50) ir(dx<0?1:-1);
+  },{passive:true});
+  mostrar(0);
+})();
+</script></body></html>
