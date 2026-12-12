@@ -11,6 +11,16 @@ async function ensure(c){
     criado_em timestamptz default now()
   )`);
 }
+// SEGURANÇA (XSS armazenado): link de vídeo e capa vão para href/src no app. Só aceita
+// http(s) (bloqueia javascript:, data:, etc.). Capa também aceita caminho relativo
+// que começa com "/" (não "//" nem "/\\", que viram URL de outro site).
+function linkHttpSeguro(u){
+  try{ var x=new URL(u); return x.protocol==='http:'||x.protocol==='https:'; }catch(_){ return false; }
+}
+function capaSegura(u){
+  if(/^\/(?![\/\\])/.test(u)) return true;
+  return linkHttpSeguro(u);
+}
 function detectar(url){
   var u=(url||'').toLowerCase();
   if(u.includes('youtube.com')||u.includes('youtu.be')) return 'youtube';
@@ -221,6 +231,11 @@ module.exports = async (req, res) => {
         const fone=(b.fone||'').toString().trim().slice(0,30);
         if(!nome || !fone){ res.status(400).json({ok:false,erro:'Nome e telefone são obrigatórios'}); return; }
         await ensureMidias(c);
+        // Valida o link ANTES de gravar qualquer coisa (inclusive a foto).
+        const videoLinkIn=(b.videoLink||'').toString().trim().slice(0,500);
+        const posterIn=(b.poster||'').toString().trim().slice(0,500);
+        if(!b.imgBase64 && b.videoLink && videoLinkIn && !linkHttpSeguro(videoLinkIn)){ res.status(400).json({ok:false,erro:'Link inválido'}); return; }
+        if(posterIn && !capaSegura(posterIn)){ res.status(400).json({ok:false,erro:'Link inválido'}); return; }
         let media_url=null, media_tipo=null;
         if(b.imgBase64){
           try{
@@ -238,10 +253,10 @@ module.exports = async (req, res) => {
             media_url='/api/videos?acao=img&id='+im.rows[0].id; media_tipo='imagem';
           }catch(e){ res.status(200).json({ok:false,erro:'Falha no upload: '+String(e.message||e).slice(0,90)}); return; }
         } else if(b.videoLink){
-          media_url=(b.videoLink||'').toString().trim().slice(0,500); media_tipo='video';
+          media_url=videoLinkIn; media_tipo='video';
         }
         let dataEv=null; const dm=(b.data||'').toString().match(/^(\d{4})-(\d{2})-(\d{2})$/); if(dm) dataEv=dm[0];
-        const poster=(b.poster||'').toString().slice(0,500)||null;
+        const poster=posterIn||null;
         const ins=await c.query('insert into midias(autor_nome,autor_cargo,autor_fone,autor_cidade,autor_bairro,autor_igreja,texto,media_url,media_tipo,data_evento,poster_url) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id',
           [nome,(b.cargo||'').toString().slice(0,60),fone,(b.cidade||'').toString().slice(0,60),(b.bairro||'').toString().slice(0,60),(b.igreja||'').toString().slice(0,90),(b.texto||'').toString().slice(0,4000),media_url,media_tipo,dataEv,poster]);
         await c.query(`insert into cadastros_crm(fone,nome,cargo,cidade,bairro,igreja) values($1,$2,$3,$4,$5,$6)

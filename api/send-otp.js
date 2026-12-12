@@ -58,13 +58,20 @@ export default async function handler(req) {
   const code = String(Math.floor(100000 + Math.random() * 900000));
   const exp = Date.now() + 10 * 60 * 1000; // 10 min
 
-  // Create signed token: base64(payload) + '.' + hmac(base64)
-  const payloadB64 = btoa(JSON.stringify({ phone: cleanPhone, code, exp }));
   // ⚠️ SEM segredo fraco de reserva. O fallback 'radar-ebd-2026' estava no
   // código-fonte: qualquer um que visse o repositório forjava um token e
   // "confirmava" sem receber código nenhum. Sem OTP_SECRET forte, recusa.
   const secret = process.env.OTP_SECRET;
   if (!secret) return Response.json({ error: 'verificação indisponível' }, { status: 503, headers: CORS });
+
+  // ⚠️ O CÓDIGO NÃO VAI NO TOKEN. Antes o payload era base64({phone, code, exp}):
+  // base64 não é segredo, então quem lia o token (ex.: pela aba de rede) lia o código
+  // e confirmava o número de outra pessoa. Agora o token leva só um "ch" =
+  // HMAC(OTP_SECRET, phone:code:exp). Quem não tem o segredo não consegue
+  // montar nem testar códigos; a verificação recalcula o ch com o código digitado.
+  const ch = await hmacSign(cleanPhone + ':' + code + ':' + exp, secret);
+  // Token: base64(payload) + '.' + hmac(payload)
+  const payloadB64 = btoa(JSON.stringify({ phone: cleanPhone, exp, ch }));
   const sig = await hmacSign(payloadB64, secret);
   const token = payloadB64 + '.' + sig;
 
@@ -108,8 +115,9 @@ export default async function handler(req) {
           ...(body.diag === true ? { motivo } : {}) },
         { status: 502, headers: CORS });
     }
-  } else {
-    // DEV: log the OTP (configure FONNTE_TOKEN in Vercel env vars for production)
+  } else if (process.env.NODE_ENV !== 'production') {
+    // DEV: sem FONNTE_TOKEN o código não sai de lugar nenhum. Só registra no log
+    // fora de produção — em produção o código nunca vai para o log.
     console.log(`[DEV OTP] ${cleanPhone} → ${code}`);
   }
 

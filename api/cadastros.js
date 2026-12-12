@@ -29,9 +29,10 @@ function pareceBrasil(d) {
 // digita o número de outro nunca recebe o código — ele foi pro celular do dono.
 //
 // O token vem do send-otp assim:  base64(payload) + '.' + hmac(payload, OTP_SECRET)
-// e payload = { phone, code, exp }. Conferimos aqui a MESMA assinatura, e que o
-// código é DESTE número, não de outro. Sem OTP_SECRET forte na Vercel isto NÃO
-// passa — nada de cair num segredo escrito no código.
+// e payload = { phone, exp, ch }, onde ch = HMAC(OTP_SECRET, phone:code:exp).
+// O CÓDIGO NÃO ESTÁ NO TOKEN (antes estava, em base64 — qualquer um lia). Conferimos
+// a assinatura do token, que o código digitado bate com o ch (recalculando o HMAC)
+// e que o código é DESTE número. Sem OTP_SECRET forte na Vercel isto NÃO passa.
 function confereCodigo(token, code, whatsapp) {
   try {
     const secret = process.env.OTP_SECRET;
@@ -45,11 +46,16 @@ function confereCodigo(token, code, whatsapp) {
     const a = Buffer.from(assinaturaVinda), b = Buffer.from(esperada);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
     const payload = JSON.parse(Buffer.from(payloadB64, 'base64').toString('utf8'));
+    // tokens antigos (com `code` em texto e sem `ch`) são recusados
+    if (!payload || typeof payload.ch !== 'string' || typeof payload.exp !== 'number') return false;
     if (Date.now() > payload.exp) return false;
-    if (String(code).trim() !== String(payload.code)) return false;
     // ⚠️ o código foi emitido PRA ESTE número — sem esta linha, um código
     // legítimo do próprio atacante liberaria o crachá do número da vítima.
     if (String(payload.phone).replace(/\D/g, '') !== String(whatsapp).replace(/\D/g, '')) return false;
+    const chEsperado = crypto.createHmac('sha256', secret)
+      .update(String(payload.phone) + ':' + String(code).trim() + ':' + String(payload.exp)).digest('hex');
+    const c1 = Buffer.from(payload.ch), c2 = Buffer.from(chEsperado);
+    if (c1.length !== c2.length || !crypto.timingSafeEqual(c1, c2)) return false;
     return true;
   } catch (_) { return false; }
 }
