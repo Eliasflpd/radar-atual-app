@@ -1,0 +1,222 @@
+{
+  "_aviso": "O Ouvinte Original. Cada cartão tem fonte e grau de certeza (fato | consenso | hipótese | a conferir). 'frase' é trecho curto do próprio texto bíblico, em destaque. Medidas convertidas são aproximadas e dizem isso.",
+  "passagens": [
+    {
+      "id": "joao-2-1-11",
+      "titulo": "Bodas de Caná",
+      "referencia": "João 2:1–11",
+      "cartoes": [
+        {
+          "tipo": "moeda",
+          "titulo": "Moeda e medidas",
+          "frase": "seis talhas de pedra",
+          "texto": "Seis talhas de pedra, cada uma com duas ou três metretas. A metreta é uma medida de cerca de 39 litros: cada talha guardava algo perto de 80 a 120 litros.",
+          "fontes": [
+            {
+              "nome": "João 2:6 (texto bíblico)",
+              "url": "https://biblehub.com/john/2-6.htm"
+            },
+            {
+              "nome": "Strong G3355, metrētēs (Bible Hub)",
+              "url": "https://biblehub.com/strongs/new/greek/3355.htm"
+            }
+          ],
+          "certeza": "consenso",
+          "nota": "Conversão aproximada; a conferir o valor exato do léxico."
+        },
+        {
+          "tipo": "distancia",
+          "titulo": "Distância e rota",
+          "frase": "desceu a Cafarnaum",
+          "texto": "João 2:12 diz que Jesus desceu a Cafarnaum depois da festa. Caná: a identificação mais defendida hoje é Khirbet Qana, segundo estudos recentes; Kafr Kanna é a tradição. A distância até Cafarnaum não foi confirmada em fonte acadêmica.",
+          "fontes": [
+            {
+              "nome": "João 2:12 (texto bíblico)",
+              "url": "https://biblehub.com/john/2-12.htm"
+            },
+            {
+              "nome": "Khirbet Qana (Wikipedia, citando Richardson)",
+              "url": "https://en.wikipedia.org/wiki/Khirbet_Qana"
+            },
+            {
+              "nome": "Bible Gateway, Cana of Galilee",
+              "url": "https://www.biblegateway.com/resources/encyclopedia-of-the-bible/Cana-Galilee"
+            }
+          ],
+          "certeza": "consenso",
+          "nota": "Consenso parcial: a localização não é fechada. Distância em km: a conferir."
+        },
+        {
+          "tipo": "epoca",
+          "titulo": "Época do ano e clima",
+          "frase": "Três dias depois",
+          "texto": "João 2:1 situa a festa com a expressão \"três dias depois\". O texto não diz em que estação do ano aconteceu nem o clima da região.",
+          "fontes": [
+            {
+              "nome": "João 2:1 (texto bíblico)",
+              "url": "https://biblehub.com/john/2-1.htm"
+            }
+          ],
+          "certeza": "hipótese",
+          "nota": "Dados de clima da Galileia precisam de fonte própria antes de entrar."
+        },
+        {
+          "tipo": "costume",
+          "titulo": "O costume por trás da frase",
+          "frase": "nos sete dias das bodas",
+          "texto": "Em Juízes 14:12, Sansão fala dos \"sete dias das bodas\": a festa de casamento durava vários dias. Não é o mesmo casamento, mas mostra o costume de festas longas.",
+          "fontes": [
+            {
+              "nome": "Juízes 14:12 (texto bíblico)",
+              "url": "https://biblehub.com/judges/14-12.htm"
+            }
+          ],
+          "certeza": "fato",
+          "nota": "Fato sobre o texto de Juízes; aplicar a Caná é inferência."
+        }
+      ]
+    },
+    {
+      "id": "lucas-15-8-10",
+      "titulo": "A dracma perdida",
+      "referencia": "Lucas 15:8–10",
+      "cartoes": [
+        {
+          "tipo": "moeda",
+          "titulo": "A dracma",
+          "frase": "uma dracma",
+          "texto": "Dracma era uma moeda grega de prata. Quanto valia em relação ao denário romano ainda é tema de estudo: a equivalência que circula é aproximada.",
+          "fontes": [
+            {
+              "nome": "Lucas 15:8 (texto bíblico)",
+              "url": "https://biblehub.com/luke/15-8.htm"
+            },
+            {
+              "nome": "Denarius (Wikipedia, citando Harl 1996)",
+              "url": "https://en.wikipedia.org/wiki/Denarius"
+            }
+          ],
+          "certeza": "consenso",
+          "nota": "A moeda grega é consenso. O valor exato em dinheiro: a conferir em Harl (1996)."
+        },
+        {
+          "tipo": "costume",
+          "titulo": "Casa e lamparina",
+          "frase": "não acende a candeia, e não varre a casa",
+          "texto": "Jesus pergunta o que faz a mulher que perdeu uma dracma: acende a candeia, varre a casa e busca com diligência. O gesto é descrito pelo texto; o tipo de casa e de piso precisa de fonte própria.",
+          "fontes": [
+            {
+              "nome": "Lucas 15:8 (texto bíblico)",
+              "url": "https://biblehub.com/luke/15-8.htm"
+            }
+          ],
+          "certeza": "fato",
+          "nota": "O gesto é fato do texto. Detalhes da casa (janela, piso): a conferir."
+        },
+        {
+          "tipo": "hipotese",
+          "titulo": "Por que dez dracmas?",
+          "frase": "tendo dez dracmas",
+          "texto": "Comentários propõem duas leituras para as dez moedas: poupança da mulher ou adorno de cabeça. Nenhuma foi confirmada por fonte histórica aberta.",
+          "fontes": [
+            {
+              "nome": "Lucas 15:8 (texto bíblico)",
+              "url": "https://biblehub.com/luke/15-8.htm"
+            }
+          ],
+          "certeza": "hipótese",
+          "nota": "Apresentar as duas leituras como hipóteses. Não afirmar dote."
+        },
+        {
+          "tipo": "texto",
+          "titulo": "A alegria que se espalha",
+          "frase": "Alegrai-vos comigo",
+          "texto": "A mulher chama as amigas e vizinhas para celebrar. Jesus diz que há alegria diante dos anjos de Deus por um pecador que se arrepende.",
+          "fontes": [
+            {
+              "nome": "Lucas 15:9–10 (texto bíblico)",
+              "url": "https://biblehub.com/luke/15-9.htm"
+            }
+          ],
+          "certeza": "fato",
+          "nota": "Fato do texto. O costume de celebrar com vizinhos não foi confirmado em fonte aberta: a conferir."
+        }
+      ]
+    },
+    {
+      "id": "mateus-20-1-16",
+      "titulo": "Os trabalhadores da vinha",
+      "referencia": "Mateus 20:1–16",
+      "cartoes": [
+        {
+          "tipo": "moeda",
+          "titulo": "O denário",
+          "frase": "um denário por dia",
+          "texto": "O acordo foi um denário pelo dia de trabalho. Ou seja, o denário era o pagamento de um dia de trabalhador comum.",
+          "fontes": [
+            {
+              "nome": "Mateus 20:2 (texto bíblico)",
+              "url": "https://biblehub.com/matthew/20-2.htm"
+            },
+            {
+              "nome": "Smith's Bible Dictionary, verbete Denarius",
+              "url": "https://www.biblestudytools.com/dictionaries/smiths-bible-dictionary/denarius.html"
+            }
+          ],
+          "certeza": "fato",
+          "nota": "O texto é fato. O valor em dinheiro não foi confirmado, por isso não é informado."
+        },
+        {
+          "tipo": "epoca",
+          "titulo": "As horas do dia",
+          "frase": "Cerca da hora terceira",
+          "texto": "As horas do texto: terceira, sexta, nona e undécima. Contando do nascer do sol, a terceira hora era por volta de 9h, a sexta por volta de 12h, a nona por volta de 15h e a décima primeira por volta de 17h.",
+          "fontes": [
+            {
+              "nome": "Roman timekeeping (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Roman_timekeeping"
+            },
+            {
+              "nome": "Mateus 20:3–9 (texto bíblico)",
+              "url": "https://biblehub.com/matthew/20-3.htm"
+            }
+          ],
+          "certeza": "consenso",
+          "nota": "Horas aproximadas. Há debate acadêmico sobre o sistema de horas do Evangelho."
+        },
+        {
+          "tipo": "costume",
+          "titulo": "Chamados a qualquer hora",
+          "frase": "saiu de madrugada",
+          "texto": "O dono da vinha saiu de madrugada e voltou em outros horários do dia, até quase o fim da tarde. O texto mostra esse ritmo; o motivo de cada contratação não é detalhado.",
+          "fontes": [
+            {
+              "nome": "Mateus 20:1 (texto bíblico)",
+              "url": "https://biblehub.com/matthew/20-1.htm"
+            }
+          ],
+          "certeza": "fato",
+          "nota": "Fato do texto. A prática de colheita sazonal na Galileia: a conferir."
+        },
+        {
+          "tipo": "costume",
+          "titulo": "Pagar no fim do dia",
+          "frase": "paga-lhes o salário",
+          "texto": "Em Mateus 20:8, ao anoitecer, o senhor da vinha manda chamar os trabalhadores e pagar o salário, começando pelos últimos. A lei mandava pagar o diarista sem atraso.",
+          "fontes": [
+            {
+              "nome": "Levítico 19:13 (texto bíblico)",
+              "url": "https://biblehub.com/leviticus/19-13.htm"
+            },
+            {
+              "nome": "Deuteronômio 24:15 (texto bíblico)",
+              "url": "https://biblehub.com/deuteronomy/24-15.htm"
+            }
+          ],
+          "certeza": "fato",
+          "nota": "Textos de Levítico e Deuteronômio são fato. A ligação com regras judaicas posteriores: a conferir."
+        }
+      ]
+    }
+  ]
+}
