@@ -9,30 +9,40 @@
 <style>
 /* ORAÇÕES DE GUERRA (06/12/2026, pedido do Elias: "crie um módulo pra ela, sempre que eu precisar vou lá").
    Lista em oracoes.json. Ao abrir, guarda cada oração e a capa no aparelho (cache radar-conteudo-v1),
-   para abrirem mesmo sem internet. */
+   para abrirem mesmo sem internet.
+   12/12/2026 — TELA FIXA: uma oração por página, com ‹ › e pontos. Nada rola: o cartão ocupa a altura que sobra. */
 :root{--az:#0A1729;--az2:#11233B;--ouro:#E9B54C;--ouro2:#F3C969;--txt:#F1F4F8;--sub:#A9B6C6;--fogo:#e0703a}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-body{background:radial-gradient(120% 50% at 50% 0%,#3a1a12 0%,#14294a 35%,var(--az) 70%) fixed,var(--az);min-height:100vh}
-.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 4px}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--az);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:radial-gradient(120% 50% at 50% 0%,#3a1a12 0%,#14294a 35%,var(--az) 70%) fixed,var(--az)}
+.topo{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 16px 4px;flex-shrink:0}
 .voltar{background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);border-radius:10px;height:40px;padding:0 14px;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
-main{max-width:860px;margin:0 auto;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
-h1{font:800 30px/1.15 Georgia,'Times New Roman',serif;margin:14px 0 6px}
+main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%;max-width:860px;margin:0 auto;padding:4px 16px calc(12px + env(safe-area-inset-bottom))}
+h1{font:800 28px/1.15 Georgia,'Times New Roman',serif;margin:8px 0 6px;flex-shrink:0}
 h1 em{color:var(--ouro);font-style:italic}
-.traco{width:48px;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--fogo),var(--ouro));margin:0 0 14px}
-.intro{font:400 17px/1.55 Georgia,serif;color:var(--sub);margin:0 0 18px}
-.card{display:block;width:100%;text-align:left;background:var(--az2);border:1px solid rgba(233,181,76,.35);border-radius:16px;overflow:hidden;margin:0 0 16px;color:var(--txt);cursor:pointer;padding:0;font-family:inherit;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#1b1410}
-.card .sem-capa{aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#3a1a12,#0A1729)}
-.card .corpo{padding:14px 16px 16px}
+.traco{width:48px;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--fogo),var(--ouro));margin:0 0 12px;flex-shrink:0}
+.intro{font:400 16px/1.5 Georgia,serif;color:var(--sub);margin:0 0 12px;flex-shrink:0}
+.lista{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%;text-align:left;background:var(--az2);border:1px solid rgba(233,181,76,.35);border-radius:16px;overflow:hidden;margin:0;color:var(--txt);cursor:pointer;padding:0;font-family:inherit;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.card[hidden]{display:none}
+.card img{flex:1 1 0;min-height:0;width:100%;height:0;object-fit:cover;background:#1b1410}
+.card .sem-capa{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#3a1a12,#0A1729)}
+.card .corpo{flex:0 0 auto;padding:12px 16px 14px}
 .card b{display:block;font:800 21px/1.25 Georgia,serif}
-.card .ref{display:block;font:700 13.5px/1.35 system-ui,sans-serif;color:var(--ouro2);margin-top:6px;letter-spacing:.3px}
-.card small{display:block;font:italic 400 15.5px/1.5 Georgia,serif;color:var(--sub);margin-top:8px}
-.card .rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.card .ref{display:block;font:700 13.5px/1.35 system-ui,sans-serif;color:var(--ouro2);margin-top:5px;letter-spacing:.3px}
+.card small{display:block;font:italic 400 15.5px/1.45 Georgia,serif;color:var(--sub);margin-top:6px}
+.card .rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .ler{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:11px;background:linear-gradient(180deg,#F3C969,#d39a32);color:#0A1729;font:800 15px/1 system-ui,sans-serif}
 .guardada{font:600 12.5px/1.3 system-ui,sans-serif;color:#7fd3a0}
-.dica{font:400 14px/1.5 system-ui,sans-serif;color:var(--sub);border-top:1px solid rgba(160,185,215,.18);padding-top:12px;margin-top:6px}
-@media(min-width:1000px){.lista{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{margin:0}}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;margin-top:10px;flex-shrink:0}
+.pager[hidden]{display:none}
+.pager button{width:52px;height:44px;flex-shrink:0;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(233,181,76,.45);color:var(--ouro2);font:700 26px/1 system-ui,sans-serif;cursor:pointer;padding:0}
+.pager button:disabled{opacity:.35;cursor:default}
+.pontos{display:flex;align-items:center;gap:8px}
+.pontos i{width:9px;height:9px;border-radius:50%;background:rgba(169,182,198,.35)}
+.pontos i.on{background:var(--ouro2);width:24px;border-radius:6px}
+.contagem{font:600 14px/1 system-ui,sans-serif;color:var(--sub);min-width:58px;text-align:center}
+.dica{font:400 13.5px/1.45 system-ui,sans-serif;color:var(--sub);border-top:1px solid rgba(160,185,215,.18);padding-top:10px;margin:10px 0 0;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -42,11 +52,18 @@ h1 em{color:var(--ouro);font-style:italic}
   <div class="traco"></div>
   <p class="intro">Orações para ler no culto, no púlpito ou de joelhos em casa. Ficam guardadas no aparelho e abrem até sem internet.</p>
   <div class="lista" id="lista"></div>
+  <nav class="pager" id="pager" hidden>
+    <button id="ant" aria-label="Oração anterior">‹</button>
+    <div class="pontos" id="pontos"></div>
+    <span class="contagem" id="contagem"></span>
+    <button id="prox" aria-label="Próxima oração">›</button>
+  </nav>
   <p class="dica">🔆 Com a oração aberta, a tela não apaga. Use A− e A+ para ajustar o tamanho da letra.</p>
 </main>
 <script>
 (function(){
   var CACHE='radar-conteudo-v1';
+  var atual=0, total=0;
   function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   document.getElementById('btn-voltar').onclick=function(){ if(history.length>1) history.back(); else location.href='/'; };
   function guardar(x){
@@ -57,7 +74,17 @@ h1 em{color:var(--ouro);font-style:italic}
       }));
     }).then(function(){ var e=document.getElementById('g-'+x.id); if(e) e.textContent='✓ Guardada no aparelho'+(x.minutos?' · '+x.minutos+' min':''); }).catch(function(){});
   }
+  function mostrarPagina(i){
+    var cards=document.querySelectorAll('#lista .card');
+    atual=Math.max(0,Math.min(i,total-1));
+    Array.prototype.forEach.call(cards,function(c,k){ c.hidden = (k!==atual); });
+    Array.prototype.forEach.call(document.querySelectorAll('#pontos i'),function(p,k){ p.className = (k===atual?'on':''); });
+    document.getElementById('contagem').textContent=(atual+1)+' de '+total;
+    document.getElementById('ant').disabled = atual===0;
+    document.getElementById('prox').disabled = atual===total-1;
+  }
   function mostrar(lst){
+    total=lst.length;
     document.getElementById('lista').innerHTML=lst.map(function(x){
       return '<button class="card" data-href="'+esc(x.arquivo)+'">'+
         '<img src="'+esc(x.capa)+'" alt="'+esc(x.titulo)+'" onerror="this.outerHTML=\'<div class=sem-capa>🔥</div>\'">'+
@@ -65,12 +92,17 @@ h1 em{color:var(--ouro);font-style:italic}
         '<div class="rodape"><span class="ler">🔥 Abrir oração</span><span class="guardada" id="g-'+esc(x.id)+'">'+(x.minutos?('cerca de '+x.minutos+' min'):'')+'</span></div></div></button>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.card'),function(b){ b.onclick=function(){ location.href=b.getAttribute('data-href'); }; });
+    document.getElementById('pontos').innerHTML=lst.map(function(){return '<i></i>';}).join('');
+    document.getElementById('pager').hidden = total<=1;
+    document.getElementById('ant').onclick=function(){ mostrarPagina(atual-1); };
+    document.getElementById('prox').onclick=function(){ mostrarPagina(atual+1); };
+    mostrarPagina(0);
     lst.forEach(guardar);
   }
   fetch('oracoes.json').then(function(r){return r.json();}).then(function(j){ mostrar(j.oracoes||[]); })
     .catch(function(){ document.getElementById('lista').innerHTML='<p class="intro">Não consegui abrir a lista agora. Tente de novo em instantes.</p>'; });
 })();
 </script>
-<script src="/_uso.js?v=1" defer></script>
+<script src="/_uso.js?v=403" defer></script>
 </body>
 </html>
