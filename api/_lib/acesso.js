@@ -2,7 +2,17 @@
 // GET ?phone=NUM                         -> {status:'ativo'|'expirado'|'novo', dias, ate}
 // GET ?token=ADMIN&liberar=NUM&meses=N    -> libera a pessoa por N meses (default 1)
 const { Client } = require('pg');
+const { cobrancaAtiva } = require('./cobranca.js');
 const OWNER = '5599988031747'; // Elias nunca é bloqueado
+
+// DECISÃO DO GATE (função pura, para testar sem banco).
+// Com a cobrança DESLIGADA (COBRANCA_ATIVA ausente ou != 'true') ninguém expira:
+// responde 'ativo' mesmo para quem venceu. Com ela LIGADA, vale a regra antiga.
+function decidirAcesso(ate, agora, ativa) {
+  const dias = Math.ceil((ate - agora) / 86400000);
+  if (!ativa) return { status: 'ativo', dias, cobranca: false };
+  return { status: agora <= ate ? 'ativo' : 'expirado', dias, cobranca: true };
+}
 
 // 15/11/2026: colunas da estatística de uso (criadas uma vez por instância)
 let _colsOk = false;
@@ -77,9 +87,10 @@ module.exports = async (req, res) => {
     if (!r.rows[0]) { res.json({ ok:true, status:'novo' }); return; }
     const ate = new Date(r.rows[0].ate).getTime();
     const agora = new Date(r.rows[0].agora).getTime();
-    const dias = Math.ceil((ate - agora) / 86400000);
-    res.json({ ok:true, status: agora <= ate ? 'ativo' : 'expirado', dias, ate: r.rows[0].ate });
+    const d = decidirAcesso(ate, agora, cobrancaAtiva());
+    res.json({ ok:true, status: d.status, dias: d.dias, ate: r.rows[0].ate, cobranca: d.cobranca });
   } catch (e) {
     res.status(200).json({ ok:false, err: String(e && e.message || e).slice(0,140) });
   } finally { try { await c.end(); } catch (_) {} }
 };
+module.exports.decidirAcesso = decidirAcesso;

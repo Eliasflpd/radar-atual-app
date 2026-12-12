@@ -41,6 +41,12 @@ if(false){
 
 const ADMIN_PHONES=['99988031747'];
 
+// INTERRUPTOR DA COBRANÇA (12/12/2026). false = RADAR liberado para todos: sem PIX,
+// sem tela de "período gratuito terminou", sem trava dos 30 dias.
+// Para religar: true AQUI e COBRANCA_ATIVA=true na Vercel (os dois juntos).
+// Desligado em qualquer um dos lados, nada é cobrado. Ver api/_lib/cobranca.js.
+const RADAR_COBRANCA_ATIVA=false;
+
 function checkAuth(){
   if(getUser()) return true;
   ocultarTodas();
@@ -261,6 +267,7 @@ async function verificarAcesso(){
     var d=await r.json();
     if(!d||!d.ok){ return; }                 // erro/DB fora = não trava ninguém (fail-open)
     if(d.status==='novo'){ salvarNuvem(u.nome,u.cargo,u.whatsapp); return; } // começa os 30 dias agora
+    if(!RADAR_COBRANCA_ATIVA) return;         // cobrança desligada: ninguém é bloqueado
     if(d.status==='expirado'){ _acessoBloqueado=true; mostrarBloqueio(); }
   }catch(e){ /* offline: não trava */ }
 }
@@ -269,6 +276,7 @@ function copiarTexto(txt, btnId){
   var b=document.getElementById(btnId); if(b){ var t=b.textContent; b.textContent='✅ Copiado!'; setTimeout(function(){b.textContent=t;},1600); }
 }
 async function gerarPixAsaas(){
+  if(!RADAR_COBRANCA_ATIVA) return;
   var u=getUser()||{};
   var cpf=(document.getElementById('bloq-cpf').value||'').replace(/\D/g,'');
   var er=document.getElementById('bloq-cpf-erro');
@@ -295,6 +303,7 @@ async function gerarPixAsaas(){
   }catch(e){ er.textContent='Sem conexão agora. Tente de novo.'; er.style.display='block'; btn.textContent='Gerar PIX ➜'; btn.disabled=false; }
 }
 async function jaPaguei(){
+  if(!RADAR_COBRANCA_ATIVA) return;
   var u=getUser(); if(!u||!u.whatsapp) return;
   var b=document.getElementById('bloq-japaguei'); if(b){b.textContent='Verificando…';b.disabled=true;}
   try{
@@ -304,6 +313,7 @@ async function jaPaguei(){
   if(b){b.textContent='Ainda não liberado — mande o comprovante 🙏';b.disabled=false;}
 }
 function mostrarBloqueio(){
+  if(!RADAR_COBRANCA_ATIVA){ _acessoBloqueado=false; return; }   // cobrança desligada: tela de pagamento nunca aparece
   var u=getUser()||{}; var nome=(u.nome||'').split(/\s+/)[0];
   var msg=encodeURIComponent('Ola! Sou '+(u.nome||'')+' ('+(u.whatsapp||'')+'). Paguei a assinatura do RADAR e estou enviando o comprovante.');
   var wa='https://wa.me/5599988031747?text='+msg;
