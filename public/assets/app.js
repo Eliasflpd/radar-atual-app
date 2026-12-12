@@ -2056,6 +2056,22 @@ function abrirMod(id){
     sd.onerror=function(){ window._detetiveCarregando=false; alert('Não consegui abrir o Detetive agora. Verifique a internet.'); voltarHome(); };
     document.head.appendChild(sd); return;
   }
+  if(id==='raiox'){
+    if(typeof abrirRaiox==='function'){ abrirRaiox(); return; }
+    if(window._raioxCarregando) return; window._raioxCarregando=true;
+    var srx=document.createElement('script'); srx.src='/assets/raiox.js?v=406';
+    srx.onload=function(){ abrirRaiox(); };
+    srx.onerror=function(){ alert('Não consegui abrir o Raio-X agora. Verifique a internet.'); voltarHome(); };
+    document.head.appendChild(srx); return;
+  }
+  if(id==='ouvinte'){
+    if(typeof abrirOuvinte==='function'){ abrirOuvinte(); return; }
+    if(window._ouvinteCarregando) return; window._ouvinteCarregando=true;
+    var sov=document.createElement('script'); sov.src='/assets/ouvinte.js?v=406';
+    sov.onload=function(){ abrirOuvinte(); };
+    sov.onerror=function(){ alert('Não consegui abrir o Ouvinte agora. Verifique a internet.'); voltarHome(); };
+    document.head.appendChild(sov); return;
+  }
   if(id==='jornal'){
     // o jornal mora em /assets/jornal.js e só carrega quando alguém abre
     if(typeof abrirJornal==='function'){ abrirJornal(); return; }

@@ -1,13 +1,10 @@
-export const config = { runtime: 'edge' };
+// Runtime Node (e não mais edge) para poder conferir os limites de tentativas no Postgres (api/_lib/limites.js).
+const crypto = require('crypto');
+const { Client } = require('pg');
+const LIM = require('./_lib/limites.js');
 
-async function hmacSign(data, secret) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw', enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const buf = await crypto.subtle.sign('HMAC', key, enc.encode(data));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+function hmacSign(data, secret) {
+  return crypto.createHmac('sha256', secret).update(data).digest('hex');
 }
 
 // comparação de tempo constante (não vaza, pela demora, quantos caracteres batem)
@@ -25,57 +22,91 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-export default async function handler(req) {
-  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: CORS });
+module.exports = async (req, res) => {
+  for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
+  if (req.method === 'OPTIONS') { res.status(200).end(); return; }
+  if (req.method !== 'POST') { res.status(405).send('Method not allowed'); return; }
 
-  let body;
-  try { body = await req.json(); } catch { return new Response('Bad request', { status: 400, headers: CORS }); }
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  if (!body || typeof body !== 'object') { res.status(400).send('Bad request'); return; }
 
   const { token, code } = body;
 
   if (!token || !code) {
-    return Response.json({ error: 'Dados incompletos' }, { status: 400, headers: CORS });
+    res.status(400).json({ error: 'Dados incompletos' });
+    return;
   }
 
-  const dotIdx = token.indexOf('.');
+  const tok = String(token);
+  const dotIdx = tok.indexOf('.');
   if (dotIdx < 0) {
-    return Response.json({ error: 'Token inválido' }, { status: 400, headers: CORS });
+    res.status(400).json({ error: 'Token inválido' });
+    return;
   }
 
-  const payloadB64 = token.slice(0, dotIdx);
-  const givenSig   = token.slice(dotIdx + 1);
+  const payloadB64 = tok.slice(0, dotIdx);
+  const givenSig = tok.slice(dotIdx + 1);
 
   let payload;
-  try { payload = JSON.parse(atob(payloadB64)); } catch {
-    return Response.json({ error: 'Token corrompido' }, { status: 400, headers: CORS });
+  try { payload = JSON.parse(Buffer.from(payloadB64, 'base64').toString('utf8')); } catch (e) {
+    res.status(400).json({ error: 'Token corrompido' });
+    return;
+  }
+  if (!payload || typeof payload !== 'object') {
+    res.status(400).json({ error: 'Token corrompido' });
+    return;
   }
 
   // Check expiry
   if (typeof payload.exp !== 'number' || Date.now() > payload.exp) {
-    return Response.json({ error: 'Código expirado. Solicite um novo.' }, { status: 400, headers: CORS });
+    res.status(400).json({ error: 'Código expirado. Solicite um novo.' });
+    return;
   }
 
   // Verify signature — sem segredo fraco de reserva (ver send-otp.js)
   const secret = process.env.OTP_SECRET;
-  if (!secret) return Response.json({ error: 'verificação indisponível' }, { status: 503, headers: CORS });
-  const expectedSig = await hmacSign(payloadB64, secret);
+  if (!secret) { res.status(503).json({ error: 'verificação indisponível' }); return; }
+  const expectedSig = hmacSign(payloadB64, secret);
   if (!iguaisTempoConstante(givenSig, expectedSig)) {
-    return Response.json({ error: 'Token inválido' }, { status: 400, headers: CORS });
+    res.status(400).json({ error: 'Token inválido' });
+    return;
   }
 
   // Tokens antigos traziam o código em texto (campo `code`), sem `ch`. Recusa:
   // expiram em 10 min de qualquer jeito, e o código deles já pode ter sido lido.
   if (typeof payload.ch !== 'string' || !payload.phone) {
-    return Response.json({ error: 'Código expirado. Solicite um novo.' }, { status: 400, headers: CORS });
+    res.status(400).json({ error: 'Código expirado. Solicite um novo.' });
+    return;
   }
 
-  // Check code: recalcula o ch com o código digitado e compara em tempo constante
-  const esperadoCh = await hmacSign(String(payload.phone) + ':' + String(code).trim() + ':' + payload.exp, secret);
-  if (!iguaisTempoConstante(payload.ch, esperadoCh)) {
-    return Response.json({ error: 'Código incorreto. Tente novamente.' }, { status: 400, headers: CORS });
-  }
+  // LIMITE DE TENTATIVAS (12/12/2026): 5 erradas por número em 15 min → bloqueio de 15 min e o token
+  // em uso é queimado. Se o banco falhar, recusa (falha fechada).
+  const cs = (process.env.RADAR_DB_DATABASE_URL || process.env.RADAR_DB);
+  if (!cs) { res.status(503).json({ error: 'verificação indisponível, tente de novo em instantes' }); return; }
+  const c = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
+  try {
+    await c.connect();
+    // CONTA A TENTATIVA ANTES DE COMPARAR (atômico). Acima do limite: 429 sem comparar nada.
+    const t = await LIM.iniciarTentativa(c, payload.phone, tok);
+    if (!t.permitido) { res.status(429).json({ error: LIM.MSG_VERIF }); return; }
 
-  const uid = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  return Response.json({ ok: true, uid }, { headers: CORS });
-}
+    // Check code: recalcula o ch com o código digitado e compara em tempo constante
+    const esperadoCh = hmacSign(String(payload.phone) + ':' + String(code).trim() + ':' + payload.exp, secret);
+    if (iguaisTempoConstante(payload.ch, esperadoCh)) {
+      await LIM.acertou(c, payload.phone);
+      const uid = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      res.status(200).json({ ok: true, uid });
+      return;
+    }
+
+    const bloqueou = await LIM.errouTentativa(c, payload.phone, tok, t.n);
+    if (bloqueou) { res.status(429).json({ error: LIM.MSG_VERIF }); return; }
+    res.status(400).json({ error: 'Código incorreto. Tente novamente.' });
+  } catch (e) {
+    console.error('limites de verificação indisponíveis:', e.message);
+    res.status(503).json({ error: 'verificação indisponível, tente de novo em instantes' });
+  } finally {
+    try { await c.end(); } catch (_) {}
+  }
+};
