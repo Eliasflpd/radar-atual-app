@@ -5,6 +5,7 @@ const { Client } = require('pg');
 // Então quem tentar pegar um crachá com o número dos outros acende uma luz no
 // celular do dono na mesma hora. Ver o cabeçalho de api/_lib/chave.js.
 const CHAVE = require('./_lib/chave.js');
+const LIM = require('./_lib/limites.js');
 const crypto = require('crypto');
 
 // 12/10/2026 — "é Brasil?" pelo FORMATO do número, não pelo tamanho. Antes: 10 ou 11 dígitos = Brasil
@@ -157,7 +158,18 @@ module.exports = async (req, res) => {
           // desta conta) OU pra quem trouxe o código de confirmação DESTE número.
           // Sem uma das duas coisas, nenhum crachá sai — e o app avisa que
           // precisa do código (precisa_codigo abaixo). É isto que fecha o buraco.
-          codigoOk = confereCodigo(b && b.otp_token, b && b.otp_code, whatsapp);
+          // LIMITE DE TENTATIVAS (12/12/2026): código errado conta; 5 erradas bloqueiam o número por 15 min
+          // e queimam o token. Banco falhando cai no catch abaixo: sem crachá (falha fechada).
+          const tentouCodigo = !!(b && b.otp_token && b.otp_code);
+          if (tentouCodigo && await LIM.verifBloqueado(c, whatsapp, b.otp_token)) {
+            codigoOk = false;
+          } else {
+            codigoOk = confereCodigo(b && b.otp_token, b && b.otp_code, whatsapp);
+            if (tentouCodigo) {
+              if (codigoOk) await LIM.verifAcertou(c, whatsapp);
+              else await LIM.verifErrou(c, whatsapp, b.otp_token);
+            }
+          }
           if (!mesmoAparelho && codigoOk) {
             const e = await CHAVE.emitir(c, whatsapp, cargo || 'aparelho');
             if (e && e.ok) chaveNova = e.chave;

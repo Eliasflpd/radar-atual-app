@@ -1,13 +1,10 @@
-export const config = { runtime: 'edge' };
+// Runtime Node (e não mais edge) para poder conferir os limites de envio no Postgres (api/_lib/limites.js).
+const crypto = require('crypto');
+const { Client } = require('pg');
+const LIM = require('./_lib/limites.js');
 
-async function hmacSign(data, secret) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw', enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const buf = await crypto.subtle.sign('HMAC', key, enc.encode(data));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+function hmacSign(data, secret) {
+  return crypto.createHmac('sha256', secret).update(data).digest('hex');
 }
 
 // DDDs que existem no Brasil
@@ -25,12 +22,21 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-export default async function handler(req) {
-  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: CORS });
+// IP do cliente: primeiro IP do x-forwarded-for (a Vercel põe o IP real ali).
+function ipDe(req) {
+  const h = req.headers || {};
+  return String(h['x-forwarded-for'] || h['x-real-ip'] || (req.socket && req.socket.remoteAddress) || 'desconhecido')
+    .split(',')[0].trim().slice(0, 64);
+}
 
-  let body;
-  try { body = await req.json(); } catch { return new Response('Bad request', { status: 400, headers: CORS }); }
+module.exports = async (req, res) => {
+  for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
+  if (req.method === 'OPTIONS') { res.status(200).end(); return; }
+  if (req.method !== 'POST') { res.status(405).send('Method not allowed'); return; }
+
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  if (!body || typeof body !== 'object') { res.status(400).send('Bad request'); return; }
 
   const { phone, nome } = body;
   const cleanPhone = String(phone || '').replace(/\D/g, '');
@@ -38,41 +44,48 @@ export default async function handler(req) {
   const intl = body.intl === true;
 
   // 8 a 15 dígitos — o mesmo que o app aceita, pra não barrar quem é de fora do
-  // Brasil (Angola +244, Portugal +351...). Antes exigia 10-11 e prendia o
-  // código só no Brasil.
+  // Brasil (Angola +244, Portugal +351...).
   if (!cleanPhone || cleanPhone.length < 8 || cleanPhone.length > 15) {
-    return Response.json({ error: 'Número de WhatsApp inválido' }, { status: 400, headers: CORS });
+    res.status(400).json({ error: 'Número de WhatsApp inválido' });
+    return;
   }
-  // Pra ENTREGAR pelo Fonnte precisa do código do país. Brasil curto (10/11) leva
-  // 55; número que já veio com código de país (12+) vai como está — senão um
-  // +244 de Angola viraria 55244... e a mensagem nunca chegaria.
-  // ⚠️ 12/10/2026 — BUG QUE MANDAVA O CÓDIGO PRO NÚMERO ERRADO (cliente da Suíça): a regra era
-  // "10 ou 11 dígitos = Brasil, põe 55". Mas o número suíço +41 79 123 45 67 tem 11 dígitos, e o
-  // americano +1 305 867 5309 também: viravam 55 41 79123 4567 (um número do Paraná!) e o código
-  // nunca chegava a quem pediu. Agora só é Brasil quem TEM FORMATO de número brasileiro: DDD
-  // válido e, com 11 dígitos, o 9 do celular logo depois. E se o app avisou que é de fora (intl),
+  // Pra ENTREGAR pelo Fonnte precisa do código do país. Só é Brasil quem TEM FORMATO de número
+  // brasileiro (DDD válido e, com 11 dígitos, o 9 do celular). Se o app avisou que é de fora (intl),
   // nunca mexe no número.
   const alvoFonnte = (!intl && pareceBrasil(cleanPhone)) ? '55' + cleanPhone : cleanPhone;
+
+  // SEM segredo fraco de reserva: sem OTP_SECRET forte, recusa.
+  const secret = process.env.OTP_SECRET;
+  if (!secret) { res.status(503).json({ error: 'verificação indisponível' }); return; }
+
+  // LIMITES DE ENVIO (12/12/2026): conferido ANTES de chamar o Fonnte. Se o banco falhar, recusa
+  // (falha fechada) para não virar spam.
+  const cs = (process.env.RADAR_DB_DATABASE_URL || process.env.RADAR_DB);
+  if (!cs) { res.status(503).json({ error: 'verificação indisponível, tente de novo em instantes' }); return; }
+  const c = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
+  try {
+    await c.connect();
+    const pode = await LIM.podeEnviar(c, cleanPhone, ipDe(req));
+    if (!pode) { res.status(429).json({ error: LIM.MSG_ENVIO }); return; }
+  } catch (e) {
+    console.error('limites de envio indisponíveis:', e.message);
+    res.status(503).json({ error: 'verificação indisponível, tente de novo em instantes' });
+    return;
+  } finally {
+    try { await c.end(); } catch (_) {}
+  }
 
   // Generate 6-digit OTP
   const code = String(Math.floor(100000 + Math.random() * 900000));
   const exp = Date.now() + 10 * 60 * 1000; // 10 min
 
-  // ⚠️ SEM segredo fraco de reserva. O fallback 'radar-ebd-2026' estava no
-  // código-fonte: qualquer um que visse o repositório forjava um token e
-  // "confirmava" sem receber código nenhum. Sem OTP_SECRET forte, recusa.
-  const secret = process.env.OTP_SECRET;
-  if (!secret) return Response.json({ error: 'verificação indisponível' }, { status: 503, headers: CORS });
-
-  // ⚠️ O CÓDIGO NÃO VAI NO TOKEN. Antes o payload era base64({phone, code, exp}):
-  // base64 não é segredo, então quem lia o token (ex.: pela aba de rede) lia o código
-  // e confirmava o número de outra pessoa. Agora o token leva só um "ch" =
-  // HMAC(OTP_SECRET, phone:code:exp). Quem não tem o segredo não consegue
-  // montar nem testar códigos; a verificação recalcula o ch com o código digitado.
-  const ch = await hmacSign(cleanPhone + ':' + code + ':' + exp, secret);
+  // O CÓDIGO NÃO VAI NO TOKEN. O token leva só um "ch" = HMAC(OTP_SECRET, phone:code:exp).
+  // Quem não tem o segredo não consegue montar nem testar códigos; a verificação recalcula o ch
+  // com o código digitado.
+  const ch = hmacSign(cleanPhone + ':' + code + ':' + exp, secret);
   // Token: base64(payload) + '.' + hmac(payload)
-  const payloadB64 = btoa(JSON.stringify({ phone: cleanPhone, exp, ch }));
-  const sig = await hmacSign(payloadB64, secret);
+  const payloadB64 = Buffer.from(JSON.stringify({ phone: cleanPhone, exp, ch }), 'utf8').toString('base64');
+  const sig = hmacSign(payloadB64, secret);
   const token = payloadB64 + '.' + sig;
 
   // Send via Fonnte WhatsApp API (setup: fonnte.com — connect your number → get token → set FONNTE_TOKEN env var)
@@ -80,10 +93,7 @@ export default async function handler(req) {
   if (FONNTE_TOKEN) {
     const saudacao = nome ? `, ${nome.split(' ')[0]}` : '';
     const msg = `🎯 *RADAR ATUAL — EBD*\n\nOlá${saudacao}! Seu código de verificação é:\n\n*${code}*\n\nVálido por 10 minutos.`;
-    // ⚠️ 12/10/2026 — antes a resposta do Fonnte era JOGADA FORA: se o WhatsApp recusasse o envio
-    // (número errado, aparelho do Fonnte desconectado, cota), o app dizia "código enviado" e a
-    // pessoa ficava esperando um código que nunca viria — foi o que a cliente da Suíça viveu.
-    // Agora, se o Fonnte diz que falhou, o app avisa na hora. Só conta como falha quando o Fonnte
+    // Se o Fonnte diz que falhou, o app avisa na hora. Só conta como falha quando o Fonnte
     // responde erro de verdade (HTTP ruim ou status:false); resposta de formato desconhecido
     // continua valendo como enviada, pra não barrar quem está recebendo normal.
     let entregue = true;
@@ -91,8 +101,7 @@ export default async function handler(req) {
     try {
       const fr = await fetch('https://api.fonnte.com/send', {
         method: 'POST',
-        // ⚠️ 12/10/2026 — O FONNTE NÃO LÊ CORPO EM JSON: devolvia "invalid/empty body value" e o código
-        // NUNCA saía (era isso que as pessoas relatavam). Ele espera formulário (form-urlencoded).
+        // O FONNTE NÃO LÊ CORPO EM JSON: ele espera formulário (form-urlencoded).
         // countryCode=0: o número já vai completo, com o código do país; sem isso o Fonnte pode
         // tentar "corrigir" o prefixo pelo país padrão dele.
         headers: { 'Authorization': FONNTE_TOKEN },
@@ -110,10 +119,11 @@ export default async function handler(req) {
       console.error('Fonnte error:', e.message);
     }
     if (!entregue) {
-      return Response.json(
-        { error: 'Não consegui entregar o código nesse WhatsApp. Confira o número — se for de fora do Brasil, escolha o país na lista — e tente de novo.',
-          ...(body.diag === true ? { motivo } : {}) },
-        { status: 502, headers: CORS });
+      res.status(502).json({
+        error: 'Não consegui entregar o código nesse WhatsApp. Confira o número — se for de fora do Brasil, escolha o país na lista — e tente de novo.',
+        ...(body.diag === true ? { motivo } : {}),
+      });
+      return;
     }
   } else if (process.env.NODE_ENV !== 'production') {
     // DEV: sem FONNTE_TOKEN o código não sai de lugar nenhum. Só registra no log
@@ -121,5 +131,5 @@ export default async function handler(req) {
     console.log(`[DEV OTP] ${cleanPhone} → ${code}`);
   }
 
-  return Response.json({ ok: true, token }, { headers: CORS });
-}
+  res.status(200).json({ ok: true, token });
+};
