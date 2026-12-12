@@ -1986,3 +1986,6 @@ html body #home.hr .nav-btn.on .nl{font-weight:700}
   .nh-avisos{margin-top:4px}
   .nh-traco{margin:3px 0 3px}
 }
+
+/* BLOCOS NOVOS v2 (12/12/2026): o banner Instale o RADAR fica oculto só enquanto o Raio-X ou o Ouvinte estão abertos; nas outras telas o comportamento não muda. */
+body:has(#tela-raiox.ativa) #inst-banner, body:has(#tela-ouvinte.ativa) #inst-banner{display:none!important}
