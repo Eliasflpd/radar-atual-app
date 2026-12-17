@@ -1,66 +1,127 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 01 — A PALAVRA DOS PROFETAS SOBRE AS ÚLTIMAS COISAS</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 4</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="4" src="/ebd/preadolescentes1/img/paginas/p004.jpg" alt="Página 4 da revista, lição 1" ><img data-n="5" src="/ebd/preadolescentes1/img/paginas/p005.jpg" alt="Página 5 da revista, lição 1" loading="lazy"><img data-n="6" src="/ebd/preadolescentes1/img/paginas/p006.jpg" alt="Página 6 da revista, lição 1" loading="lazy"><img data-n="7" src="/ebd/preadolescentes1/img/paginas/p007.jpg" alt="Página 7 da revista, lição 1" loading="lazy"><img data-n="8" src="/ebd/preadolescentes1/img/paginas/p008.jpg" alt="Página 8 da revista, lição 1" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 01 — A PALAVRA DOS PROFETAS SOBRE AS ÚLTIMAS COISAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* paleta amostrada (k-means) nas páginas da revista Pré-adolescentes 1º tri 2027: vermelho #EA4C4C, laranja-dourado #DB9F3D, amarelo #F5CC60, azul #3F669B, verde #4B9745, creme #E6E5D2, marrom-escuro #3F3A24 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#ea4c4c 0,#db9f3d 60%,#f5cc60 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#ea4c4c;color:#fff;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #b53a3a}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3f669b;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2b2210;background:#db9f3d;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#3f669b;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#2f5a8f;font-weight:700;cursor:pointer;border-bottom:2px dotted #2f5a8f}
+.passagem{background:#e6e5d2;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#ea4c4c;font-weight:900;font-size:13px}
+.memo{background:#ebf4e6;border-left:8px solid #4b9745;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#2f6b2a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #3f669b;border-radius:12px;overflow:hidden;background:#eef4fa;margin:0 0 14px}
+.sabia .lbl{background:#3f669b;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6de;border:2px solid #f5cc60;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #db9f3d;border-radius:8px;padding:2px 10px;font-weight:700;color:#3f3a24}
+details{background:#fff;border:1px dashed #a89a6a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#3f669b;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#ebf4e6;border:1.5px solid #4b9745;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#3f3a24;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f5cc60;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">1</span><div><h1>A PALAVRA DOS PROFETAS SOBRE AS ÚLTIMAS COISAS</h1></div></div>
+<div class="sub">Lição 1 · Pré-adolescentes · 1º Trim 2027</div>
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o texto devagar, em voz alta, pelo menos duas vezes nesta semana. Toque no número da referência para abrir o trecho na Bíblia do aplicativo.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="1 Pe 1.9-12">1 Pedro 1.9-12</span></p>
+<p class="verso"><sup>9</sup> alcançando o fim da vossa fé, a salvação das vossas almas.</p>
+<p class="verso"><sup>10</sup> Desta salvação inquiririam e indagaram diligentemente os profetas que profetizaram da graça que para vós era destinada,</p>
+<p class="verso"><sup>11</sup> indagando qual o tempo ou qual a ocasião que o Espírito de Cristo que estava neles indicava, ao predizer os sofrimentos que a Cristo haviam de vir, e a glória que se lhes havia de seguir.</p>
+<p class="verso"><sup>12</sup> Aos quais foi revelado que não para si mesmos, mas para vós, eles ministravam estas coisas que agora vos foram anunciadas por aqueles que, pelo Espírito Santo enviado do céu, vos pregaram o evangelho; para as quais coisas os anjos bem desejam atentar.</p>
+</div>
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Passará o céu e a terra, mas as minhas palavras jamais passarão.” (<span class="bref" data-ref="Mt 24.35">Mateus 24.35</span>)</p>
+</div>
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Deus nunca deixou o futuro entregue à imaginação das pessoas. Ele falou por meio dos profetas, muito antes de Jesus nascer, e isso é uma das maiores provas de que a Bíblia é confiável. Pedro lembra que a salvação foi assunto de investigação cuidadosa desses homens (<strong><span class="bref" data-ref="1 Pe 1.10">1 Pe 1.10</span></strong>). Eles estudavam, perguntavam e oravam para entender o que o Espírito de Cristo mostrava.</p>
+<p>Repare em um detalhe bonito: os profetas nem sempre entendiam todos os detalhes do que anunciavam. Eles viam o sofrimento do Messias e também a glória que viria depois (<strong><span class="bref" data-ref="1 Pe 1.11">1 Pe 1.11</span></strong>). Isso nos ensina humildade. Nem tudo precisa estar claro para nós hoje, mas podemos confiar que Deus sabe o que faz e que o final da história está nas mãos dele.</p>
+<p>Muitas profecias sobre a primeira vinda de Jesus se cumpriram com exatidão. Ele nasceu em Belém, como havia sido anunciado séculos antes (<strong><span class="bref" data-ref="Mq 5.2">Mq 5.2</span></strong>; <strong><span class="bref" data-ref="Mt 2.1">Mt 2.1</span></strong>). Quando alguém vê essas promessas se cumprirem, fica mais seguro para crer nas que ainda não se cumpriram, como a volta de Cristo e o mundo novo que ele vai trazer.</p>
+<p>Quando a Bíblia fala das <em>últimas coisas</em>, ela não está fazendo um calendário para adivinhar datas. Ela descreve o destino da Igreja, o juízo de Deus sobre o mal e a vitória final do Senhor. São assuntos sérios, mas também cheios de esperança, porque mostram que a história não está fora de controle.</p>
+<p>Pedro diz que até os anjos desejam observar essas coisas (<strong><span class="bref" data-ref="1 Pe 1.12">1 Pe 1.12</span></strong>). Se os seres celestiais têm interesse nessa revelação, nós também devemos dar atenção a ela. Estudar o futuro que Deus anunciou deve mudar a forma como vivemos hoje: com mais cuidado, mais oração e mais amor às pessoas.</p>
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>O profeta Miqueias anunciou que o governante de Israel sairia de Belém. Séculos depois, o evangelho de Mateus conta que Jesus nasceu em Belém da Judeia (<strong><span class="bref" data-ref="Mq 5.2">Mq 5.2</span></strong>; <strong><span class="bref" data-ref="Mt 2.1">Mt 2.1</span></strong>).</li>
+<li>A primeira carta de Pedro fala diretamente da salvação que os profetas procuraram entender (<strong><span class="bref" data-ref="1 Pe 1.10">1 Pe 1.10</span></strong>). Isso mostra que a fé cristã sempre se apoiou nas Escrituras anteriores a Jesus.</li>
+<li>Em Mateus 24.35, Jesus compara a firmeza das suas palavras com a permanência do céu e da terra. Para ele, o que Deus fala não perde validade.</li>
+</ul>
+</div>
+<h2 class="sec">PARA A VIDA</h2>
+<p>Muitas pessoas acham que o futuro é um assunto distante, que só interessa a quem é adulto. Mas a Palavra de Deus mostra o contrário: saber para onde a história caminha ajuda a escolher melhor hoje. Pense nas coisas que você faz com frequência e pergunte se elas combinam com a esperança que você tem em Cristo.</p>
+<ul class="dicas">
+<li>ler um trecho de uma profecia e pesquisar onde ela foi cumprida;</li>
+<li>orar agradecendo a Deus por cumprir as suas promessas;</li>
+<li>conversar com a família sobre o que a Bíblia diz do futuro, sem medo e sem pressa.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> a Palavra de Deus é firme. O que o Senhor anunciou se cumpre, e você pode confiar nisso em cada decisão de hoje.</p></div>
+<h2 class="sec">ATIVIDADES</h2>
+<div class="atv">
+<h3 class="atv-t">1. Profecia e cumprimento</h3>
+<p>Ligue cada profecia ao acontecimento que a cumpriu. Escreva a letra ao lado do número.</p>
+<ul>
+<li>( &nbsp;&nbsp;) 1. Miqueias 5.2 (Belém)</li>
+<li>( &nbsp;&nbsp;) 2. Salmos 22.18 (dividir as vestes)</li>
+<li>( &nbsp;&nbsp;) 3. Isaías 7.14 (nascimento de uma virgem)</li>
+<li>a) Nascimento de uma virgem (Mt 1.22,23)</li>
+<li>b) Soldados dividem as vestes de Jesus (Jo 19.24)</li>
+<li>c) Jesus nasce em Belém (Mt 2.1)</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>1-c, 2-b, 3-a. Confira se a criança localizou cada texto na Bíblia antes de responder.</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">2. Verdadeiro ou falso</h3>
+<p>Marque V para verdadeiro e F para falso.</p>
+<ul>
+<li>( &nbsp;&nbsp;) Deus revelou o futuro por meio dos profetas.</li>
+<li>( &nbsp;&nbsp;) Os profetas entendiam todos os detalhes sem precisar de Deus.</li>
+<li>( &nbsp;&nbsp;) Muitas profecias sobre Jesus se cumpriram exatamente.</li>
+<li>( &nbsp;&nbsp;) As palavras de Jesus são mais firmes que o céu e a terra.</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>V, F, V, V. A segunda frase é falsa porque, segundo 1 Pedro 1.11, os profetas nem sempre entendiam tudo, mas o Espírito os guiava.</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">3. Para conversar</h3>
+<p>Por que você acha que é bom Deus ter contado sobre o futuro na Bíblia? Escreva uma frase e leia para o professor.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Espere algo como: a Bíblia dá segurança, mostra que Deus está no controle e ajuda a viver com fé.</p>
+</details>
+</div>
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor, obrigado por falar conosco pela tua Palavra. Ajuda-me a confiar no que tu prometeste, mesmo quando não entendo tudo. Que eu viva hoje com os olhos postos na tua promessa. Em nome de Jesus, amém.</p>
+</div>
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 1 da revista Pré-adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script>
+</body></html>

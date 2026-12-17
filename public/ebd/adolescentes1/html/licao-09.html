@@ -1,66 +1,42 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 09 — ISAQUE E REBECA, UM CASAL ESPECIAL</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 42</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="42" src="/ebd/adolescentes1/img/paginas/p042.jpg" alt="Página 42 da revista, lição 9" ><img data-n="43" src="/ebd/adolescentes1/img/paginas/p043.jpg" alt="Página 43 da revista, lição 9" loading="lazy"><img data-n="44" src="/ebd/adolescentes1/img/paginas/p044.jpg" alt="Página 44 da revista, lição 9" loading="lazy"><img data-n="45" src="/ebd/adolescentes1/img/paginas/p045.jpg" alt="Página 45 da revista, lição 9" loading="lazy"><img data-n="46" src="/ebd/adolescentes1/img/paginas/p046.jpg" alt="Página 46 da revista, lição 9" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 09 — ISAQUE E REBECA, UM CASAL ESPECIAL</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>/* paleta tirada das páginas 6, 7 e 33 da revista Adolescentes 1º tri 2027 (amostragem): azul-petróleo #488888, rosa #f85888, índigo #383868, roxo #7264a2, azul-claro #78d8e8, pêssego #f6e2cb, menta #def1f1 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#488888 0,#f85888 60%,#7264a2 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#7264a2;color:#fff;font:800 34px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #53487e}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#383868;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3d7a7a;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#fff;background:#488888;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#383868;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#383868;font-weight:700;cursor:pointer;border-bottom:2px dotted #f85888}
+.passagem{background:#f6e2cb;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#383868;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#c2215f;font-weight:900;font-size:13px}
+.memo{background:#def1f1;border-left:8px solid #488888;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3d7a7a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #7264a2;border-radius:12px;overflow:hidden;background:#f3f0fa;margin:0 0 14px}
+.sabia .lbl{background:#7264a2;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6f0;border:2px solid #f85888;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f85888;border-radius:8px;padding:2px 10px;font-weight:700;color:#383868}
+details{background:#fff;border:1px dashed #9a8fb0;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#383868;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#def1f1;border:1.5px solid #488888;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#383868;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#78d8e8;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b6470;border-top:1px solid #d9cfc4;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body><div class="faixa"></div><div class="cab"><span class="num">9</span><div><h1>ISAQUE E REBECA, UM CASAL ESPECIAL</h1></div></div><div class="sub">Lição 9 · Adolescentes · 1º Trim 2027</div><h2 class="sec">TEXTO BÍBLICO BASE</h2><p>Leia Gênesis 24.9-20. Repare como a oração e a atitude do servo aparecem no texto.</p><div class="passagem"><p class="ref"><span class="bref" data-ref="Gn 24.9-20">Gênesis 24.9-20</span></p><p class="verso"><sup>9</sup> Então pôs o servo a sua mão debaixo da coxa de Abraão seu senhor, e jurou-lhe sobre este negócio.</p><p class="verso"><sup>10</sup> Tomou, pois, o servo dez dos camelos do seu senhor, porquanto todos os bens de seu senhor estavam em sua mão; e, partindo, foi para a Mesopotâmia, à cidade de Naor.</p><p class="verso"><sup>11</sup> Fez ajoelhar os camelos fora da cidade, junto ao poço de água, pela tarde, à hora em que as mulheres saíam a tirar água.</p><p class="verso"><sup>12</sup> E disse: Ó Senhor, Deus de meu senhor Abraão, dá-me hoje, peço-te, bom êxito, e usa de benevolência para com o meu senhor Abraão.</p><p class="verso"><sup>13</sup> Eis que eu estou em pé junto à fonte, e as filhas dos homens desta cidade vêm saindo para tirar água;</p><p class="verso"><sup>14</sup> faze, pois, que a donzela a quem eu disser: Abaixa o teu cântaro, peço-te, para que eu beba; e ela responder: Bebe, e também darei de beber aos teus camelos; seja aquela que designaste para o teu servo Isaque. Assim conhecerei que usaste de benevolência para com o meu senhor.</p><p class="verso"><sup>15</sup> Antes que ele acabasse de falar, eis que Rebeca, filha de Betuel, filho de Milca, mulher de Naor, irmão de Abraão, saía com o seu cântaro sobre o ombro.</p><p class="verso"><sup>16</sup> A donzela era muito formosa à vista, virgem, a quem varão não havia conhecido; ela desceu à fonte, encheu o seu cântaro e subiu.</p><p class="verso"><sup>17</sup> Então o servo correu-lhe ao encontro, e disse: Deixa-me beber, peço-te, um pouco de água do teu cântaro.</p><p class="verso"><sup>18</sup> Respondeu ela: Bebe, meu senhor. Então com presteza abaixou o seu cântaro sobre a mão e deu-lhe de beber.</p><p class="verso"><sup>19</sup> E quando acabou de lhe dar de beber, disse: Tirarei também água para os teus camelos, até que acabem de beber.</p><p class="verso"><sup>20</sup> Também com presteza despejou o seu cântaro no bebedouro e, correndo outra vez ao poço, tirou água para todos os camelos dele.</p></div><h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2><div class="memo"><p class="lbl">Memorize</p><p>“mas que irás à minha terra e à minha parentela, e dali tomarás mulher para meu filho Isaque.” (<span class="bref" data-ref="Gn 24.4">Gênesis 24.4</span>)</p></div><h2 class="sec">EXPLORANDO A PALAVRA</h2><p>Gênesis 24 é uma história longa de cuidado e confiança. Abraão já era velho, e seu filho Isaque ainda não tinha esposa. Abraão não queria que o filho se casasse com uma mulher da região de Canaã, e sim com alguém da própria família (<span class="bref" data-ref="Gn 24.3-4">Gn 24.3-4</span>). Ele chamou o servo mais velho da casa e o fez prometer que buscaria a esposa certa.</p><p>O servo viajou até a Mesopotâmia, à cidade de Naor. Antes de tudo, orou. Pediu a Deus um sinal claro: a moça que desse de beber aos camelos seria a escolhida (<span class="bref" data-ref="Gn 24.12-14">Gn 24.12-14</span>). Esse pedido não era superstição. Ele queria que Deus conduzisse a decisão, porque sabia que sozinho não conseguiria distinguir o que era certo.</p><p>Antes mesmo de terminar a oração, Rebeca apareceu. Foi gentil, deu de beber ao servo e ofereceu água também aos camelos (<span class="bref" data-ref="Gn 24.15-20">Gn 24.15-20</span>). A atitude dela mostra cuidado, disposição e generosidade. O texto não destaca beleza ou posição social; ele ressalta o caráter de quem serve.</p><p>Deus tinha conduzido cada passo. Quando o servo contou a história à família de Rebeca, eles reconheceram que aquilo vinha do Senhor (<span class="bref" data-ref="Gn 24.50-51">Gn 24.50-51</span>). A decisão não foi tomada com pressa; a presença de Deus foi a base da escolha, e isso trouxe paz ao casamento. Hoje, muitos adolescentes sonham com relacionamentos sem consultar a Deus. A história ensina a buscar orientação antes de decidir.</p><p>Isaque casou-se aos quarenta anos (<span class="bref" data-ref="Gn 25.20">Gn 25.20</span>). Mais tarde, orou pela esposa, porque ela era estéril, e Deus lhe respondeu (<span class="bref" data-ref="Gn 25.21">Gn 25.21</span>). O casal enfrentou dificuldades, mas o casamento se baseou na oração e na fidelidade. A escolha feita em Deus não elimina as lutas; ela dá direção para enfrentá-las juntos.</p><p>O amor retratado em Gênesis 24 não é só sentimento. O texto diz que Isaque amou Rebeca (<span class="bref" data-ref="Gn 24.67">Gn 24.67</span>), e esse amor cresceu num relacionamento de respeito, de decisões tomadas em oração e de compromisso. Para você, a lição é clara: amizades, namoros e futuros casamentos devem ser construídos sobre fé e caráter.</p><h2 class="sec">VOCÊ SABIA?</h2><div class="sabia"><p class="lbl">Curiosidades</p><ul><li>O servo não tirou conclusões antes da hora. Ele observou o resultado em silêncio antes de agir (<span class="bref" data-ref="Gn 24.21">Gn 24.21</span>).</li><li>Em Gênesis 24.67, o texto diz que Isaque amou Rebeca e que foi consolado depois da morte de sua mãe, Sara.</li><li>A Bíblia registra que Isaque tinha quarenta anos quando se casou com Rebeca (<span class="bref" data-ref="Gn 25.20">Gn 25.20</span>).</li></ul></div><h2 class="sec">PARA A VIDA</h2><p>Escolhas de namoro, amizade e casamento são decisões sérias. Antes de decidir, pergunte-se:</p><ul class="dicas"><li>Tenho orado sobre as pessoas com quem me relaciono, ou só sigo o que sinto no momento?</li><li>A pessoa que me atrai também tem caráter, respeito e compromisso com Deus?</li><li>Busco conselhos de pais, líderes e pessoas maduras antes de tomar decisões importantes?</li></ul><div class="pratica"><p><strong>Lembre-se:</strong> os melhores relacionamentos começam com oração, paciência e respeito. A pressa costuma custar caro.</p></div><h2 class="sec">ATIVIDADES</h2><div class="atv"><h3 class="atv-t">1. Verdadeiro ou falso?</h3><p>Marque V (verdadeiro) ou F (falso) em cada frase.</p><ul><li>( &nbsp;&nbsp;) V ou F: o servo de Abraão pediu um sinal para identificar a escolhida de Deus.</li><li>( &nbsp;&nbsp;) V ou F: Rebeca se mostrou gentil ao dar água ao servo e aos camelos.</li><li>( &nbsp;&nbsp;) V ou F: Abraão queria que Isaque se casasse com uma mulher da região de Canaã.</li><li>( &nbsp;&nbsp;) V ou F: Isaque orou pela esposa porque ela era estéril.</li></ul><details><summary>Ver resposta (para o professor)</summary><p>V · V · F · V. No item 3, Abraão pediu que o filho não se casasse com uma cananeia (Gn 24.3).</p></details></div><div class="atv"><h3 class="atv-t">2. Complete o versículo</h3><p>Escolha as palavras do quadro e escreva nos espaços.</p><p><span class="banco">amou</span> &nbsp; <span class="banco">consolado</span> &nbsp; <span class="banco">poço</span> &nbsp; <span class="banco">camelos</span></p><p>“Isaque, pois, trouxe Rebeca para a tenda de Sara, sua mãe; tomou-a e ela lhe foi por mulher; e ele a ________. Assim Isaque foi ________ depois da morte de sua mãe.” (<span class="bref" data-ref="Gn 24.67">Gênesis 24.67</span>)</p><details><summary>Ver resposta (para o professor)</summary><p>amou · consolado. Sobram “poço” e “camelos”, que não entram no versículo.</p></details></div><div class="atv"><h3 class="atv-t">3. Para pensar e conversar</h3><p>O que você considera mais importante em uma amizade ou em um namoro: aparência, caráter ou fé? Por quê?</p><details><summary>Ver resposta (para o professor)</summary><p>Resposta pessoal. Leve o aluno a perceber que caráter e fé produzem relacionamentos mais estáveis. Não ridicularize a emoção; mostre que os sentimentos precisam de sabedoria.</p></details></div><div class="oracao"><p class="lbl">Oração</p><p>Senhor, tu conduziste a história de Isaque e Rebeca com fidelidade. Guarda meus relacionamentos e minhas escolhas. Dá-me sabedoria para esperar a tua direção e coragem para pedir conselho. Em nome de Jesus, amém.</p></div><p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 9 da revista Adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p><script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>

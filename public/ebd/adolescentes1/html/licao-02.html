@@ -1,66 +1,42 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 02 — QUEM É O CRIADOR</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 11</b><small id="cont">1 de 4</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="11" src="/ebd/adolescentes1/img/paginas/p011.jpg" alt="Página 11 da revista, lição 2" ><img data-n="12" src="/ebd/adolescentes1/img/paginas/p012.jpg" alt="Página 12 da revista, lição 2" loading="lazy"><img data-n="13" src="/ebd/adolescentes1/img/paginas/p013.jpg" alt="Página 13 da revista, lição 2" loading="lazy"><img data-n="14" src="/ebd/adolescentes1/img/paginas/p014.jpg" alt="Página 14 da revista, lição 2" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 02 — QUEM É O CRIADOR</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>/* paleta tirada das páginas 6, 7 e 33 da revista Adolescentes 1º tri 2027 (amostragem): azul-petróleo #488888, rosa #f85888, índigo #383868, roxo #7264a2, azul-claro #78d8e8, pêssego #f6e2cb, menta #def1f1 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#488888 0,#f85888 60%,#7264a2 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#7264a2;color:#fff;font:800 34px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #53487e}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#383868;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3d7a7a;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#fff;background:#488888;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#383868;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#383868;font-weight:700;cursor:pointer;border-bottom:2px dotted #f85888}
+.passagem{background:#f6e2cb;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#383868;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#c2215f;font-weight:900;font-size:13px}
+.memo{background:#def1f1;border-left:8px solid #488888;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3d7a7a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #7264a2;border-radius:12px;overflow:hidden;background:#f3f0fa;margin:0 0 14px}
+.sabia .lbl{background:#7264a2;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6f0;border:2px solid #f85888;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f85888;border-radius:8px;padding:2px 10px;font-weight:700;color:#383868}
+details{background:#fff;border:1px dashed #9a8fb0;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#383868;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#def1f1;border:1.5px solid #488888;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#383868;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#78d8e8;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b6470;border-top:1px solid #d9cfc4;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body><div class="faixa"></div><div class="cab"><span class="num">2</span><div><h1>QUEM É O CRIADOR</h1></div></div><div class="sub">Lição 2 · Adolescentes · 1º Trim 2027</div><h2 class="sec">TEXTO BÍBLICO BASE</h2><p>Leia Jó 38 em voz alta. Toque nas referências para ver o texto no aplicativo.</p><div class="passagem"><p class="ref"><span class="bref" data-ref="Jó 38.4-18">Jó 38.4-18</span></p><p class="verso"><sup>4</sup> Onde estavas tu, quando eu lançava os fundamentos da terra? Faze-mo saber, se tens entendimento.</p><p class="verso"><sup>5</sup> Quem lhe fixou as medidas, se é que o sabes? ou quem a mediu com o cordel?</p><p class="verso"><sup>6</sup> Sobre que foram firmadas as suas bases, ou quem lhe assentou a pedra de esquina,</p><p class="verso"><sup>7</sup> quando juntas cantavam as estrelas da manhã, e todos os filhos de Deus bradavam de júbilo?</p><p class="verso"><sup>8</sup> Ou quem encerrou com portas o mar, quando este rompeu e saiu da madre;</p><p class="verso"><sup>9</sup> quando eu lhe pus nuvens por vestidura, e escuridão por faixas,</p><p class="verso"><sup>10</sup> e lhe tracei limites, pondo-lhe portas e ferrolhos,</p><p class="verso"><sup>11</sup> e lhe disse: Até aqui virás, porém não mais adiante; e aqui se quebrarão as tuas ondas orgulhosas?</p><p class="verso"><sup>12</sup> Desde que começaram os teus dias, deste tu ordem à madrugada, ou mostraste à alva o seu lugar,</p><p class="verso"><sup>13</sup> para que agarrasse nas extremidades da terra, e os ímpios fossem sacudidos dela?</p><p class="verso"><sup>14</sup> A terra se transforma como o barro sob o selo; e todas as coisas se assinalam como as cores dum vestido.</p><p class="verso"><sup>15</sup> E dos ímpios é retirada a sua luz, e o braço altivo se quebranta.</p><p class="verso"><sup>16</sup> Acaso tu entraste até os mananciais do mar, ou passeaste pelos recessos do abismo?</p><p class="verso"><sup>17</sup> Ou foram-te descobertas as portas da morte, ou viste as portas da sombra da morte?</p><p class="verso"><sup>18</sup> Compreendeste a largura da terra? Faze-mo saber, se sabes tudo isso.</p></div><h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2><div class="memo"><p class="lbl">Memorize</p><p>“Eis que do Senhor teu Deus são o céu e o céu dos céus, a terra e tudo o que nela há.” (<span class="bref" data-ref="Dt 10.14">Deuteronômio 10.14</span>)</p></div><h2 class="sec">EXPLORANDO A PALAVRA</h2><p>O livro de Jó traz um dos momentos mais impressionantes da Bíblia. Depois de muito sofrimento e de longas discussões, Deus fala diretamente a Jó do meio de um redemoinho (<span class="bref" data-ref="Jó 38.1">Jó 38.1</span>). Em vez de dar uma explicação completa sobre o sofrimento, Ele faz perguntas. Quem definiu as medidas da terra? Quem a fundamentou? A pergunta deixa claro que o ser humano não estava presente na obra da criação.</p><p>Deus pergunta: “Onde estavas tu quando eu lançava os fundamentos da terra?” (<span class="bref" data-ref="Jó 38.4">Jó 38.4</span>). A lição é de humildade. Jó tinha muitas opiniões sobre o que acontecia com ele, mas não tinha uma visão de tudo. Quando nos sentimos pequenos diante de Deus, não é para ter medo de quem Ele é, e sim para reconhecer que Ele sabe e governa o que nós não compreendemos.</p><p>Deuteronômio 10.14 afirma que os céus, o céu dos céus, a terra e tudo o que nela há pertencem ao Senhor (<span class="bref" data-ref="Dt 10.14">Dt 10.14</span>). Essa frase tem duas partes que se completam. Primeiro, Deus é dono de tudo: não existe um canto do universo que esteja fora do seu domínio. Segundo, Ele não é um ser distante que criou e foi embora. A mesma Escritura mostra que Ele escolheu se relacionar com um povo.</p><p>O salmista fala da grandeza de Deus de outra forma: Ele conta o número das estrelas e chama cada uma pelo nome (<span class="bref" data-ref="Sl 147.4">Sl 147.4</span>). O Criador não é uma força cega nem um conceito abstrato. Ele conhece cada detalhe da sua obra e, ao mesmo tempo, se interessa por cada pessoa. Quem conhece as estrelas pelo nome também conhece você.</p><p>A Bíblia apresenta Deus como eterno e exaltado. Antes que os montes existissem, e desde a eternidade, Ele é Deus (<span class="bref" data-ref="Sl 90.2">Sl 90.2</span>). Isso ajuda a entender que o Criador não depende da criação para existir. Pelo contrário, toda a criação depende d’Ele para continuar existindo.</p><p>Para um adolescente de hoje, a pergunta “quem é o Criador?” decide muita coisa. Se Deus é o dono de tudo, eu não sou o centro do universo, e também não sou um erro. Essa verdade alivia a pressão de provar o próprio valor o tempo todo e coloca a vida nas mãos de quem conhece o fim desde o começo.</p><h2 class="sec">VOCÊ SABIA?</h2><div class="sabia"><p class="lbl">Curiosidades</p><ul><li>O livro de Jó não traz o nome do autor. A tradição judaica o associa a Moisés, mas não há consenso entre os estudiosos sobre a autoria.</li><li>Em Gênesis 1.1, o nome de Deus aparece na forma <em>Elohim</em>, que é plural, enquanto o verbo “criou” está no singular. Muitos comentaristas cristãos veem nisso um indício do mistério de Deus, que é um só e se revela como Pai, Filho e Espírito Santo.</li><li>O apóstolo João afirma que todas as coisas foram feitas por intermédio de Jesus (<span class="bref" data-ref="Jo 1.3">Jo 1.3</span>). Isso mostra que o Filho também participou da criação.</li></ul></div><h2 class="sec">PARA A VIDA</h2><p>Conhecer o Criador muda a forma como você se vê e como trata as pessoas. Pergunte-se:</p><ul class="dicas"><li>Em que áreas da minha vida eu tento ocupar o lugar de Deus, decidindo tudo sozinho?</li><li>Quando não entendo o que acontece, consigo confiar no Senhor como confio nas explicações que espero dele?</li><li>Tenho agradecido ao Criador pelas coisas simples, como o ar, a água e a natureza?</li></ul><div class="pratica"><p><strong>Lembre-se:</strong> ninguém conhece Deus melhor do que Ele mesmo. Procure a Palavra antes de procurar respostas prontas na internet.</p></div><h2 class="sec">ATIVIDADES</h2><div class="atv"><h3 class="atv-t">1. Verdadeiro ou falso?</h3><p>Marque V (verdadeiro) ou F (falso) em cada frase.</p><ul><li>( &nbsp;&nbsp;) V ou F: em Jó 38, Deus responde a Jó do meio de um redemoinho.</li><li>( &nbsp;&nbsp;) V ou F: Deus começa a resposta a Jó com perguntas sobre a criação da terra.</li><li>( &nbsp;&nbsp;) V ou F: Deuteronômio 10.14 diz que a terra é do Senhor, mas os céus pertencem aos anjos.</li><li>( &nbsp;&nbsp;) V ou F: Salmos 147.4 afirma que Deus conta as estrelas e chama cada uma pelo nome.</li></ul><details><summary>Ver resposta (para o professor)</summary><p>V · V · F · V. No item 3, o texto diz que os céus e a terra pertencem ao Senhor, sem atribuir os céus aos anjos.</p></details></div><div class="atv"><h3 class="atv-t">2. Complete o versículo</h3><p>Escolha as palavras do quadro e escreva nos espaços.</p><p><span class="banco">terra</span> &nbsp; <span class="banco">mar</span> &nbsp; <span class="banco">montes</span> &nbsp; <span class="banco">Senhor</span></p><p>“Eis que do ________ teu Deus são o céu e o céu dos céus, a ________ e tudo o que nela há.” (<span class="bref" data-ref="Dt 10.14">Deuteronômio 10.14</span>)</p><details><summary>Ver resposta (para o professor)</summary><p>Senhor · terra. Sobram “mar” e “montes”, que não entram no versículo.</p></details></div><div class="atv"><h3 class="atv-t">3. Para pensar e conversar</h3><p>Jó sofreu e fez perguntas a Deus. Se você pudesse fazer uma pergunta a Deus sobre a criação, qual seria? Converse com a turma.</p><details><summary>Ver resposta (para o professor)</summary><p>Resposta pessoal. Mostre que perguntas sinceras são bem-vindas, mas que a humildade é necessária: Deus nem sempre responde com as explicações que esperamos, e Ele é digno de confiança.</p></details></div><div class="oracao"><p class="lbl">Oração</p><p>Senhor, tu és o Deus dos céus e da terra. Quando eu me sentir pequeno ou confuso, lembra-me de que tu sabes de tudo e cuidas de mim. Ensina-me a confiar no teu governo. Em nome de Jesus, amém.</p></div><p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 2 da revista Adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p><script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>

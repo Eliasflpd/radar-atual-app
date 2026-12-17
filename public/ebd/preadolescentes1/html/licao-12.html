@@ -1,66 +1,144 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 12 — A NOVA JERUSALÉM</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 56</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="56" src="/ebd/preadolescentes1/img/paginas/p056.jpg" alt="Página 56 da revista, lição 12" ><img data-n="57" src="/ebd/preadolescentes1/img/paginas/p057.jpg" alt="Página 57 da revista, lição 12" loading="lazy"><img data-n="58" src="/ebd/preadolescentes1/img/paginas/p058.jpg" alt="Página 58 da revista, lição 12" loading="lazy"><img data-n="59" src="/ebd/preadolescentes1/img/paginas/p059.jpg" alt="Página 59 da revista, lição 12" loading="lazy"><img data-n="60" src="/ebd/preadolescentes1/img/paginas/p060.jpg" alt="Página 60 da revista, lição 12" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 12 — A NOVA JERUSALÉM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* paleta amostrada (k-means) nas páginas da revista Pré-adolescentes 1º tri 2027: vermelho #EA4C4C, laranja-dourado #DB9F3D, amarelo #F5CC60, azul #3F669B, verde #4B9745, creme #E6E5D2, marrom-escuro #3F3A24 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#ea4c4c 0,#db9f3d 60%,#f5cc60 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#ea4c4c;color:#fff;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #b53a3a}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3f669b;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2b2210;background:#db9f3d;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#3f669b;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#2f5a8f;font-weight:700;cursor:pointer;border-bottom:2px dotted #2f5a8f}
+.passagem{background:#e6e5d2;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#ea4c4c;font-weight:900;font-size:13px}
+.memo{background:#ebf4e6;border-left:8px solid #4b9745;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#2f6b2a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #3f669b;border-radius:12px;overflow:hidden;background:#eef4fa;margin:0 0 14px}
+.sabia .lbl{background:#3f669b;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6de;border:2px solid #f5cc60;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #db9f3d;border-radius:8px;padding:2px 10px;font-weight:700;color:#3f3a24}
+details{background:#fff;border:1px dashed #a89a6a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#3f669b;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#ebf4e6;border:1.5px solid #4b9745;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#3f3a24;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f5cc60;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">12</span><div><h1>A NOVA JERUSALÉM</h1></div></div>
+<div class="sub">Lição 12 · Pré-adolescentes · 1º Trim 2027</div>
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o texto devagar e imagine a cena. É a descrição de um lugar que Deus preparou para os seus filhos, com alegria, paz e luz. Toque nas referências para abrir a passagem.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Ap 21.1-27">Apocalipse 21.1-27</span></p>
+<p class="verso"><sup>1</sup> E vi um novo céu e uma nova terra. Porque já se foram o primeiro céu e a primeira terra, e o mar já não existe.</p>
+<p class="verso"><sup>2</sup> E vi a santa cidade, a nova Jerusalém, que descia do céu da parte de Deus, adereçada como uma noiva ataviada para o seu noivo.</p>
+<p class="verso"><sup>3</sup> E ouvi uma grande voz, vinda do trono, que dizia: Eis que o tabernáculo de Deus está com os homens, pois com eles habitará, e eles serão o seu povo, e Deus mesmo estará com eles.</p>
+<p class="verso"><sup>4</sup> Ele enxugará de seus olhos toda lágrima; e não haverá mais morte, nem haverá mais pranto, nem lamento, nem dor; porque já as primeiras coisas são passadas.</p>
+<p class="verso"><sup>5</sup> E o que estava assentado sobre o trono disse: Eis que faço novas todas as coisas. E acrescentou: Escreve; porque estas palavras são fiéis e verdadeiras.</p>
+<p class="verso"><sup>6</sup> Disse-me ainda: está cumprido: Eu sou o Alfa e o Ômega, o princípio e o fim. A quem tiver sede, de graça lhe darei a beber da fonte da água da vida.</p>
+<p class="verso"><sup>7</sup> Aquele que vencer herdará estas coisas; e eu serei seu Deus, e ele será meu filho.</p>
+<p class="verso"><sup>8</sup> Mas, quanto aos medrosos, e aos incrédulos, e aos abomináveis, e aos homicidas, e aos adúlteros, e aos feiticeiros, e aos idólatras, e a todos os mentirosos, a sua parte será no lago ardente de fogo e enxofre, que é a segunda morte.</p>
+<p class="verso"><sup>9</sup> E veio um dos sete anjos que tinham as sete taças cheias das sete últimas pragas, e falou comigo, dizendo: Vem, mostrar-te-ei a noiva, a esposa do Cordeiro.</p>
+<p class="verso"><sup>10</sup> E levou-me em espírito a um grande e alto monte, e mostrou-me a santa cidade de Jerusalém, que descia do céu da parte de Deus,</p>
+<p class="verso"><sup>11</sup> tendo a glória de Deus; e o seu brilho era semelhante a uma pedra preciosíssima, como se fosse jaspe cristalino;</p>
+<p class="verso"><sup>12</sup> e tinha um grande e alto muro com doze portas, e nas portas doze anjos, e nomes escritos sobre elas, que são os nomes das doze tribos dos filhos de Israel.</p>
+<p class="verso"><sup>13</sup> Ao oriente havia três portas, ao norte três portas, ao sul três portas, e ao ocidente três portas.</p>
+<p class="verso"><sup>14</sup> O muro da cidade tinha doze fundamentos, e neles estavam os nomes dos doze apóstolos do Cordeiro.</p>
+<p class="verso"><sup>15</sup> E aquele que falava comigo tinha por medida uma cana de ouro, para medir a cidade, as suas portas e o seu muro.</p>
+<p class="verso"><sup>16</sup> A cidade era quadrangular; e o seu comprimento era igual à sua largura. E mediu a cidade com a cana e tinha ela doze mil estádios; e o seu cumprimento, largura e altura eram iguais.</p>
+<p class="verso"><sup>17</sup> Também mediu o seu muro, e era de cento e quarenta e quatro côvados, segundo a medida de homem, isto é, de anjo.</p>
+<p class="verso"><sup>18</sup> O muro era construído de jaspe, e a cidade era de ouro puro, semelhante a vidro límpido.</p>
+<p class="verso"><sup>19</sup> Os fundamentos do muro da cidade estavam adornados de toda espécie de pedras preciosas. O primeiro fundamento era de jaspe; o segundo, de safira; o terceiro, de calcedônia; o quarto, de esmeralda;</p>
+<p class="verso"><sup>20</sup> o quinto, de sardônica; o sexto, de sárdio; o sétimo, de crisólito; o oitavo, de berilo; o nono, de topázio; o décimo, de crisópraso; o undécimo, de jacinto; o duodécimo, de ametista.</p>
+<p class="verso"><sup>21</sup> As doze portas eram doze pérolas: cada uma das portas era de uma só pérola; e a praça da cidade era de ouro puro, transparente como vidro.</p>
+<p class="verso"><sup>22</sup> Nela não vi santuário, porque o seu santuário é o Senhor Deus Todo-Poderoso, e o Cordeiro.</p>
+<p class="verso"><sup>23</sup> A cidade não necessita nem do sol, nem da lua, para que nela resplandeçam, porém a glória de Deus a tem alumiado, e o Cordeiro é a sua lâmpada.</p>
+<p class="verso"><sup>24</sup> As nações andarão à sua luz; e os reis da terra trarão para ela a sua glória.</p>
+<p class="verso"><sup>25</sup> As suas portas não se fecharão de dia, e noite ali não haverá;</p>
+<p class="verso"><sup>26</sup> e a ela trarão a glória e a honra das nações.</p>
+<p class="verso"><sup>27</sup> E não entrará nela coisa alguma impura, nem o que pratica abominação ou mentira; mas somente os que estão inscritos no livro da vida do Cordeiro.</p>
+</div>
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Bem-aventurados aqueles que lavam as suas vestes {no sangue do Cordeiro} para que tenham direito à arvore da vida, e possam entrar na cidade pelas portas.” (<span class="bref" data-ref="Ap 22.14">Apocalipse 22.14</span>)</p>
+</div>
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>João vê um novo céu e uma nova terra, porque o primeiro céu e a primeira terra passaram (<strong><span class="bref" data-ref="Ap 21.1">Ap 21.1</span></strong>). Não é um fim de tudo, mas uma renovação completa da criação. Deus mesmo vem morar com os homens, e não haverá mais morte, nem choro, nem dor (<strong><span class="bref" data-ref="Ap 21.3,4">Ap 21.3,4</span></strong>).</p>
+<p>A Nova Jerusalém desce do céu, enfeitada como noiva para o seu marido (<strong><span class="bref" data-ref="Ap 21.2">Ap 21.2</span></strong>). A cidade tem doze portas, com os nomes das doze tribos de Israel, e doze alicerces, com os nomes dos doze apóstolos (<strong><span class="bref" data-ref="Ap 21.12,14">Ap 21.12,14</span></strong>). A imagem mostra que o povo de Deus, do Antigo e do Novo Testamento, faz parte da mesma família.</p>
+<p>Uma das coisas mais bonitas da cidade é que não há templo nela, pois o Senhor Deus todo-poderoso e o Cordeiro são o seu templo (<strong><span class="bref" data-ref="Ap 21.22">Ap 21.22</span></strong>). A presença de Deus está em todo lugar. E a cidade não precisa de sol nem de lua, porque a glória de Deus a ilumina (<strong><span class="bref" data-ref="Ap 21.23">Ap 21.23</span></strong>).</p>
+<p>Nessa cidade, as portas nunca se fecham durante o dia, e não haverá noite (<strong><span class="bref" data-ref="Ap 21.25">Ap 21.25</span></strong>). O que mais existe ali é paz e segurança, porque nada impuro entrará nela. Somente os que estão escritos no Livro do Cordeiro têm acesso a esse lugar (<strong><span class="bref" data-ref="Ap 21.27">Ap 21.27</span></strong>).</p>
+<p>O versículo para memorizar fala de quem lava as suas vestes para ter direito à árvore da vida e entrar pelas portas da cidade (<strong><span class="bref" data-ref="Ap 22.14">Ap 22.14</span></strong>). A entrada é um presente de Deus, recebido pela fé. Mas quem recebe esse presente vive de modo a honrar o Senhor, cuidando das suas vestes diariamente.</p>
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Em Apocalipse 21.16, a cidade é descrita com comprimento, largura e altura iguais, e doze mil estádios de medida.</li>
+<li>Em Apocalipse 21.22, João afirma que não viu nenhum templo na cidade, porque o Senhor e o Cordeiro são o seu templo.</li>
+<li>Apocalipse é o último livro da Bíblia. Ele fecha a história com a promessa de Deus morando com o seu povo.</li>
+</ul>
+</div>
+<h2 class="sec">PARA A VIDA</h2>
+<p>Ler sobre a Nova Jerusalém nos dá uma saudade boa do céu. Essa esperança deve mudar a maneira como tratamos as pessoas e como enfrentamos as dificuldades. Se Deus prepara um lugar sem lágrimas, então podemos viver hoje com paciência e alegria.</p>
+<ul class="dicas">
+<li>consolar alguém que está triste, lembrando que Deus enxugará as lágrimas;</li>
+<li>cuidar das suas atitudes diárias, como quem cuida das vestes para o encontro;</li>
+<li>agradecer a Deus pelo lugar que ele prepara para os seus filhos.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> Deus prometeu morar com o seu povo. Caminhe hoje com a certeza de que a casa final é dele.</p></div>
+<h2 class="sec">ATIVIDADES</h2>
+<div class="atv">
+<h3 class="atv-t">1. Complete a promessa</h3>
+<p>Complete o versículo de Apocalipse 21.4.</p>
+<p><span class="banco">lágrima</span> &nbsp; <span class="banco">tristeza</span> &nbsp; <span class="banco">saudade</span></p>
+<p>"Ele enxugará dos seus olhos toda ________ e não haverá mais morte, nem pranto, nem clamor, nem dor."</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>lágrima (Ap 21.4).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">2. Verdadeiro ou falso</h3>
+<p>Marque V ou F, segundo Apocalipse 21.</p>
+<ul>
+<li>( &nbsp;&nbsp;) Na Nova Jerusalém haverá um templo.</li>
+<li>( &nbsp;&nbsp;) Na cidade não haverá noite.</li>
+<li>( &nbsp;&nbsp;) Deus enxugará as lágrimas de seu povo.</li>
+<li>( &nbsp;&nbsp;) A cidade tem doze portas com os nomes das tribos de Israel.</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>F, V, V, V. Não há templo, porque Deus e o Cordeiro são o templo (Ap 21.22).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">3. Para pensar</h3>
+<p>Escreva uma coisa que você espera encontrar no novo céu e na nova terra.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Espere algo como: não ter mais tristeza, estar com Jesus ou ver todas as pessoas que amamos.</p>
+</details>
+</div>
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor, obrigado pela promessa de um novo céu e de uma nova terra. Ajuda-me a viver com as vestes limpas, esperando o dia em que habitarás com os teus filhos. Enxuga as lágrimas de quem sofre hoje. Em nome de Jesus, amém.</p>
+</div>
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 12 da revista Pré-adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script>
+</body></html>

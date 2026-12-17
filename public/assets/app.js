@@ -3278,7 +3278,8 @@ function abrirEbdTurma(turma){
         </div>`;
       }
       /* 15/11/2026: 2027 — miniatura da capa de cada lição na lista (a revista bem organizada: capa, lições, contracapa) */
-      const _thumb=EBD_INF1.indexOf(turma)>=0?`<img class="ebd-thumb" src="/ebd/${turma}/img/licao-${String(lic.n).padStart(2,'0')}.jpg" alt="" loading="lazy" onerror="this.remove()">`:(turma==='adulto1'||turma==='jovem1')?`<img class="ebd-thumb" src="/ebd/${turma}/img/capa-licao-${String(lic.n).padStart(2,'0')}.jpg?d=2" alt="" loading="lazy" onerror="this.remove()">`:'';
+      /* 17/12/2026: infantis 1º tri 2027 viraram lições em TEXTO; sem miniatura de página da revista */
+      const _thumb=EBD_INF1.indexOf(turma)>=0?'':(turma==='adulto1'||turma==='jovem1')?`<img class="ebd-thumb" src="/ebd/${turma}/img/capa-licao-${String(lic.n).padStart(2,'0')}.jpg?d=2" alt="" loading="lazy" onerror="this.remove()">`:'';
       if(isLocked){
         return `<div class="ebd-item ppt-item" style="opacity:.72;cursor:pointer" onclick="abrirLicaoDetalhe(${idx})">
           ${_thumb}<div class="ebd-lic-num">${String(lic.n).padStart(2,'0')}</div>

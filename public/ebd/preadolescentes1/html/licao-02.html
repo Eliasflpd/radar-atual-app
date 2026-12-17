@@ -1,66 +1,123 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 02 — SINAIS DA VOLTA DE JESUS</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 9</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="9" src="/ebd/preadolescentes1/img/paginas/p009.jpg" alt="Página 9 da revista, lição 2" ><img data-n="10" src="/ebd/preadolescentes1/img/paginas/p010.jpg" alt="Página 10 da revista, lição 2" loading="lazy"><img data-n="11" src="/ebd/preadolescentes1/img/paginas/p011.jpg" alt="Página 11 da revista, lição 2" loading="lazy"><img data-n="12" src="/ebd/preadolescentes1/img/paginas/p012.jpg" alt="Página 12 da revista, lição 2" loading="lazy"><img data-n="13" src="/ebd/preadolescentes1/img/paginas/p013.jpg" alt="Página 13 da revista, lição 2" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 02 — SINAIS DA VOLTA DE JESUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* paleta amostrada (k-means) nas páginas da revista Pré-adolescentes 1º tri 2027: vermelho #EA4C4C, laranja-dourado #DB9F3D, amarelo #F5CC60, azul #3F669B, verde #4B9745, creme #E6E5D2, marrom-escuro #3F3A24 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#ea4c4c 0,#db9f3d 60%,#f5cc60 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#ea4c4c;color:#fff;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #b53a3a}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3f669b;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2b2210;background:#db9f3d;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#3f669b;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#2f5a8f;font-weight:700;cursor:pointer;border-bottom:2px dotted #2f5a8f}
+.passagem{background:#e6e5d2;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#ea4c4c;font-weight:900;font-size:13px}
+.memo{background:#ebf4e6;border-left:8px solid #4b9745;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#2f6b2a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #3f669b;border-radius:12px;overflow:hidden;background:#eef4fa;margin:0 0 14px}
+.sabia .lbl{background:#3f669b;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6de;border:2px solid #f5cc60;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #db9f3d;border-radius:8px;padding:2px 10px;font-weight:700;color:#3f3a24}
+details{background:#fff;border:1px dashed #a89a6a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#3f669b;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#ebf4e6;border:1.5px solid #4b9745;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#3f3a24;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f5cc60;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">2</span><div><h1>SINAIS DA VOLTA DE JESUS</h1></div></div>
+<div class="sub">Lição 2 · Pré-adolescentes · 1º Trim 2027</div>
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o texto com calma e observe as palavras que se repetem: sinais, perseverança e atenção. Toque na referência para ver o trecho completo na Bíblia.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Lc 21.8-12,19">Lucas 21.8-12, 19</span></p>
+<p class="verso"><sup>8</sup> Respondeu então ele: Acautelai-vos; não sejais enganados; porque virão muitos em meu nome, dizendo: Sou eu; e: O tempo é chegado; não vades após eles.</p>
+<p class="verso"><sup>9</sup> Quando ouvirdes de guerras e tumultos, não vos assusteis; pois é necessário que primeiro aconteçam essas coisas; mas o fim não será logo.</p>
+<p class="verso"><sup>10</sup> Então lhes disse: Levantar-se-á nação contra nação, e reino contra reino;</p>
+<p class="verso"><sup>11</sup> e haverá em vários lugares grandes terremotos, e pestes e fomes; haverá também coisas espantosas, e grandes sinais do céu.</p>
+<p class="verso"><sup>12</sup> Mas antes de todas essas coisas vos hão de prender e perseguir, entregando-vos às sinagogas e aos cárceres, e conduzindo-vos à presença de reis e governadores, por causa do meu nome.</p>
+<p class="verso"><sup>19</sup> Pela vossa perseverança ganhareis as vossas almas.</p>
+</div>
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“os quais vos diziam: Nos últimos tempos haverá escarnecedores, andando segundo as suas ímpias concupiscências.” (<span class="bref" data-ref="Jd 1.18">Judas 18</span>)</p>
+</div>
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Jesus falou sobre o futuro com seriedade e também com cuidado. Ele avisou que haveria falsos mestres, guerras, terremotos, fome e epidemias (<strong><span class="bref" data-ref="Lc 21.8-11">Lc 21.8-11</span></strong>). Esses acontecimentos não são novidade na história, mas Jesus disse que eles seriam sinais de que o tempo caminha para o seu cumprimento. Por isso, o cristão não deve se assustar, e sim se preparar.</p>
+<p>Um dos sinais mais graves é a presença de enganadores dentro e fora da igreja. Jesus pediu que tomássemos cuidado para não sermos enganados (<strong><span class="bref" data-ref="Lc 21.8">Lc 21.8</span></strong>). A carta de Judas fala de pessoas que zombam da fé e seguem os próprios desejos (<strong><span class="bref" data-ref="Jd 1.18">Jd 1.18</span></strong>). Quando alguém ensina algo que contradiz a Bíblia, precisamos voltar à Palavra e conferir.</p>
+<p>Jesus também anunciou perseguição para os seus seguidores (<strong><span class="bref" data-ref="Lc 21.12">Lc 21.12</span></strong>). Ser cristão nem sempre é fácil, principalmente quando a fé é colocada de lado ou alvo de piadas. Mas ele não deixou os discípulos sem resposta. Pediu que fossem firmes e pacientes, porque a perseverança é um sinal de quem confia no Senhor.</p>
+<p>É importante lembrar que os sinais servem para despertar e não para marcar datas. Em Mateus 24.36, Jesus diz que ninguém sabe o dia nem a hora da sua vinda. Quem fica calculando datas costuma se distrair da parte que realmente importa, que é viver com fidelidade todos os dias.</p>
+<p>Jesus disse ainda que, quando essas coisas começarem a acontecer, deveríamos levantar a cabeça, porque a nossa redenção estava próxima (<strong><span class="bref" data-ref="Lc 21.28">Lc 21.28</span></strong>). Ou seja, os sinais não são motivo para desespero, mas para esperança. O nosso olhar deve estar em Cristo, que está voltando para buscar o seu povo.</p>
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Em Mateus 24.36, Jesus diz que só o Pai sabe o dia e a hora da sua volta. Por isso, desconfie de quem anuncia datas exatas.</li>
+<li>A carta de Judas tem apenas 25 versículos, mas é um dos avisos mais diretos do Novo Testamento contra quem zomba da fé (<strong><span class="bref" data-ref="Jd 1.18">Jd 1.18</span></strong>).</li>
+<li>Lucas conta que Jesus ensinava no templo de dia e, à noite, descansava no monte chamado das Oliveiras (<strong><span class="bref" data-ref="Lc 21.37">Lc 21.37</span></strong>). Esse monte aparece em vários momentos importantes da vida de Jesus.</li>
+</ul>
+</div>
+<h2 class="sec">PARA A VIDA</h2>
+<p>Os sinais do tempo do fim deveriam deixar a gente mais atento à própria vida. Pergunte-se: eu estou orando, lendo a Bíblia e vivendo de forma coerente com a fé? Ou estou deixando a fé esfriar e aceitando o que o mundo ensina? Pequenas atitudes diárias fortalecem a nossa perseverança.</p>
+<ul class="dicas">
+<li>não levar a sério piadas que ridicularizam a fé;</li>
+<li>procurar a Bíblia para conferir ensinamentos que você ouve;</li>
+<li>orar pelas pessoas que sofrem perseguição ou dificuldades por causa da fé.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> os sinais não são para assustar, são para nos manter acordados e firmes em Cristo.</p></div>
+<h2 class="sec">ATIVIDADES</h2>
+<div class="atv">
+<h3 class="atv-t">1. Sinal de alerta ou não?</h3>
+<p>Leia as situações e marque S para as que são sinais citados por Jesus no texto e N para as que não são.</p>
+<ul>
+<li>( &nbsp;&nbsp;) Falsos mestres que se apresentam em nome de Cristo.</li>
+<li>( &nbsp;&nbsp;) Um aviso de que o dia exato da volta de Jesus foi descoberto.</li>
+<li>( &nbsp;&nbsp;) Guerras, terremotos e fomes em vários lugares.</li>
+<li>( &nbsp;&nbsp;) Cristãos que são perseguidos por causa do nome de Jesus.</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>S, N, S, S. Jesus disse que ninguém sabe o dia e a hora da sua volta (Mt 24.36), então a segunda frase não é sinal bíblico.</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">2. Complete a frase</h3>
+<p>Complete com a palavra que falta, segundo Lucas 21.19.</p>
+<p><span class="banco">perseverança</span> &nbsp; <span class="banco">riqueza</span> &nbsp; <span class="banco">pressa</span></p>
+<p>"Pela vossa ________ ganhareis as vossas almas."</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>perseverança. Jesus pede firmeza e paciência para os seus seguidores em meio às dificuldades.</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">3. Para pensar</h3>
+<p>Em que situação da sua semana você precisou ser firme na fé, mesmo sendo difícil? Escreva uma frase ou conte ao professor.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Ouça com atenção e encoraje a criança a continuar firme e a buscar apoio na família e na igreja.</p>
+</details>
+</div>
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor Jesus, ajuda-me a não me enganar com ensinos falsos e a não zombar da fé. Dá-me firmeza para perseverar, mesmo quando for difícil. Que eu esteja pronto para te receber quando voltares. Em nome de Jesus, amém.</p>
+</div>
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 2 da revista Pré-adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script>
+</body></html>

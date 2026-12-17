@@ -1,66 +1,137 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 08 — O DOMÍNIO DO MAL SOBRE A TERRA</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 39</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="39" src="/ebd/preadolescentes1/img/paginas/p039.jpg" alt="Página 39 da revista, lição 8" ><img data-n="40" src="/ebd/preadolescentes1/img/paginas/p040.jpg" alt="Página 40 da revista, lição 8" loading="lazy"><img data-n="41" src="/ebd/preadolescentes1/img/paginas/p041.jpg" alt="Página 41 da revista, lição 8" loading="lazy"><img data-n="42" src="/ebd/preadolescentes1/img/paginas/p042.jpg" alt="Página 42 da revista, lição 8" loading="lazy"><img data-n="43" src="/ebd/preadolescentes1/img/paginas/p043.jpg" alt="Página 43 da revista, lição 8" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 08 — O DOMÍNIO DO MAL SOBRE A TERRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* paleta amostrada (k-means) nas páginas da revista Pré-adolescentes 1º tri 2027: vermelho #EA4C4C, laranja-dourado #DB9F3D, amarelo #F5CC60, azul #3F669B, verde #4B9745, creme #E6E5D2, marrom-escuro #3F3A24 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#ea4c4c 0,#db9f3d 60%,#f5cc60 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#ea4c4c;color:#fff;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #b53a3a}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3f669b;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2b2210;background:#db9f3d;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#3f669b;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#2f5a8f;font-weight:700;cursor:pointer;border-bottom:2px dotted #2f5a8f}
+.passagem{background:#e6e5d2;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#ea4c4c;font-weight:900;font-size:13px}
+.memo{background:#ebf4e6;border-left:8px solid #4b9745;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#2f6b2a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #3f669b;border-radius:12px;overflow:hidden;background:#eef4fa;margin:0 0 14px}
+.sabia .lbl{background:#3f669b;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6de;border:2px solid #f5cc60;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #db9f3d;border-radius:8px;padding:2px 10px;font-weight:700;color:#3f3a24}
+details{background:#fff;border:1px dashed #a89a6a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#3f669b;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#ebf4e6;border:1.5px solid #4b9745;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#3f3a24;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f5cc60;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">8</span><div><h1>O DOMÍNIO DO MAL SOBRE A TERRA</h1></div></div>
+<div class="sub">Lição 8 · Pré-adolescentes · 1º Trim 2027</div>
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o texto devagar. Apocalipse 13 usa imagens fortes, por isso vale a pena ler com calma e com a Bíblia aberta. O foco da lição é a fidelidade de quem permanece firme em Deus. Toque nas referências para abrir os textos.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Ap 13.1-18">Apocalipse 13.1-18</span></p>
+<p class="verso"><sup>1</sup> Então vi subir do mar uma besta que tinha dez chifres e sete cabeças, e sobre os seus chifres dez diademas, e sobre as suas cabeças nomes de blasfêmia.</p>
+<p class="verso"><sup>2</sup> E a besta que vi era semelhante ao leopardo, e os seus pés como os de urso, e a sua boca como a de leão; e o dragão deu-lhe o seu poder e o seu trono e grande autoridade.</p>
+<p class="verso"><sup>3</sup> Também vi uma de suas cabeças como se fora ferida de morte, mas a sua ferida mortal foi curada. Toda a terra se maravilhou, seguindo a besta,</p>
+<p class="verso"><sup>4</sup> e adoraram o dragão, porque deu à besta a sua autoridade; e adoraram a besta, dizendo: Quem é semelhante à besta? quem poderá batalhar contra ela?</p>
+<p class="verso"><sup>5</sup> Foi-lhe dada uma boca que proferia arrogâncias e blasfêmias; e deu-se-lhe autoridade para atuar por quarenta e dois meses.</p>
+<p class="verso"><sup>6</sup> E abriu a boca em blasfêmias contra Deus, para blasfemar do seu nome e do seu tabernáculo e dos que habitam no céu.</p>
+<p class="verso"><sup>7</sup> Também lhe foi permitido fazer guerra aos santos, e vencê-los; e deu-se-lhe autoridade sobre toda tribo, e povo, e língua e nação.</p>
+<p class="verso"><sup>8</sup> E adorá-la-ão todos os que habitam sobre a terra, esses cujos nomes não estão escritos no livro do Cordeiro que foi morto desde a fundação do mundo.</p>
+<p class="verso"><sup>9</sup> Se alguém tem ouvidos, ouça.</p>
+<p class="verso"><sup>10</sup> Se alguém leva em cativeiro, em cativeiro irá; se alguém matar à espada, necessário é que à espada seja morto. Aqui está a perseverança e a fé dos santos.</p>
+<p class="verso"><sup>11</sup> E vi subir da terra outra besta, e tinha dois chifres semelhantes aos de um cordeiro; e falava como dragão.</p>
+<p class="verso"><sup>12</sup> Também exercia toda a autoridade da primeira besta na sua presença; e fazia que a terra e os que nela habitavam adorassem a primeira besta, cuja ferida mortal fora curada.</p>
+<p class="verso"><sup>13</sup> E operava grandes sinais, de maneira que fazia até descer fogo do céu à terra, à vista dos homens;</p>
+<p class="verso"><sup>14</sup> e, por meio dos sinais que lhe foi permitido fazer na presença da besta, enganava os que habitavam sobre a terra e lhes dizia que fizessem uma imagem à besta que recebera a ferida da espada e vivia.</p>
+<p class="verso"><sup>15</sup> Foi-lhe concedido também dar fôlego à imagem da besta, para que a imagem da besta falasse, e fizesse que fossem mortos todos os que não adorassem a imagem da besta.</p>
+<p class="verso"><sup>16</sup> E fez que a todos, pequenos e grandes, ricos e pobres, livres e escravos, lhes fosse posto um sinal na mão direita, ou na fronte,</p>
+<p class="verso"><sup>17</sup> para que ninguém pudesse comprar ou vender, senão aquele que tivesse o sinal, ou o nome da besta, ou o número do seu nome.</p>
+<p class="verso"><sup>18</sup> Aqui há sabedoria. Aquele que tem entendimento, calcule o número da besta; porque é o número de um homem, e o seu número é seiscentos e sessenta e seis.</p>
+</div>
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Sabemos que somos de Deus, e que o mundo inteiro jaz no Maligno.” (<span class="bref" data-ref="1 Jo 5.19">1 João 5.19</span>)</p>
+</div>
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Apocalipse 13 descreve duas feras. A primeira sai do mar e recebe poder do dragão, que é o Diabo e Satanás (<strong><span class="bref" data-ref="Ap 13.1,2">Ap 13.1,2</span></strong>; <strong><span class="bref" data-ref="Ap 12.9">Ap 12.9</span></strong>). Ela representa um poder político e opressor que se opõe a Deus. A segunda sobe da terra e faz sinais para enganar os habitantes da terra (<strong><span class="bref" data-ref="Ap 13.11-14">Ap 13.11-14</span></strong>).</p>
+<p>O texto mostra que o mal tenta ser adorado. As pessoas são pressionadas a adorar a besta e a sua imagem (<strong><span class="bref" data-ref="Ap 13.4">Ap 13.4</span></strong>; <strong><span class="bref" data-ref="Ap 13.15">Ap 13.15</span></strong>). Isso acontece porque o inimigo gosta de se apresentar como uma autoridade indiscutível. Por isso, o cristão precisa lembrar que só Deus merece adoração.</p>
+<p>A Bíblia fala também de uma marca e de um número (<strong><span class="bref" data-ref="Ap 13.16-18">Ap 13.16-18</span></strong>). Muita gente gasta tempo tentando adivinhar detalhes desse assunto, mas o texto pede sabedoria e não curiosidade. O foco não deve ser especular sobre o futuro de forma assustadora, e sim decidir hoje a quem vamos pertencer.</p>
+<p>A boa notícia é que o mundo não está entregue ao mal por acaso. João escreveu que o mundo inteiro está debaixo do poder do Maligno, mas que os filhos de Deus sabem disso e vivem de outra forma (<strong><span class="bref" data-ref="1 Jo 5.19">1 Jo 5.19</span></strong>). Quem nasce de Deus vence o mundo pela fé, porque Jesus venceu (<strong><span class="bref" data-ref="1 Jo 5.4,5">1 Jo 5.4,5</span></strong>).</p>
+<p>Apocalipse também fala da perseverança dos santos. O texto diz que ali está a paciência e a fé dos santos (<strong><span class="bref" data-ref="Ap 13.10">Ap 13.10</span></strong>). Essa paciência não é conformismo, mas confiança de que Deus tem a última palavra. Quem se mantém fiel, mesmo sob pressão, mostra que o Senhor é maior do que qualquer poder humano.</p>
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Apocalipse 13.18 diz que o número da besta é seiscentos e sessenta e seis, e pede que quem tem entendimento o calcule. O texto fala de sabedoria, não de medo.</li>
+<li>Em Apocalipse 12.9, o grande dragão é identificado como a antiga serpente, chamada o Diabo e Satanás.</li>
+<li>Em 1 João 5.19, o texto diz que o mundo inteiro jaz no Maligno, mas logo depois João afirma que Jesus venceu o mundo (1 Jo 5.4,5).</li>
+</ul>
+</div>
+<h2 class="sec">PARA A VIDA</h2>
+<p>Todos os dias somos convidados a adorar alguma coisa: dinheiro, fama, aprovação dos outros ou o próprio celular. A pergunta de Apocalipse 13 é simples: a quem você pertence? Quando a nossa vida é de Cristo, não precisamos nos curvar diante de nada que tire o lugar dele.</p>
+<ul class="dicas">
+<li>cuidar para que o tempo de internet não tome o lugar da oração e da Bíblia;</li>
+<li>não aceitar ideias só porque todo mundo fala delas;</li>
+<li>ser fiel na escola e com os amigos, mesmo quando isso custa algo.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> o mal faz barulho, mas quem pertence a Cristo tem a paciência e a fé que vencem.</p></div>
+<h2 class="sec">ATIVIDADES</h2>
+<div class="atv">
+<h3 class="atv-t">1. Quem é quem?</h3>
+<p>Ligue cada figura à sua descrição no texto.</p>
+<ul>
+<li>( &nbsp;&nbsp;) A besta que sai do mar</li>
+<li>( &nbsp;&nbsp;) A besta que sai da terra</li>
+<li>( &nbsp;&nbsp;) O dragão</li>
+<li>a) Recebe poder do dragão e faz sinais para enganar (Ap 13.11-14)</li>
+<li>b) Recebe autoridade do dragão e representa um poder opressor (Ap 13.2)</li>
+<li>c) É chamado o Diabo e Satanás (Ap 12.9)</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>A besta do mar = b; a besta da terra = a; o dragão = c. Assim: a besta que sai do mar (b), a besta da terra (a), o dragão (c).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">2. Complete o versículo</h3>
+<p>Complete com a palavra que falta em Apocalipse 13.10.</p>
+<p><span class="banco">paciência</span> &nbsp; <span class="banco">força</span> &nbsp; <span class="banco">ira</span></p>
+<p>"Aqui está a ________ e a fé dos santos."</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>paciência (Ap 13.10).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">3. Para pensar</h3>
+<p>Escreva uma coisa que pode tomar o lugar de Deus na sua vida e como você pode se afastar disso.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Espere algo como: redes sociais, jogos ou aprovação dos colegas. A resposta pode incluir oração e pedir ajuda a um adulto de confiança.</p>
+</details>
+</div>
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor, tu és o único digno de adoração. Guarda o meu coração de tudo o que quer tomar o teu lugar. Dá-me paciência e fé para permanecer firme, mesmo quando for difícil. Em nome de Jesus, amém.</p>
+</div>
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 8 da revista Pré-adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script>
+</body></html>

@@ -1,66 +1,42 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 01 — CRIACIONISMO X EVOLUCIONISMO</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 6</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="6" src="/ebd/adolescentes1/img/paginas/p006.jpg" alt="Página 6 da revista, lição 1" ><img data-n="7" src="/ebd/adolescentes1/img/paginas/p007.jpg" alt="Página 7 da revista, lição 1" loading="lazy"><img data-n="8" src="/ebd/adolescentes1/img/paginas/p008.jpg" alt="Página 8 da revista, lição 1" loading="lazy"><img data-n="9" src="/ebd/adolescentes1/img/paginas/p009.jpg" alt="Página 9 da revista, lição 1" loading="lazy"><img data-n="10" src="/ebd/adolescentes1/img/paginas/p010.jpg" alt="Página 10 da revista, lição 1" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 01 — CRIACIONISMO X EVOLUCIONISMO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>/* paleta tirada das páginas 6, 7 e 33 da revista Adolescentes 1º tri 2027 (amostragem): azul-petróleo #488888, rosa #f85888, índigo #383868, roxo #7264a2, azul-claro #78d8e8, pêssego #f6e2cb, menta #def1f1 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#488888 0,#f85888 60%,#7264a2 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#7264a2;color:#fff;font:800 34px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #53487e}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#383868;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3d7a7a;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#fff;background:#488888;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#383868;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#383868;font-weight:700;cursor:pointer;border-bottom:2px dotted #f85888}
+.passagem{background:#f6e2cb;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#383868;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#c2215f;font-weight:900;font-size:13px}
+.memo{background:#def1f1;border-left:8px solid #488888;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3d7a7a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #7264a2;border-radius:12px;overflow:hidden;background:#f3f0fa;margin:0 0 14px}
+.sabia .lbl{background:#7264a2;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6f0;border:2px solid #f85888;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f85888;border-radius:8px;padding:2px 10px;font-weight:700;color:#383868}
+details{background:#fff;border:1px dashed #9a8fb0;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#383868;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#def1f1;border:1.5px solid #488888;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#383868;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#78d8e8;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b6470;border-top:1px solid #d9cfc4;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body><div class="faixa"></div><div class="cab"><span class="num">1</span><div><h1>CRIACIONISMO X EVOLUCIONISMO</h1></div></div><div class="sub">Lição 1 · Adolescentes · 1º Trim 2027</div><h2 class="sec">TEXTO BÍBLICO BASE</h2><p>Leia Gênesis 1 e 2 com calma, mais de uma vez nesta semana. Toque no número da referência para ver o texto na Bíblia do aplicativo.</p><div class="passagem"><p class="ref"><span class="bref" data-ref="Gn 1.26-31; 2.7">Gênesis 1.26-31; 2.7</span></p><p class="verso"><sup>1.26</sup> E disse Deus: Façamos o homem à nossa imagem, conforme a nossa semelhança; domine ele sobre os peixes do mar, sobre as aves do céu, sobre os animais domésticos, e sobre toda a terra, e sobre todo réptil que se arrasta sobre a terra.</p><p class="verso"><sup>1.27</sup> Criou, pois, Deus o homem à sua imagem; à imagem de Deus o criou; homem e mulher os criou.</p><p class="verso"><sup>1.28</sup> Então Deus os abençoou e lhes disse: Frutificai e multiplicai-vos; enchei a terra e sujeitai-a; dominai sobre os peixes do mar, sobre as aves do céu e sobre todos os animais que se arrastam sobre a terra.</p><p class="verso"><sup>1.29</sup> Disse-lhes mais: Eis que vos tenho dado todas as ervas que produzem semente, as quais se acham sobre a face de toda a terra, bem como todas as árvores em que há fruto que dê semente; ser-vos-ão para mantimento.</p><p class="verso"><sup>1.30</sup> E a todos os animais da terra, a todas as aves do céu e a todo ser vivente que se arrasta sobre a terra, tenho dado todas as ervas verdes como mantimento. E assim foi.</p><p class="verso"><sup>1.31</sup> E viu Deus tudo quanto fizera, e eis que era muito bom. E foi a tarde e a manhã, o dia sexto.</p><p class="verso"><sup>2.7</sup> E formou o Senhor Deus o homem do pó da terra, e soprou-lhe nas narinas o fôlego da vida; e o homem tornou-se alma vivente.</p></div><h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2><div class="memo"><p class="lbl">Memorize</p><p>“Disse Deus: haja luz. E houve luz.” (<span class="bref" data-ref="Gn 1.3">Gênesis 1.3</span>)</p></div><h2 class="sec">EXPLORANDO A PALAVRA</h2><p>Hoje muita gente ouve, na escola, na internet e em conversas do dia a dia, que a vida e o universo surgiram por acaso e que tudo evoluiu sem nenhum propósito. Não é de estranhar que você tenha dúvidas sobre o que acreditar. A Bíblia, porém, não começa com uma teoria: começa com uma afirmação de fé. “No princípio, criou Deus os céus e a terra” (<span class="bref" data-ref="Gn 1.1">Gn 1.1</span>). Antes de qualquer explicação, o texto apresenta quem está na origem de tudo.</p><p>O debate entre criacionismo e evolucionismo tem dois lados que precisam ser entendidos com respeito. O evolucionismo é uma proposta que procura explicar como os seres vivos mudaram ao longo do tempo por processos naturais. O criacionismo, na visão da doutrina pentecostal clássica, afirma que Deus é o Criador soberano e que criou cada coisa com propósito. Ao comparar as duas ideias, vale separar o que é questão de fé e o que é questão de método: a ciência observa e testa fenômenos, enquanto a fé responde à pergunta sobre quem está por trás deles.</p><p>Gênesis 1 mostra um Deus que fala. “Disse Deus: Haja luz. E houve luz” (<span class="bref" data-ref="Gn 1.3">Gn 1.3</span>). Ele não precisa de material pronto nem de tentativas sucessivas. A sua palavra organiza, separa e dá a cada parte da criação um lugar. Quando o texto repete “e viu Deus que era bom”, lembra que a criação tem valor porque saiu das mãos de um Criador bom.</p><p>No sexto dia, Deus faz algo diferente: cria o ser humano à sua imagem (<span class="bref" data-ref="Gn 1.26-27">Gn 1.26-27</span>). Em Gênesis 2.7, o relato desce ao detalhe: Deus formou o homem do pó da terra e soprou em suas narinas o fôlego de vida. Essa linguagem mostra, ao mesmo tempo, a proximidade do ser humano com a terra e a sua dependência direta de Deus. Somos feitos de matéria, mas não somos apenas matéria.</p><p>Surge então uma pergunta honesta: a Bíblia deve ser lida como um manual de ciências? Gênesis é um livro de revelação sobre a origem e o propósito das coisas. Ele não foi escrito para responder a todas as perguntas técnicas de biologia ou geologia. Por isso, cristãos sinceros discutem a melhor forma de interpretar alguns detalhes do relato. O que não muda é a base: o universo tem um Criador pessoal, e o ser humano não é um acidente sem sentido.</p><p>Quando a dúvida aparecer, não se assuste nem se afaste da fé. Estude, pergunte ao professor e leia as duas posições com atenção, sem caricaturas. O ponto central desta lição é este: a origem de tudo está nas mãos de Deus, e isso dá segurança para viver com identidade e esperança.</p><h2 class="sec">VOCÊ SABIA?</h2><div class="sabia"><p class="lbl">Curiosidades</p><ul><li>O livro de Gênesis tem 50 capítulos. Em hebraico, o seu primeiro termo é <em>bereshit</em>, que significa “no princípio”. O nome “Gênesis” vem da tradução grega e quer dizer “origem”.</li><li>O verbo hebraico <em>bará</em> (criar), usado em Gênesis 1.1, aparece com frequência tendo Deus como sujeito. Na Bíblia, criar é uma ação que Deus realiza de modo soberano.</li><li>Em 1859, Charles Darwin publicou <em>A origem das espécies</em>, obra central na história das teorias sobre a evolução. Conhecer essa história ajuda a entender por que o debate continua tão presente.</li></ul></div><h2 class="sec">PARA A VIDA</h2><p>Você aprende sobre a criação quando ela deixa de ser só uma história e passa a orientar as suas escolhas. Experimente estes passos:</p><ul class="dicas"><li>conferir de onde vem uma informação sobre a origem da vida antes de repeti-la;</li><li>conversar com respeito com colegas que pensam diferente, sem ridicularizar ninguém;</li><li>tratar o próprio corpo, a natureza e as pessoas como obras de um Deus que as ama.</li></ul><div class="pratica"><p><strong>Lembre-se:</strong> quem criou o mundo também criou você. A sua vida tem origem e propósito, e não é fruto do acaso.</p></div><h2 class="sec">ATIVIDADES</h2><div class="atv"><h3 class="atv-t">1. Verdadeiro ou falso?</h3><p>Marque V (verdadeiro) ou F (falso). Depois, localize na Bíblia o versículo que sustenta a sua resposta.</p><ul><li>( &nbsp;&nbsp;) V ou F: Gênesis começa afirmando que Deus criou os céus e a terra.</li><li>( &nbsp;&nbsp;) V ou F: em Gênesis 1.3, Deus cria a luz depois de muitos ensaios.</li><li>( &nbsp;&nbsp;) V ou F: Gênesis 2.7 descreve a formação do homem a partir do pó da terra.</li><li>( &nbsp;&nbsp;) V ou F: Gênesis 1 é um tratado de ciência com dados experimentais.</li></ul><details><summary>Ver resposta (para o professor)</summary><p>V · F · V · F. Na correção, peça que o aluno leia o versículo em voz alta antes de responder. No item 2, Deus fala e a luz existe; não há tentativas. No item 4, o capítulo revela a origem e o propósito, sem ser um tratado científico.</p></details></div><div class="atv"><h3 class="atv-t">2. Complete a frase</h3><p>Escolha as palavras do quadro e escreva nos espaços. Depois, confira o versículo no aplicativo.</p><p><span class="banco">dia</span> &nbsp; <span class="banco">princípio</span> &nbsp; <span class="banco">águas</span> &nbsp; <span class="banco">céus</span></p><p>“No ________ criou Deus os ________ e a terra.” (<span class="bref" data-ref="Gn 1.1">Gênesis 1.1</span>)</p><details><summary>Ver resposta (para o professor)</summary><p>princípio · céus. Sobram “águas” e “dia”, que não entram no versículo.</p></details></div><div class="atv"><h3 class="atv-t">3. Para pensar e conversar</h3><p>Por que a pergunta sobre a origem do mundo é importante para a sua fé? Escreva uma frase e, se quiser, leia para a turma.</p><details><summary>Ver resposta (para o professor)</summary><p>Resposta pessoal. Ajude o aluno a ver que a origem define o sentido: quem criou tudo tem autoridade e cuidado sobre a vida. Valorize quem pesquisa com humildade e lembre que o respeito faz parte do testemunho cristão.</p></details></div><div class="oracao"><p class="lbl">Oração</p><p>Senhor, tu és o Criador de todas as coisas. Ajuda-me a ouvir com humildade as perguntas que surgem na minha mente, a estudar com honestidade e a confiar que a tua Palavra é luz para os meus passos. Em nome de Jesus, amém.</p></div><p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 1 da revista Adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p><script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>

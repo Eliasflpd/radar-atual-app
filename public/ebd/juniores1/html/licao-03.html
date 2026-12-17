@@ -1,66 +1,128 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 03 — O REI DA GLÓRIA</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 10</b><small id="cont">1 de 2</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo">Texto</button></header><main id="paginas" class="stage"><img data-n="10" src="/ebd/juniores1/img/paginas/p010.jpg" alt="Página 10 da revista, lição 3" ><img data-n="11" src="/ebd/juniores1/img/paginas/p011.jpg" alt="Página 11 da revista, lição 3" loading="lazy"></main><article id="texto" hidden><h1>Lição 03</h1><div class="sub">O REI DA GLÓRIA · 1º trimestre de 2027</div><h2>O REI DA GLÓRIA</h2><h2>EXPLORANDO AS ESCRITURAS</h2><p>Davi exalta a Deus no Salmo 24. Ele diz: “Ao Senhor Deus pertencem o mundo e tudo o que nele existe; a terra e todos os seres vivos que nela vivem são dele” (v. 1). Deus é o Criador do mundo e a Terra pertence a Ele. Quem pode entrar na presença do Senhor para o adorar? Somente aquele que faz o que é certo no agir e tem o pensamento limpo, que não adora a ídolos e que não faz promessas mentirosas. Deus o abençoa, o salva e o declara inocente quando é julgado. Assim são as pessoas que verdadeiramente adoram a Deus e prestam culto ao Deus de Jacó.</p><p>Abram os portões para que entre o Rei da glória! Quem é o Rei da glória? É Deus, o Senhor, Forte e Poderoso! Ele é o Criador do universo. Abram os portões, os portões antigos para que entre o Rei da glória. Quem é esse Rei da glória? É Deus, o Senhor, o Todo-Poderoso! Ele é o Rei da glória, poderoso para vencer a batalha.</p><p>Assim como o salmista Davi, reconheça a grandiosidade de Deus. Abra o seu coração e se empenhe a servir ao Senhor, praticando aquilo que o agrada. Há uma recompensa para aqueles que são obedientes à vontade de Deus. Quando o Senhor Jesus voltar para buscar a sua igreja, todos os salvos se alegrarão e estarão para sempre com Ele na eternidade.</p><p>“Ao Rei eterno, imortal e invisível, o único Deus — a Ele sejam dadas a honra e a glória, para todo o sempre! Amém!” (1 Timóteo 1147)</p><p>- O Salmo 24 é um cântico musical que foi escrito para ser cantado quando a Arca da aliança chegasse ao Templo em Jerusalém.</p><p>” À 1! Procure as palavras abaixo no caça-palavras:</p><h2>CRIADOR TERRA REI GLÓRIA PORTÕES TODO-PODEROSO CORAÇÃO</h2><p>Complete o versículo:</p><p>“Desde que Deus criou o , As Suas invisíveis, isto é, o seu</p><p>eterno e a sua divina, têm sido vistas claramente. Os seres podem ver tudo isso nas coisas que tem feito e,</p><p>portanto, eles não têm nenhuma” (Romanos 1.20).</p><p>a. Quem pode entrar na presença do Senhor para o adorar?</p><p>b. Na Bíblia, quem é o Rei da glória?</p><p class="nota">Texto reconhecido automaticamente (OCR). Na dúvida, confira na página.</p></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 03 — O REI DA GLÓRIA</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>
+/* paleta tirada das páginas 6 e 7 da revista Juniores 1º tri 2027 (amostragem): laranja #F0A81E, verde escuro #244818, verde claro #5CAB24, azul #547EA8, creme #F9F5E1, título #5B4618 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#f0a81e 0,#f0a81e 70%,#5cab24 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#f0a81e;color:#2a1d05;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #c98608}
+h1{font:800 27px/1.12 'Baloo 2',system-ui,sans-serif;color:#5b4618;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#244818;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2a1d05;background:#f0a81e;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#244818;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#1458ad;font-weight:700;cursor:pointer;border-bottom:2px dotted #1458ad}
+.passagem{background:#f9f5e1;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#244818;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#9a5b00;font-weight:900;font-size:13px}
+.memo{background:#eef7e2;border-left:8px solid #5cab24;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#244818;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #547ea8;border-radius:12px;overflow:hidden;background:#f2f6fa;margin:0 0 14px}
+.sabia .lbl{background:#547ea8;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fff7e0;border:2px solid #f0a81e;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f0a81e;border-radius:8px;padding:2px 10px;font-weight:700;color:#5b4618}
+details{background:#fff;border:1px dashed #b5a06a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#244818;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#f0faf5;border:1.5px solid #5cab24;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#244818;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f0a81e;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">3</span><div><h1>O REI DA GLÓRIA</h1></div></div>
+<div class="sub">Lição 3 · Juniores · 1º Trim 2027</div>
+
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o salmo devagar, em voz alta, uma vez por dia nesta semana. Toque no número da referência para ver o texto na Bíblia do aplicativo.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Sl 24">Salmo 24</span></p>
+<p class="verso"><sup>1</sup> Do Senhor é a terra e a sua plenitude; o mundo e aqueles que nele habitam.</p><p class="verso"><sup>2</sup> Porque ele a fundou sobre os mares, e a firmou sobre os rios.</p><p class="verso"><sup>3</sup> Quem subirá ao monte do Senhor, ou quem estará no seu lugar santo?</p><p class="verso"><sup>4</sup> Aquele que é limpo de mãos e puro de coração; que não entrega a sua alma à vaidade, nem jura enganosamente.</p><p class="verso"><sup>5</sup> Este receberá do Senhor uma bênção, e a justiça do Deus da sua salvação.</p><p class="verso"><sup>6</sup> Tal é a geração daqueles que o buscam, daqueles que buscam a tua face, ó Deus de Jacó.</p>
+</div>
+
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Ora, ao Rei dos séculos, imortal, invisível, ao único Deus, seja honra e glória para todo o sempre. Amém.” (<span class="bref" data-ref="1Tm 1.17">1 Timóteo 1.17</span>)</p>
+</div>
+
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Quem é o rei mais importante que você conhece? Talvez seja alguém de um livro ou de um filme. Davi, porém, sabia que o verdadeiro Rei de todos é Deus. No Salmo 24, ele começa lembrando que tudo pertence ao Senhor: “Do Senhor é a terra e a sua plenitude; o mundo e aqueles que nele habitam” (<span class="bref" data-ref="Sl 24.1">Sl 24.1</span>).</p>
+
+<p>Pense no que Deus fez: ele fundou a terra sobre os mares e a firmou sobre os rios (<span class="bref" data-ref="Sl 24.2">Sl 24.2</span>). Só Deus é o Criador de tudo. Quando olhamos para o céu, para o mar ou para as flores, podemos lembrar que ele é grande e merece nosso respeito.</p>
+
+<p>O salmo faz uma pergunta importante: quem pode subir ao monte do Senhor e ficar no seu lugar santo? (<span class="bref" data-ref="Sl 24.3">Sl 24.3</span>). A resposta vem logo depois: é quem tem as mãos limpas e o coração puro, quem não se entrega às coisas vazias e não faz juramentos enganosos (<span class="bref" data-ref="Sl 24.4">Sl 24.4</span>). Deus quer um coração sincero, que obedece a ele de verdade.</p>
+
+<p>Quem busca ao Senhor de verdade recebe a bênção dele (<span class="bref" data-ref="Sl 24.5,6">Sl 24.5,6</span>). Buscar a face de Deus é querer estar com ele todos os dias, e não apenas quando é conveniente.</p>
+
+<p>A Palavra de Deus chama o Senhor de “Rei dos séculos”, eterno e invisível. Honra e glória pertencem a ele para sempre (<span class="bref" data-ref="1Tm 1.17">1Tm 1.17</span>). Quando você adora a Deus, ele recebe a honra que merece, e você se alegra no reinado dele.</p>
+
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>A palavra “glória” vem do hebraico <em>kavod</em>, que quer dizer “peso” ou “importância”. Dar glória a Deus é reconhecer o quanto ele é importante.</li>
+<li>Em 2 Samuel 6.12-15, Davi levou a arca da aliança para Jerusalém com muita alegria, e ele mesmo dançou diante do Senhor.</li>
+<li>Muitos estudiosos ligam o Salmo 24 à entrada da arca em Jerusalém, porque o texto fala de portas que se abrem para o Rei da glória.</li>
+</ul>
+</div>
+
+<h2 class="sec">PARA A VIDA</h2>
+<p>Quando você entra na igreja, na sala de aula ou no quarto para orar, entra na presença de Deus. Como você se prepara para isso?</p>
+<ul class="dicas">
+<li>chegar a tempo na igreja e se preparar para adorar a Deus;</li>
+<li>cuidar do coração, pedindo perdão quando errar;</li>
+<li>fazer o que agrada ao Senhor, mesmo quando ninguém está vendo.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> Deus é o Rei de tudo e merece o nosso melhor. Quando for adorar, pense: quem está diante de mim é o Criador do universo.</p></div>
+
+<h2 class="sec">ATIVIDADES</h2>
+
+<div class="atv">
+<h3 class="atv-t">1. Ligue as frases aos versículos</h3>
+<p>Escreva o número do versículo (de 1 a 6) no espaço antes de cada frase.</p>
+<ul>
+<li>( &nbsp;&nbsp;) Quem tem as mãos limpas e o coração puro.</li>
+<li>( &nbsp;&nbsp;) Ao Senhor pertencem o mundo e tudo o que nele existe.</li>
+<li>( &nbsp;&nbsp;) Quem receberá do Senhor uma bênção.</li>
+<li>( &nbsp;&nbsp;) Quem pode subir ao monte do Senhor?</li>
+<li>( &nbsp;&nbsp;) Ele fundou a terra sobre os mares.</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>1 (<span class="bref" data-ref="Sl 24.1">Sl 24.1</span>) · 2 (<span class="bref" data-ref="Sl 24.2">Sl 24.2</span>) · 3 (<span class="bref" data-ref="Sl 24.3">Sl 24.3</span>) · 4 (<span class="bref" data-ref="Sl 24.4">Sl 24.4</span>) · 5 (<span class="bref" data-ref="Sl 24.5">Sl 24.5</span>). O versículo 6 não tem frase correspondente nesta atividade. Confira se a criança encontrou cada versículo certo na Bíblia.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">2. Complete o versículo de 1 Timóteo 1.17</h3>
+<p>Escolha as palavras do quadro e escreva nos espaços:</p>
+<p><span class="banco">séculos</span> &nbsp; <span class="banco">honra</span> &nbsp; <span class="banco">glória</span> &nbsp; <span class="banco">terra</span></p>
+<p>“Ora, ao Rei dos ________, imortal, invisível, ao único Deus, seja ________ e ________ para todo o sempre. Amém.” (<span class="bref" data-ref="1Tm 1.17">1 Timóteo 1.17</span>)</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>séculos · honra · glória. A palavra “terra” sobra e não entra no versículo.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">3. Para pensar e conversar</h3>
+<p>Escreva uma coisa da criação de Deus de que você gosta e agradeça a ele por ela.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Ajude a criança a lembrar que Deus criou tudo e merece adoração. Elogie a gratidão dela.</p>
+</details>
+</div>
+
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor, tu és o Rei da glória. Tudo o que existe pertence a ti. Perdoa os meus erros e ensina-me a ter mãos limpas e coração puro. Quero adorar-te com alegria. Em nome de Jesus, amém.</p>
+</div>
+
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 3 da revista Juniores (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+
+

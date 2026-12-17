@@ -1,66 +1,119 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 02 — A CORAGEM E A FÉ DE UMA HEROÍNA IMPROVÁVEL</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 11</b><small id="cont">1 de 2</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="11" src="/ebd/primarios1/img/paginas/p011.jpg" alt="Página 11 da revista, lição 2" ><img data-n="12" src="/ebd/primarios1/img/paginas/p012.jpg" alt="Página 12 da revista, lição 2" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 02 — A CORAGEM E A FÉ DE UMA HEROÍNA IMPROVÁVEL</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>
+
+/* paleta amostrada das paginas da revista Primarios 1o tri 2027 (PIL): laranja #F69C1D, verde #81BE2D, verde escuro #2D4D1B, teal #94D3C9, marrom #41391E */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#f69c1d 0,#f69c1d 70%,#81be2d 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#f69c1d;color:#2a1d05;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #c57415}
+h1{font:800 27px/1.12 'Baloo 2',system-ui,sans-serif;color:#41391e;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#2d4d1b;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2a1d05;background:#f69c1d;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#2d4d1b;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#1458ad;font-weight:700;cursor:pointer;border-bottom:2px dotted #1458ad}
+.passagem{background:#fbf3e0;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#2d4d1b;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#9a5b00;font-weight:900;font-size:13px}
+.memo{background:#eef7e2;border-left:8px solid #81be2d;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#2d4d1b;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #2f7f78;border-radius:12px;overflow:hidden;background:#f0faf8;margin:0 0 14px}
+.sabia .lbl{background:#2f7f78;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fff7e0;border:2px solid #f69c1d;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f69c1d;border-radius:8px;padding:2px 10px;font-weight:700;color:#41391e}
+details{background:#fff;border:1px dashed #b5a06a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#2d4d1b;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#eef8f4;border:1.5px solid #81be2d;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#2d4d1b;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f69c1d;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">2</span><div><h1>A CORAGEM E A FÉ DE UMA HEROÍNA IMPROVÁVEL</h1></div></div>
+<div class="sub">Lição 2 · Primários · 1º Trim 2027</div>
+
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o texto devagar, em voz alta, junto com a criança. Toque no número da referência para ver o texto na Bíblia do aplicativo. (Texto base da revista: Josué 2.)</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Js 2.9-11">Josué 2.9-11</span></p>
+<p class="verso"><sup>9</sup> e disse-lhes: Bem sei que o Senhor vos deu esta terra, e que o pavor de vós caiu sobre nós, e que todos os moradores da terra se derretem diante de vós.</p><p class="verso"><sup>10</sup> Porque temos ouvido que o Senhor secou as águas do Mar Vermelho diante de vós, quando saístes do Egito, e também o que fizestes aos dois reis dos amorreus, Siom e Ogue, que estavam além de Jordão, os quais destruístes totalmente.</p><p class="verso"><sup>11</sup> Quando ouvimos isso, derreteram-se os nossos corações, e em ninguém mais há ânimo algum, por causa da vossa presença; porque o Senhor vosso Deus é Deus em cima no céu e embaixo na terra.</p>
+</div>
+
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Espera tu pelo Senhor; anima-te, e fortalece o teu coração; espera, pois, pelo Senhor.” (<span class="bref" data-ref="Sl 27.14">Salmos 27.14</span>)</p>
+</div>
+
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Raabe morava em Jericó, numa casa construída junto ao muro da cidade. Ela tinha escolhido caminhos errados na vida, mas um dia ouviu falar do Deus de Israel e começou a querer conhecê-Lo.</p>
+
+<p>Dois homens de Israel entraram na casa dela para observar a cidade (<span class="bref" data-ref="Js 2.1">Josué 2.1</span>). Quando o rei de Jericó mandou procurá-los, Raabe escondeu os dois entre os talos de linho que estavam secando no telhado e despistou os soldados (<span class="bref" data-ref="Js 2.4-6">Josué 2.4-6</span>).</p>
+
+<p>Depois, Raabe disse aos espiões: “Bem sei que o Senhor vos deu esta terra” (<span class="bref" data-ref="Js 2.9">Josué 2.9</span>). Ela tinha ouvido como Deus abriu o Mar Vermelho e ajudou o povo. Raabe acreditou e pediu que a família dela fosse poupada.</p>
+
+<p>Combinaram um sinal: um cordão de fio vermelho na janela (<span class="bref" data-ref="Js 2.18">Josué 2.18</span>). Quando Jericó caiu, Raabe e a família dela foram salvos (<span class="bref" data-ref="Js 6.25">Josué 6.25</span>).</p>
+
+<p>Deus honrou a fé dessa mulher. Ela aparece até na lista da família de Jesus (<span class="bref" data-ref="Mt 1.5">Mateus 1.5</span>). Deus pode usar você também, não importa o que os outros pensem de você.</p>
+
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>O Novo Testamento lembra de Raabe como um exemplo de fé (<span class="bref" data-ref="Hb 11.31">Hebreus 11.31</span>).</li><li>O sinal combinado para salvar a família de Raabe foi um cordão de fio vermelho na janela.</li><li>Além de Raabe, a lista da família de Jesus em Mateus também traz o nome de Rute, outra mulher que confiou em Deus (<span class="bref" data-ref="Mt 1.5">Mateus 1.5</span>).</li>
+</ul>
+</div>
+
+<h2 class="sec">PARA A VIDA</h2>
+<p>Às vezes achamos que não somos importantes para Deus. Raabe achava que sua vida tinha sido errada, mas, quando creu, Deus a recebeu com amor. Você não precisa ser perfeito para confiar em Deus.</p>
+<ul class="dicas">
+<li>tratar bem as pessoas que estão sozinhas ou precisam de ajuda;</li><li>contar para alguém sobre Jesus com alegria;</li><li>ter coragem de fazer o certo, mesmo quando é difícil.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> Raabe escolheu fazer o bem mesmo com medo. Qual bem você pode fazer hoje?</p></div>
+
+<h2 class="sec">ATIVIDADES</h2>
+
+<div class="atv">
+<h3 class="atv-t">1. Quem fez o quê?</h3>
+<ul><li>a) Quem mandou os dois espiões a Jericó? ______</li><li>b) Quem escondeu os espiões no telhado? ______</li><li>c) Qual era o sinal combinado na janela? ______</li></ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>a) Josué (<span class="bref" data-ref="Js 2.1">Josué 2.1</span>); b) Raabe (<span class="bref" data-ref="Js 2.6">Josué 2.6</span>); c) um cordão de fio vermelho (<span class="bref" data-ref="Js 2.18">Josué 2.18</span>).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">2. Complete o versículo</h3>
+<p>“Espera tu pelo ______; anima-te, e fortalece o teu ______; espera, pois, pelo Senhor.” (<span class="bref" data-ref="Sl 27.14">Salmos 27.14</span>)</p>
+<p><span class="banco">Senhor</span> &nbsp; <span class="banco">coração</span> &nbsp; <span class="banco">rei</span></p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Senhor e coração.</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">3. Desenhe o sinal</h3>
+<p>Desenhe um fio vermelho numa janela e escreva uma frase sobre o que ele lembra: Deus cuida de quem confia nele.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Desenho livre. O fio vermelho foi o sinal combinado para a família de Raabe ser salva (<span class="bref" data-ref="Js 2.18">Josué 2.18</span>).</p>
+</details>
+</div>
+
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Pai, obrigado porque olhas para o coração e recebes quem crê em ti. Ajuda-me a confiar em ti e a ajudar as pessoas ao meu redor. Em nome de Jesus, amém.</p>
+</div>
+
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 2 da revista Primários (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>
