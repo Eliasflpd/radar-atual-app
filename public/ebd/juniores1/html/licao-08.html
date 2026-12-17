@@ -1,66 +1,127 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 08 — A PROTEÇÃO DE DEUS</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 20</b><small id="cont">1 de 2</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo">Texto</button></header><main id="paginas" class="stage"><img data-n="20" src="/ebd/juniores1/img/paginas/p020.jpg" alt="Página 20 da revista, lição 8" ><img data-n="21" src="/ebd/juniores1/img/paginas/p021.jpg" alt="Página 21 da revista, lição 8" loading="lazy"></main><article id="texto" hidden><h1>Lição 08</h1><div class="sub">A PROTEÇÃO DE DEUS · 1º trimestre de 2027</div><h2>8) A PROTEÇÃO DE DEUS</h2><h2>EXPLORANDO AS ESCRITURAS</h2><p>Deus protege aqueles que o reconhecem como o seu defensor. Nenhum desastre chegará à casa deles. O Senhor ordena aos anjos que protejam seus servos por ondem forem; nem mesmo os seus pés se ferem nas pedras. Pelo contrário, os seus pés esmagam leões ferozes e serpentes venenosas sem que mal algum lhes cause dano. Deus diz: “Eu salvarei aqueles que me amam e protegerei os que reconhecem que eu sou Deus, o Senhor” (v. 14).</p><p>O Senhor promete responder e livrar seus filhos nas horas de aflição. Como recompensa, os justos terão vida longa e verão a salvação do Senhor porque obedecem à vontade dEle. Aprendemos com este salmo que a verdadeira proteção vem de Deus. Por isso, não precisamos ter medo do que acontece no mundo. Enquanto estivermos na presença do Senhor, Ele nos guardará de todo mal e nos ebençoará.</p><p>“Sabemos que os filhos de Deus não continuam pecando, porque o Filho de Deus os guarda, e o Maligno não pode tocar neles.” (1 João 5.18)</p><p>«+ Satanás citou um trecho do Salmo 91 quando Jesus estava sendo tentado. Leia em Mateus 4.6. + O Salmo 91 é considerado um salmo de sabedoria, sendo uma meditação sobre Deus como o protetor dos fiéis.</p><p>1 Coloque as sílabas em ordem e descubra quais são as palavras abaixo:</p><p>O Escreva CERTO ou ERRADO:</p><p>a. A promessa de proteção é para quem mantém comunhão com Deus: b. Deus não promete proteção para aqueles que buscam nEle a segurança: c. O salmista disse que Deus livrará a todos:</p><p>d. Para quem busca proteção em Deus há uma promessa de vida longa:</p><p>Encontre os 7 erros na figura abaixo:</p><p class="nota">Texto reconhecido automaticamente (OCR). Na dúvida, confira na página.</p></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 08 — A PROTEÇÃO DE DEUS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>
+/* paleta tirada das páginas 6 e 7 da revista Juniores 1º tri 2027 (amostragem): laranja #F0A81E, verde escuro #244818, verde claro #5CAB24, azul #547EA8, creme #F9F5E1, título #5B4618 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#f0a81e 0,#f0a81e 70%,#5cab24 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#f0a81e;color:#2a1d05;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #c98608}
+h1{font:800 27px/1.12 'Baloo 2',system-ui,sans-serif;color:#5b4618;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#244818;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2a1d05;background:#f0a81e;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#244818;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#1458ad;font-weight:700;cursor:pointer;border-bottom:2px dotted #1458ad}
+.passagem{background:#f9f5e1;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#244818;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#9a5b00;font-weight:900;font-size:13px}
+.memo{background:#eef7e2;border-left:8px solid #5cab24;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#244818;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #547ea8;border-radius:12px;overflow:hidden;background:#f2f6fa;margin:0 0 14px}
+.sabia .lbl{background:#547ea8;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fff7e0;border:2px solid #f0a81e;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f0a81e;border-radius:8px;padding:2px 10px;font-weight:700;color:#5b4618}
+details{background:#fff;border:1px dashed #b5a06a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#244818;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#f0faf5;border:1.5px solid #5cab24;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#244818;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f0a81e;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">8</span><div><h1>A PROTEÇÃO DE DEUS</h1></div></div>
+<div class="sub">Lição 8 · Juniores · 1º Trim 2027</div>
+
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o salmo devagar, em voz alta, uma vez por dia nesta semana. Toque no número da referência para ver o texto na Bíblia do aplicativo.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Sl 91">Salmo 91</span></p>
+<p class="verso"><sup>1</sup> Aquele que habita no esconderijo do Altíssimo, à sombra do Todo-Poderoso descansará.</p><p class="verso"><sup>2</sup> Direi do Senhor: Ele é o meu refúgio e a minha fortaleza, o meu Deus, em quem confio.</p><p class="verso"><sup>3</sup> Porque ele te livra do laço do passarinho, e da peste perniciosa.</p><p class="verso"><sup>4</sup> Ele te cobre com as suas penas, e debaixo das suas asas encontras refúgio; a sua verdade é escudo e broquel.</p>
+</div>
+
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Sabemos que todo aquele que é nascido de Deus não vive pecando; antes o guarda aquele que nasceu de Deus, e o Maligno não lhe toca.” (<span class="bref" data-ref="1Jo 5.18">1 João 5.18</span>)</p>
+</div>
+
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Você já sentiu medo do escuro, de uma tempestade ou de um barulho estranho à noite? O Salmo 91 fala de um lugar seguro: “Aquele que habita no esconderijo do Altíssimo, à sombra do Todo-Poderoso descansará” (<span class="bref" data-ref="Sl 91.1">Sl 91.1</span>). Habitar no esconderijo de Deus é viver perto dele, confiando nele todos os dias.</p>
+
+<p>Davi declara com clareza: “Ele é o meu refúgio e a minha fortaleza, o meu Deus, em quem confio” (<span class="bref" data-ref="Sl 91.2">Sl 91.2</span>). A proteção de Deus nem sempre quer dizer que nada ruim vai acontecer. Quer dizer que Deus está com a pessoa no meio do problema e que ele tem a última palavra.</p>
+
+<p>O salmo usa imagens de animais para falar do cuidado de Deus: ele livra do laço do passarinho e cobre com as penas quem busca refúgio debaixo das suas asas (<span class="bref" data-ref="Sl 91.3,4">Sl 91.3,4</span>). Esse cuidado é suave e forte ao mesmo tempo. Quando algo nos ameaça, podemos nos abrigar nele.</p>
+
+<p>O versículo 4 diz que a verdade de Deus é escudo e broquel, ou seja, uma proteção para quem confia nela. A Palavra de Deus é uma das melhores armas que temos contra o medo e contra o mal.</p>
+
+<p>No Novo Testamento, o inimigo tentou usar este mesmo salmo para enganar Jesus (Mateus 4.5-6). Jesus respondeu com outra passagem da Palavra de Deus. Isso nos ensina que não basta citar a Bíblia: precisamos conhecer a Palavra e viver confiando em Deus.</p>
+
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Em Mateus 4.5-6, o Diabo citou o Salmo 91 para tentar Jesus. Jesus respondeu com Deuteronômio 6.16.</li>
+<li>Em muitos salmos, Deus é chamado de “Rocha”. Essa imagem mostra que ele é firme e não se abala.</li>
+<li>O escudo era uma peça de defesa usada pelos soldados. No Salmo 91, a verdade de Deus é comparada a um escudo que protege quem confia nela.</li>
+</ul>
+</div>
+
+<h2 class="sec">PARA A VIDA</h2>
+<p>Quem vive debaixo da proteção de Deus não precisa viver com medo de tudo. Qual é o medo que mais incomoda você?</p>
+<ul class="dicas">
+<li>orar ao Senhor quando sentir medo, pedindo proteção;</li>
+<li>ler salmos como o 91 e guardar no coração as promessas de Deus;</li>
+<li>buscar a Deus e andar perto dele, porque o salmo promete livramento a quem confia no Senhor.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> Deus cobre com as suas asas quem confia nele. Quando o medo chegar, diga: “Ele é o meu refúgio e a minha fortaleza”.</p></div>
+
+<h2 class="sec">ATIVIDADES</h2>
+
+<div class="atv">
+<h3 class="atv-t">1. Ligue as frases aos versículos</h3>
+<p>Escreva o número do versículo (de 1 a 4) no espaço antes de cada frase.</p>
+<ul>
+<li>( &nbsp;&nbsp;) Quem habita no esconderijo do Altíssimo descansará.</li>
+<li>( &nbsp;&nbsp;) A verdade de Deus é escudo e broquel.</li>
+<li>( &nbsp;&nbsp;) Ele livra do laço do passarinho.</li>
+<li>( &nbsp;&nbsp;) Ele é o meu refúgio e a minha fortaleza.</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>1 (<span class="bref" data-ref="Sl 91.1">Sl 91.1</span>) · 2 (<span class="bref" data-ref="Sl 91.2">Sl 91.2</span>) · 3 (<span class="bref" data-ref="Sl 91.3">Sl 91.3</span>) · 4 (<span class="bref" data-ref="Sl 91.4">Sl 91.4</span>). Confira se a criança encontrou cada versículo certo na Bíblia.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">2. Complete o versículo de 1 João 5.18</h3>
+<p>Escolha as palavras do quadro e escreva nos espaços:</p>
+<p><span class="banco">Deus</span> &nbsp; <span class="banco">Jesus</span> &nbsp; <span class="banco">luz</span></p>
+<p>“Sabemos que todo aquele que é nascido de ________ não vive pecando; antes o guarda aquele que nasceu de ________, e o Maligno não lhe toca.” (<span class="bref" data-ref="1Jo 5.18">1 João 5.18</span>)</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Deus · Deus. As palavras “Jesus” e “luz” sobram.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">3. Para pensar e conversar</h3>
+<p>O que você pode fazer para pedir a proteção de Deus antes de dormir?</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Incentive a criança a orar antes de dormir, entregando a Deus os medos, a família e a casa.</p>
+</details>
+</div>
+
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor, tu és o meu refúgio. Quando sentir medo, cobre-me com as tuas asas e guarda a minha casa, a minha família e a minha vida. Ajuda-me a confiar em ti todos os dias. Em nome de Jesus, amém.</p>
+</div>
+
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 8 da revista Juniores (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+
+

@@ -1,66 +1,122 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 13 — A IGREJA PREPARADA</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 61</b><small id="cont">1 de 6</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="61" src="/ebd/preadolescentes1/img/paginas/p061.jpg" alt="Página 61 da revista, lição 13" ><img data-n="62" src="/ebd/preadolescentes1/img/paginas/p062.jpg" alt="Página 62 da revista, lição 13" loading="lazy"><img data-n="63" src="/ebd/preadolescentes1/img/paginas/p063.jpg" alt="Página 63 da revista, lição 13" loading="lazy"><img data-n="64" src="/ebd/preadolescentes1/img/paginas/p064.jpg" alt="Página 64 da revista, lição 13" loading="lazy"><img data-n="65" src="/ebd/preadolescentes1/img/paginas/p065.jpg" alt="Página 65 da revista, lição 13" loading="lazy"><img data-n="66" src="/ebd/preadolescentes1/img/paginas/p066.jpg" alt="Página 66 da revista, lição 13" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 13 — A IGREJA PREPARADA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* paleta amostrada (k-means) nas páginas da revista Pré-adolescentes 1º tri 2027: vermelho #EA4C4C, laranja-dourado #DB9F3D, amarelo #F5CC60, azul #3F669B, verde #4B9745, creme #E6E5D2, marrom-escuro #3F3A24 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#ea4c4c 0,#db9f3d 60%,#f5cc60 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#ea4c4c;color:#fff;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #b53a3a}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3f669b;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2b2210;background:#db9f3d;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#3f669b;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#2f5a8f;font-weight:700;cursor:pointer;border-bottom:2px dotted #2f5a8f}
+.passagem{background:#e6e5d2;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#3f3a24;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#ea4c4c;font-weight:900;font-size:13px}
+.memo{background:#ebf4e6;border-left:8px solid #4b9745;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#2f6b2a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #3f669b;border-radius:12px;overflow:hidden;background:#eef4fa;margin:0 0 14px}
+.sabia .lbl{background:#3f669b;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6de;border:2px solid #f5cc60;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #db9f3d;border-radius:8px;padding:2px 10px;font-weight:700;color:#3f3a24}
+details{background:#fff;border:1px dashed #a89a6a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#3f669b;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#ebf4e6;border:1.5px solid #4b9745;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#3f3a24;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f5cc60;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">13</span><div><h1>A IGREJA PREPARADA</h1></div></div>
+<div class="sub">Lição 13 · Pré-adolescentes · 1º Trim 2027</div>
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o texto com calma. Esta é a última lição do trimestre, e ela resume o convite de Jesus: vigiar e orar, vivendo de modo a estar pronto para o seu encontro. Toque nas referências para abrir os textos.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Lc 21.34-36">Lucas 21.34-36</span></p>
+<p class="verso"><sup>34</sup> Olhai por vós mesmos; não aconteça que os vossos corações se carreguem de glutonaria, de embriaguez, e dos cuidados da vida, e aquele dia vos sobrevenha de improviso como um laço.</p>
+<p class="verso"><sup>35</sup> Porque há de vir sobre todos os que habitam na face da terra.</p>
+<p class="verso"><sup>36</sup> Vigiai, pois, em todo o tempo, orando, para que possais escapar de todas estas coisas que hão de acontecer, e estar em pé na presença do Filho do homem.</p>
+</div>
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Perseverai na oração, velando nela com ações de graças,” (<span class="bref" data-ref="Cl 4.2">Colossenses 4.2</span>)</p>
+</div>
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Jesus alertou que o coração pode ficar pesado por causa da vida desregrada, da embriaguez e das preocupações do dia a dia (<strong><span class="bref" data-ref="Lc 21.34">Lc 21.34</span></strong>). Esses excessos parecem pequenos, mas vão tirando a atenção de Deus aos poucos. Quando a vida fica cheia de coisas, o coração esquece de esperar pelo Senhor.</p>
+<p>Por isso, Jesus pediu que vigiássemos em todo tempo e orássemos, para que pudéssemos escapar do que há de vir e ficar em pé diante do Filho do homem (<strong><span class="bref" data-ref="Lc 21.36">Lc 21.36</span></strong>). Vigiar não é ficar com medo, e sim viver com atenção, mantendo o coração voltado para Deus. A oração é o que mantém essa atenção viva.</p>
+<p>Paulo também ensinou a perseverar na oração e a vigiar com ações de graças (<strong><span class="bref" data-ref="Cl 4.2">Cl 4.2</span></strong>). A gratidão muda o olhar: quem agradece percebe as bênçãos de Deus no meio das dificuldades e fica mais firme na fé.</p>
+<p>Jesus também disse que ficássemos preparados, porque o Filho do homem virá numa hora em que não pensamos (<strong><span class="bref" data-ref="Mt 24.44">Mt 24.44</span></strong>). A preparação não é um exame de última hora. É uma vida inteira de fidelidade, com oração, estudo da Palavra, amor pelos irmãos e testemunho para quem ainda não conhece Jesus.</p>
+<p>Ao terminar este trimestre, vale lembrar que a Igreja é a noiva que se prepara para a festa do Cordeiro (<strong><span class="bref" data-ref="Ap 19.7">Ap 19.7</span></strong>). Estar preparado é viver como alguém que ama o Noivo e espera o seu encontro. O Senhor vem, e a melhor resposta é uma vida de vigilância, alegria e serviço.</p>
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Em Mateus 24.44, Jesus diz que devemos ficar preparados, porque o Filho do homem virá numa hora em que não pensamos.</li>
+<li>Em Lucas 21.36, Jesus manda vigiar e orar em todo tempo, e isso é um dos pedidos mais diretos do Novo Testamento.</li>
+<li>Colossenses 4.2 pede que perseveremos na oração, velando nela com ações de graças.</li>
+</ul>
+</div>
+<h2 class="sec">PARA A VIDA</h2>
+<p>Chegamos ao fim do trimestre. Você aprendeu muito sobre os últimos acontecimentos anunciados nas Escrituras. Agora, a pergunta é: como essa esperança muda a sua semana? Escolha um hábito de oração e de gratidão para começar já.</p>
+<ul class="dicas">
+<li>orar todos os dias, mesmo que seja por poucos minutos;</li>
+<li>agradecer a Deus por uma coisa boa que aconteceu hoje;</li>
+<li>revisar, com a sua família, o que você aprendeu sobre a volta de Jesus.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> Jesus vem. Viva vigiando, orando e agradecendo, como uma Igreja preparada para o seu Noivo.</p></div>
+<h2 class="sec">ATIVIDADES</h2>
+<div class="atv">
+<h3 class="atv-t">1. Complete o versículo</h3>
+<p>Complete o texto de Lucas 21.36.</p>
+<p><span class="banco">orando</span> &nbsp; <span class="banco">dormindo</span> &nbsp; <span class="banco">trabalhando</span></p>
+<p>"Vigiai, pois, em todo o tempo, ________, para que possais escapar de todas estas coisas."</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>orando (Lc 21.36).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">2. Revisão do trimestre</h3>
+<p>Ligue cada tema do trimestre ao texto da Bíblia que o ensina.</p>
+<ul>
+<li>( &nbsp;&nbsp;) O arrebatamento da Igreja</li>
+<li>( &nbsp;&nbsp;) O tribunal de Cristo</li>
+<li>( &nbsp;&nbsp;) A volta gloriosa de Jesus</li>
+<li>a) 1 Tessalonicenses 4.16,17</li>
+<li>b) 2 Coríntios 5.10</li>
+<li>c) Marcos 13.24-26</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>O arrebatamento = a (1 Ts 4.16,17); o tribunal de Cristo = b (2 Co 5.10); a volta gloriosa = c (Mc 13.24-26).</p>
+</details>
+</div>
+<div class="atv">
+<h3 class="atv-t">3. Meu plano para esta semana</h3>
+<p>Escreva um compromisso prático para viver como uma Igreja preparada.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Incentive a criança a escolher algo concreto e possível, como orar antes de dormir, ler um versículo por dia ou agradecer em família.</p>
+</details>
+</div>
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor Jesus, obrigado por este trimestre em que aprendemos sobre a tua volta. Ajuda-nos a vigiar e a orar, a viver com gratidão e a manter o coração preparado para o teu encontro. Em nome de Jesus, amém.</p>
+</div>
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 13 da revista Pré-adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script>
+</body></html>

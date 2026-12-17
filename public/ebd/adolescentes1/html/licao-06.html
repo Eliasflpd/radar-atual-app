@@ -1,66 +1,42 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 06 — O NASCIMENTO DA SOCIEDADE</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 29</b><small id="cont">1 de 4</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="29" src="/ebd/adolescentes1/img/paginas/p029.jpg" alt="Página 29 da revista, lição 6" ><img data-n="30" src="/ebd/adolescentes1/img/paginas/p030.jpg" alt="Página 30 da revista, lição 6" loading="lazy"><img data-n="31" src="/ebd/adolescentes1/img/paginas/p031.jpg" alt="Página 31 da revista, lição 6" loading="lazy"><img data-n="32" src="/ebd/adolescentes1/img/paginas/p032.jpg" alt="Página 32 da revista, lição 6" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 06 — O NASCIMENTO DA SOCIEDADE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>/* paleta tirada das páginas 6, 7 e 33 da revista Adolescentes 1º tri 2027 (amostragem): azul-petróleo #488888, rosa #f85888, índigo #383868, roxo #7264a2, azul-claro #78d8e8, pêssego #f6e2cb, menta #def1f1 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#488888 0,#f85888 60%,#7264a2 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#7264a2;color:#fff;font:800 34px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #53487e}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#383868;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3d7a7a;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#fff;background:#488888;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#383868;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#383868;font-weight:700;cursor:pointer;border-bottom:2px dotted #f85888}
+.passagem{background:#f6e2cb;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#383868;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#c2215f;font-weight:900;font-size:13px}
+.memo{background:#def1f1;border-left:8px solid #488888;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3d7a7a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #7264a2;border-radius:12px;overflow:hidden;background:#f3f0fa;margin:0 0 14px}
+.sabia .lbl{background:#7264a2;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6f0;border:2px solid #f85888;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f85888;border-radius:8px;padding:2px 10px;font-weight:700;color:#383868}
+details{background:#fff;border:1px dashed #9a8fb0;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#383868;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#def1f1;border:1.5px solid #488888;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#383868;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#78d8e8;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b6470;border-top:1px solid #d9cfc4;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body><div class="faixa"></div><div class="cab"><span class="num">6</span><div><h1>O NASCIMENTO DA SOCIEDADE</h1></div></div><div class="sub">Lição 6 · Adolescentes · 1º Trim 2027</div><h2 class="sec">TEXTO BÍBLICO BASE</h2><p>Leia Gênesis 4 e repare como a família humana cresce e também como o pecado se espalha.</p><div class="passagem"><p class="ref"><span class="bref" data-ref="Gn 4.1,2,8,17-26">Gênesis 4.1,2,8,17-26</span></p><p class="verso"><sup>1</sup> Conheceu Adão a Eva, sua mulher; ela concebeu e, tendo dado à luz a Caim, disse: Alcancei do Senhor um varão.</p><p class="verso"><sup>2</sup> Tornou a dar à luz a um filho-a seu irmão Abel. Abel foi pastor de ovelhas, e Caim foi lavrador da terra.</p><p class="verso"><sup>8</sup> Falou Caim com o seu irmão Abel. E, estando eles no campo, Caim se levantou contra o seu irmão Abel, e o matou.</p><p class="verso"><sup>17</sup> Conheceu Caim a sua mulher, a qual concebeu, e deu à luz a Enoque. Caim edificou uma cidade, e lhe deu o nome do filho, Enoque.</p><p class="verso"><sup>18</sup> A Enoque nasceu Irade, e Irade gerou a Meujael, e Meujael gerou a Metusael, e Metusael gerou a Lameque.</p><p class="verso"><sup>19</sup> Lameque tomou para si duas mulheres: o nome duma era Ada, e o nome da outra Zila.</p><p class="verso"><sup>20</sup> E Ada deu à luz a Jabal; este foi o pai dos que habitam em tendas e possuem gado.</p><p class="verso"><sup>21</sup> O nome do seu irmão era Jubal; este foi o pai de todos os que tocam harpa e flauta.</p><p class="verso"><sup>22</sup> A Zila também nasceu um filho, Tubal-Caim, fabricante de todo instrumento cortante de cobre e de ferro; e a irmã de Tubal-Caim foi Naamá.</p><p class="verso"><sup>23</sup> Disse Lameque a suas mulheres: Ada e Zila, ouvi a minha voz; escutai, mulheres de Lameque, as minhas palavras; pois matei um homem por me ferir, e um mancebo por me pisar.</p><p class="verso"><sup>24</sup> Se Caim há de ser vingado sete vezes, com certeza Lameque o será setenta e sete vezes.</p><p class="verso"><sup>25</sup> Tornou Adão a conhecer sua mulher, e ela deu à luz um filho, a quem pôs o nome de Sete; porque, disse ela, Deus me deu outro filho em lugar de Abel; porquanto Caim o matou.</p><p class="verso"><sup>26</sup> A Sete também nasceu um filho, a quem pôs o nome de Enos. Foi nesse tempo, que os homens começaram a invocar o nome do Senhor.</p></div><h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2><div class="memo"><p class="lbl">Memorize</p><p>“O Senhor Deus, pois, o lançou fora do jardim do Éden para lavrar a terra, de que fora tomado.” (<span class="bref" data-ref="Gn 3.23">Gênesis 3.23</span>)</p></div><h2 class="sec">EXPLORANDO A PALAVRA</h2><p>Fora do Éden, a vida humana começa a se organizar em famílias, trabalho e cidades. Caim e Abel nascem, e cada um tem uma ocupação: um cuida dos rebanhos, o outro cultiva a terra (<span class="bref" data-ref="Gn 4.2">Gn 4.2</span>). A cena parece comum, mas logo a história mostra o que o pecado causa nas relações: inveja, raiva e morte.</p><p>Caim traz uma oferta ao Senhor, e o Senhor se agrada de Abel e da sua oferta, mas não de Caim e da dele (<span class="bref" data-ref="Gn 4.4-5">Gn 4.4-5</span>). Deus avisa Caim de que o pecado o ronda e que ele pode dominá-lo (<span class="bref" data-ref="Gn 4.7">Gn 4.7</span>). A raiva, porém, vence, e Caim mata o irmão (<span class="bref" data-ref="Gn 4.8">Gn 4.8</span>). Quando Deus pergunta por Abel, Caim responde com desprezo, como se não fosse responsabilidade dele cuidar do irmão. A resposta mostra o que acontece quando alguém perde o senso de responsabilidade pelo outro.</p><p>Mesmo depois da tragédia, Deus não destrói tudo. Ele coloca um sinal de proteção sobre Caim (<span class="bref" data-ref="Gn 4.15">Gn 4.15</span>). Mais adiante, a Bíblia registra que, no tempo de Enos, começou-se a invocar o nome do Senhor (<span class="bref" data-ref="Gn 4.26">Gn 4.26</span>). Isso mostra que Deus continua agindo no meio do mal, preservando um povo que o busca.</p><p>A narrativa segue com a cidade que Caim edificou e com descendentes que desenvolvem atividades ligadas à vida urbana: criação de gado e vida em tendas, música com harpa e flauta, trabalhos com bronze e ferro (<span class="bref" data-ref="Gn 4.17-22">Gn 4.17-22</span>). Esses detalhes mostram que a cultura humana é um dom de Deus, que nasce da criatividade que vem do Criador, mesmo quando é usada de forma errada.</p><p>O cântico de Lameque, em Gênesis 4.23-24, revela um coração cheio de vingança. Ele se gaba de ter matado quem o feriu. A atitude mostra como a violência ganha espaço quando o ser humano se afasta de Deus e passa a fazer justiça com as próprias mãos.</p><p>Em tudo isso, percebemos que a sociedade não nasce perfeita. Ela é formada por pessoas que precisam de regras, de perdão e de Deus. Gênesis 4 ensina que a família, o trabalho e a cultura podem ser bênçãos ou instrumentos de dor, dependendo do coração de quem os conduz.</p><h2 class="sec">VOCÊ SABIA?</h2><div class="sabia"><p class="lbl">Curiosidades</p><ul><li>Abel é o primeiro homem a morrer violentamente na Bíblia. Em Hebreus 12.24, o sangue de Jesus é comparado ao sangue de Abel, num contraste que fala de algo melhor.</li><li>Jabal, Jubal e Tubalcaim aparecem em Gênesis 4 como pioneiros da criação de gado, da música e da metalurgia. O texto mostra que a cultura humana aparece cedo na história.</li><li>Gênesis 4.26 diz que, na época de Enos, começou-se a invocar o nome do Senhor. O relato aponta para uma comunidade que buscava a Deus em meio ao avanço do pecado.</li></ul></div><h2 class="sec">PARA A VIDA</h2><p>A convivência com colegas, irmãos e familiares é o lugar onde o pecado e a graça aparecem juntos. Pense em três perguntas:</p><ul class="dicas"><li>Quando alguém me desagrada, deixo a raiva crescer ou procuro conversar com sabedoria?</li><li>Sinto inveja das conquistas dos outros? Como posso agradecer a Deus pelo que recebi?</li><li>Sou responsável pelo bem-estar de quem está perto de mim, ou ignoro quem precisa de ajuda?</li></ul><div class="pratica"><p><strong>Lembre-se:</strong> Deus advertiu Caim antes do crime. Ele também avisa você hoje: o pecado pode ser dominado quando você escolhe o que é bom.</p></div><h2 class="sec">ATIVIDADES</h2><div class="atv"><h3 class="atv-t">1. Quem fez o quê?</h3><p>Escreva, no espaço, o nome correto: Jabal, Jubal ou Tubalcaim.</p><ul><li>( &nbsp;&nbsp;) Tocava harpa e flauta (Gn 4.21): ______.</li><li>( &nbsp;&nbsp;) Forjador de instrumentos de cobre e ferro (Gn 4.22): ______.</li><li>( &nbsp;&nbsp;) Criava gado e vivia em tendas (Gn 4.20): ______.</li></ul><details><summary>Ver resposta (para o professor)</summary><p>Jubal (harpa e flauta) · Tubalcaim (bronze e ferro) · Jabal (gado e tendas).</p></details></div><div class="atv"><h3 class="atv-t">2. Complete o versículo</h3><p>Escolha as palavras do quadro e escreva nos espaços.</p><p><span class="banco">terra</span> &nbsp; <span class="banco">irmão</span> &nbsp; <span class="banco">dominar</span> &nbsp; <span class="banco">pecado</span></p><p>“Porventura se procederes bem, não se há de levantar o teu semblante? e se não procederes bem, o ________ jaz à porta, e sobre ti será o seu desejo; mas sobre ele tu deves ________.” (<span class="bref" data-ref="Gn 4.7">Gênesis 4.7</span>)</p><details><summary>Ver resposta (para o professor)</summary><p>pecado · dominar. Sobram “irmão” e “terra”, que não entram no trecho.</p></details></div><div class="atv"><h3 class="atv-t">3. Para pensar e conversar</h3><p>A cultura humana pode ser usada para o bem ou para o mal. Que atitude você pode tomar para usar bem seus talentos, como música, tecnologia ou esporte?</p><details><summary>Ver resposta (para o professor)</summary><p>Resposta pessoal. Leve o aluno a usar a criatividade para servir ao próximo e glorificar a Deus, e não para se exibir ou ferir alguém.</p></details></div><div class="oracao"><p class="lbl">Oração</p><p>Senhor, cuida do meu coração para que a inveja e a raiva não me dominem. Ensina-me a viver em paz com as pessoas e a usar meus dons para o bem. Obrigado porque tu não desistes de nós. Em nome de Jesus, amém.</p></div><p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 6 da revista Adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p><script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>

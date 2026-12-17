@@ -1,66 +1,129 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 02 — O BOM PASTOR</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 8</b><small id="cont">1 de 2</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo">Texto</button></header><main id="paginas" class="stage"><img data-n="8" src="/ebd/juniores1/img/paginas/p008.jpg" alt="Página 8 da revista, lição 2" ><img data-n="9" src="/ebd/juniores1/img/paginas/p009.jpg" alt="Página 9 da revista, lição 2" loading="lazy"></main><article id="texto" hidden><h1>Lição 02</h1><div class="sub">O BOM PASTOR · 1º trimestre de 2027</div><h2>O BOM PASTOR</h2><h2>EXPLORANDO AS ESCRITURAS</h2><p>O rei Davi ensinou no salmo 23 que Deus cuida do seu povo como o pastor cuida das ovelhas. O pastor guia as ovelhas pelo caminho certo e não deixa faltar nada para elas. Ele faz as ovelhas descansarem em pastos verdes e as leva a encontrar águas tranquilas para saciar a sede. Por isso, a suas ovelhas não sentem falta de nada.</p><p>Da mesma forma, o Senhor cuida do seu rebanho. Ainda que as suas ovelhas tenham que passar por vales escuros, elas não precisam ter medo de nada. O Senhor guia as suas ovelhas, protege e conduz, pois está sempre perto delas. Se, porventura, lobos ferozes tentam maltratar as ovelhas, o pastor, com o seu cajado, as traz para próximo dele e não deixa que nenhum mal lhes alcance.</p><p>Jesus é o Bom Pastor, Ele deu a sua vida pelas ovelhas. As ovelhas do rebanho do Senhor identificam a sua voz, o amam, confiam, e reconhecem a bondade e o amor dEle. O Senhor se alegra com a suas ovelhas, até mesmo diante dos inimigos para mostrar que Ele tem o domínio sobre todas as coisas. Portanto, acredite no cuidado do Bom Pastor, pois dessa forma você será como uma ovelha que descansa em pastos verdes e a bondade e o amor de Deus estarão sempre sobre a sua vida.</p><p>+ Há uma trilha muito perigosa entre Jerusalém e o Mar Morto, chamada “Vale da Sombra da Morte”, onde os pastores andam lado a lado com as suas ovelhas.</p><p>Marque as alternativas que mostram os ensinamentos do Salmo 23:</p><p>A. O Senhor renova as minhas forças. ( )</p><p>D. O Bom Pastor não provê aquilo que necessitamos. ( ) E. O Bom Pastor não precisa dar a vida pelas ovelhas. ( ) F. O Bom Pastor me guia por caminhos certos. ( )</p><p>Complete a cruzadinha e preencha os espaços abaixo de acordo com a lição:</p><p>a. guia as suas b,proteggee = c, pois está sempre perto delas. Se, porventura, lobos d. tentam maltratar as ovelhas, o pastor, com o seu e,</p><p>as traz para próximo dele.</p><p class="nota">Texto reconhecido automaticamente (OCR). Na dúvida, confira na página.</p></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 02 — O BOM PASTOR</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>
+/* paleta tirada das páginas 6 e 7 da revista Juniores 1º tri 2027 (amostragem): laranja #F0A81E, verde escuro #244818, verde claro #5CAB24, azul #547EA8, creme #F9F5E1, título #5B4618 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#f0a81e 0,#f0a81e 70%,#5cab24 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#f0a81e;color:#2a1d05;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #c98608}
+h1{font:800 27px/1.12 'Baloo 2',system-ui,sans-serif;color:#5b4618;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#244818;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2a1d05;background:#f0a81e;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#244818;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#1458ad;font-weight:700;cursor:pointer;border-bottom:2px dotted #1458ad}
+.passagem{background:#f9f5e1;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#244818;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#9a5b00;font-weight:900;font-size:13px}
+.memo{background:#eef7e2;border-left:8px solid #5cab24;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#244818;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #547ea8;border-radius:12px;overflow:hidden;background:#f2f6fa;margin:0 0 14px}
+.sabia .lbl{background:#547ea8;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fff7e0;border:2px solid #f0a81e;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f0a81e;border-radius:8px;padding:2px 10px;font-weight:700;color:#5b4618}
+details{background:#fff;border:1px dashed #b5a06a;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#244818;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#f0faf5;border:1.5px solid #5cab24;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#244818;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#f0a81e;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">2</span><div><h1>O BOM PASTOR</h1></div></div>
+<div class="sub">Lição 2 · Juniores · 1º Trim 2027</div>
+
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia o salmo devagar, em voz alta, uma vez por dia nesta semana. Toque no número da referência para ver o texto na Bíblia do aplicativo.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Sl 23.1-6">Salmo 23</span></p>
+<p class="verso"><sup>1</sup> O Senhor é o meu pastor; nada me faltará.</p><p class="verso"><sup>2</sup> Deitar-me faz em pastos verdejantes; guia-me mansamente a águas tranqüilas.</p><p class="verso"><sup>3</sup> Refrigera a minha alma; guia-me nas veredas da justiça por amor do seu nome.</p><p class="verso"><sup>4</sup> Ainda que eu ande pelo vale da sombra da morte, não temerei mal algum, porque tu estás comigo; a tua vara e o teu cajado me consolam.</p><p class="verso"><sup>5</sup> Preparas uma mesa perante mim na presença dos meus inimigos; unges com óleo a minha cabeça, o meu cálice transborda.</p><p class="verso"><sup>6</sup> Certamente que a bondade e a misericórdia me seguirão todos os dias da minha vida, e habitarei na casa do Senhor por longos dias.</p>
+</div>
+
+<h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2>
+<div class="memo">
+<p class="lbl">Memorize</p>
+<p>“Eu sou o bom pastor; o bom pastor dá a sua vida pelas ovelhas.” (<span class="bref" data-ref="Jo 10.11">João 10.11</span>)</p>
+</div>
+
+<h2 class="sec">EXPLORANDO A PALAVRA</h2>
+<p>Você já viu uma ovelha de perto? Ela é um animal bonito, mas muito frágil. Quando fica sozinha, não sabe encontrar comida nem água e não consegue se defender sozinha. Por isso, ela precisa de um pastor. Davi conhecia bem essa vida, porque cuidou das ovelhas do seu pai antes de ser rei. Ao escrever o Salmo 23, ele comparou Deus a um pastor que cuida dos seus filhos com carinho: “O Senhor é o meu pastor; nada me faltará” (<span class="bref" data-ref="Sl 23.1">Sl 23.1</span>).</p>
+
+<p>Olhe o que o pastor faz pelas ovelhas: ele as leva para deitar em pastos verdejantes e as guia até águas tranquilas (<span class="bref" data-ref="Sl 23.2">Sl 23.2</span>). Deus também sabe do que cada um de nós precisa. Ele cuida de quem confia nele em cada detalhe do dia, mesmo quando a gente nem percebe.</p>
+
+<p>No versículo 4, Davi fala de um vale escuro, o “vale da sombra da morte”. Ele não disse que a vida seria sempre fácil. Disse que não temeria mal algum, porque Deus estava com ele, e que o cajado do pastor o consolava (<span class="bref" data-ref="Sl 23.4">Sl 23.4</span>). O cajado servia para guiar e proteger: o pastor usava para puxar de volta a ovelha que se afastava do rebanho.</p>
+
+<p>Nos versículos 5 e 6, a imagem muda para uma festa: Deus prepara uma mesa diante de quem o segue e a bondade e a misericórdia acompanham a pessoa todos os dias (<span class="bref" data-ref="Sl 23.5,6">Sl 23.5,6</span>). O salmo mostra que Deus cuida tanto no meio da luta quanto no meio da alegria.</p>
+
+<p>No Novo Testamento, Jesus disse: “Eu sou o bom pastor; o bom pastor dá a vida pelas ovelhas” (<span class="bref" data-ref="Jo 10.11">Jo 10.11</span>). Ele mostrou o amor de Deus de um jeito completo, entregando a própria vida por nós. Quem ouve a voz de Jesus e confia nele pode descansar no cuidado do Bom Pastor.</p>
+
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Davi foi pastor antes de ser rei. Em 1 Samuel 16.11, ele aparece como o menor da família, que “apascenta as ovelhas”, ou seja, que cuida do rebanho.</li>
+<li>Em 1 Samuel 17.34-35, Davi conta que enfrentou um leão e um urso para proteger as ovelhas do seu pai. Ele disse que o Senhor o livrou das garras desses animais.</li>
+<li>As ovelhas costumam andar em grupo e não conseguem se defender sozinhas. Por isso, sempre precisaram de alguém que as guiasse e protegesse.</li>
+</ul>
+</div>
+
+<h2 class="sec">PARA A VIDA</h2>
+<p>Você tem pessoas que cuidam de você: sua família, seus professores e, acima de tudo, Deus. Pense: em que momento você sentiu que Deus estava guiando você?</p>
+<ul class="dicas">
+<li>agradecer a Deus, em oração, pelo cuidado que ele tem tido com você;</li>
+<li>confiar no Senhor quando sentir medo, lembrando do Salmo 23;</li>
+<li>ouvir a voz de Jesus pela leitura da Bíblia e obedecer ao que ela ensina.</li>
+</ul>
+<div class="pratica"><p><strong>Lembre-se:</strong> o Senhor é o seu pastor. Quando algo der medo, repita em voz alta: “O Senhor é o meu pastor; nada me faltará”.</p></div>
+
+<h2 class="sec">ATIVIDADES</h2>
+
+<div class="atv">
+<h3 class="atv-t">1. Ligue as frases aos versículos</h3>
+<p>Escreva o número do versículo (de 1 a 6) no espaço antes de cada frase.</p>
+<ul>
+<li>( &nbsp;&nbsp;) Preparas uma mesa diante de mim, na presença dos meus inimigos.</li>
+<li>( &nbsp;&nbsp;) Ele é o meu pastor, e por isso nada me faltará.</li>
+<li>( &nbsp;&nbsp;) Ainda que eu ande pelo vale da sombra da morte, não temerei mal algum.</li>
+<li>( &nbsp;&nbsp;) Ele me guia nas veredas da justiça por amor do seu nome.</li>
+<li>( &nbsp;&nbsp;) Habitarei na casa do Senhor por longos dias.</li>
+<li>( &nbsp;&nbsp;) Ele me faz deitar em pastos verdejantes.</li>
+</ul>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>1 (<span class="bref" data-ref="Sl 23.1">Sl 23.1</span>) · 2 (<span class="bref" data-ref="Sl 23.2">Sl 23.2</span>) · 3 (<span class="bref" data-ref="Sl 23.3">Sl 23.3</span>) · 4 (<span class="bref" data-ref="Sl 23.4">Sl 23.4</span>) · 5 (<span class="bref" data-ref="Sl 23.5">Sl 23.5</span>) · 6 (<span class="bref" data-ref="Sl 23.6">Sl 23.6</span>). Confira se a criança encontrou cada versículo certo na Bíblia.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">2. Complete o versículo de João 10.11</h3>
+<p>Escolha as palavras do quadro e escreva nos espaços:</p>
+<p><span class="banco">pastor</span> &nbsp; <span class="banco">vida</span> &nbsp; <span class="banco">ovelhas</span> &nbsp; <span class="banco">porta</span></p>
+<p>“Eu sou o bom ________; o bom pastor dá a sua ________ pelas ________.” (<span class="bref" data-ref="Jo 10.11">João 10.11</span>)</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>pastor · vida · ovelhas. A palavra “porta” sobra e não entra no versículo.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">3. Para pensar e conversar</h3>
+<p>Em qual situação você precisou confiar que Deus estava cuidando de você? Conte para o professor, ou escreva em uma frase.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Resposta pessoal. Ouça a criança com carinho, elogie a confiança dela e lembre que Deus cuida de cada um, inclusive das crianças.</p>
+</details>
+</div>
+
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Senhor, tu és o meu Pastor. Obrigado porque cuidas de mim todos os dias, até nos vales escuros. Ajuda-me a ouvir a tua voz e a seguir o teu caminho. Em nome de Jesus, amém.</p>
+</div>
+
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 2 da revista Juniores (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+
+

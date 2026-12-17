@@ -1,66 +1,108 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 05 — JESUS FEZ GRANDES AMIGOS</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior" hidden>&#8249;</button><div class="pos"><b id="pg">Página 5</b><small id="cont">1 de 1</small></div><button type="button" id="prox" aria-label="Próxima página" hidden>&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="5" src="/ebd/bercario1/img/paginas/p005.jpg" alt="Página 5 da revista, lição 5" ></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 05 — JESUS FEZ GRANDES AMIGOS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>
+/* paleta tirada das páginas da revista Berçário 1º tri 2027 (amostragem): laranja #F09C18, marrom #903C0C / #B46C18, verde #90C030, azul #30C0F0, roxo #502880, vermelho #E03038, creme #F8F4D0 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#2a1a08;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#f09c18 0,#f09c18 70%,#90c030 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#f09c18;color:#2a1a08;font:800 36px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #b46c18}
+h1{font:800 27px/1.12 'Baloo 2',system-ui,sans-serif;color:#903c0c;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#903c0c;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#2a1a08;background:#f09c18;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#903c0c;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#0b5a8a;font-weight:700;cursor:pointer;border-bottom:2px dotted #0b5a8a}
+.passagem{background:#f8f4d0;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#903c0c;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#b46c18;font-weight:900;font-size:13px}
+.memo{background:#f1f8dc;border-left:8px solid #90c030;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3e5c0c;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #30c0f0;border-radius:12px;overflow:hidden;background:#eefafe;margin:0 0 14px}
+.sabia .lbl{background:#30c0f0;color:#0b2e3c;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fff6e0;border:2px solid #f09c18;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+details{background:#fff;border:1px dashed #b46c18;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#903c0c;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#fdf1f1;border:1.5px solid #e03038;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#502880;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#ffd27a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b4a1f;border-top:1px solid #e6d3a8;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body>
+<div class="faixa"></div>
+<div class="cab"><span class="num">5</span><div><h1>JESUS FEZ GRANDES AMIGOS</h1></div></div>
+<div class="sub">Lição 5 · Berçário · 1º Trim 2027</div>
+
+<h2 class="sec">TEXTO BÍBLICO BASE</h2>
+<p>Leia a história devagar, com o bebê no colo. Toque na referência para ver o texto na Bíblia do aplicativo.</p>
+<div class="passagem">
+<p class="ref"><span class="bref" data-ref="Jo 15.14">João 15.14</span></p>
+<p class="verso"><sup>14</sup> Vós sois meus amigos, se fizerdes o que eu vos mando.</p>
+</div>
+
+<h2 class="sec">VERSÍCULO PARA REPETIR</h2>
+<div class="memo">
+<p class="lbl">Repita devagar</p>
+<p>“Vós sois meus amigos…” (<span class="bref" data-ref="Jo 15.14">João 15.14</span>)</p>
+</div>
+
+<h2 class="sec">HISTÓRIA PARA CONTAR</h2>
+<p>Conte com frases curtas, olhando para o bebê, e use a voz alegre.</p>
+<p>Pedro e André eram pescadores. Eles trabalhavam no mar.</p><p>Um dia, Jesus chamou os dois: “Venham comigo!”</p><p>Eles deixaram as redes e foram com Jesus.</p><p>Jesus fez amigos especiais e disse: “Vocês são meus amigos.”</p><p>Jesus é o nosso melhor amigo!</p>
+
+<h2 class="sec">VOCÊ SABIA?</h2>
+<div class="sabia">
+<p class="lbl">Curiosidades</p>
+<ul>
+<li>Pedro e André eram irmãos e pescavam juntos (<span class="bref" data-ref="Mt 4.18">Mateus 4.18</span>).</li><li>Jesus os chamou para serem pescadores de homens (<span class="bref" data-ref="Mt 4.19">Mateus 4.19</span>).</li><li>Ninguém tem maior amor do que dar a vida pelos amigos (<span class="bref" data-ref="Jo 15.13">João 15.13</span>).</li>
+</ul>
+</div>
+
+<h2 class="sec">PARA A FAMÍLIA</h2>
+<div class="pratica"><p><strong>Em casa:</strong> Apresente o bebê aos amigos e às outras crianças da igreja. Diga: “Jesus fez amigos, e você também pode ter amigos.”</p></div>
+
+<h2 class="sec">ATIVIDADES</h2>
+
+<div class="atv">
+<h3 class="atv-t">1. Abraço de amigos</h3>
+<p>Dê um abraço no bebê e bata de leve nas costas dele, como amigos que se encontram.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Faça o abraço com calma e observe se o bebê se sente à vontade. Respeite quando ele não quiser contato.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">2. Rede de tecido</h3>
+<p>Estenda uma rede de fios grossos ou um pano com nós firmes para o bebê tocar e explorar.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Fios grossos e fixos, sem pontas soltas. Fique sempre por perto enquanto ele brinca.</p>
+</details>
+</div>
+
+<div class="atv">
+<h3 class="atv-t">3. Cantar com amigos</h3>
+<p>Cante uma música de amizade que a turma já conhece, batendo palmas junto.</p>
+<details><summary>Ver resposta (para o professor)</summary>
+<p>Use músicas que a família conhece e que não tenham letra difícil. O canto é o que mais chama a atenção.</p>
+</details>
+</div>
+
+<div class="oracao"><p class="lbl">Oração</p>
+<p>Jesus, obrigado por ser meu amigo. Ajude-me a ser amigo de todos. Amém.</p>
+</div>
+
+<p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 5 da revista Berçário (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p>
+
+<script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script>
+</body></html>

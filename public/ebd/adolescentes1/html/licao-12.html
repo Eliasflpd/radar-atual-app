@@ -1,66 +1,42 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 12 — JOSÉ: CHAMADO PARA VIVER O PLANO DE DEUS</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 56</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="56" src="/ebd/adolescentes1/img/paginas/p056.jpg" alt="Página 56 da revista, lição 12" ><img data-n="57" src="/ebd/adolescentes1/img/paginas/p057.jpg" alt="Página 57 da revista, lição 12" loading="lazy"><img data-n="58" src="/ebd/adolescentes1/img/paginas/p058.jpg" alt="Página 58 da revista, lição 12" loading="lazy"><img data-n="59" src="/ebd/adolescentes1/img/paginas/p059.jpg" alt="Página 59 da revista, lição 12" loading="lazy"><img data-n="60" src="/ebd/adolescentes1/img/paginas/p060.jpg" alt="Página 60 da revista, lição 12" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 12 — JOSÉ: CHAMADO PARA VIVER O PLANO DE DEUS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>/* paleta tirada das páginas 6, 7 e 33 da revista Adolescentes 1º tri 2027 (amostragem): azul-petróleo #488888, rosa #f85888, índigo #383868, roxo #7264a2, azul-claro #78d8e8, pêssego #f6e2cb, menta #def1f1 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#488888 0,#f85888 60%,#7264a2 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#7264a2;color:#fff;font:800 34px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #53487e}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#383868;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3d7a7a;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#fff;background:#488888;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#383868;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#383868;font-weight:700;cursor:pointer;border-bottom:2px dotted #f85888}
+.passagem{background:#f6e2cb;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#383868;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#c2215f;font-weight:900;font-size:13px}
+.memo{background:#def1f1;border-left:8px solid #488888;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3d7a7a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #7264a2;border-radius:12px;overflow:hidden;background:#f3f0fa;margin:0 0 14px}
+.sabia .lbl{background:#7264a2;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6f0;border:2px solid #f85888;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f85888;border-radius:8px;padding:2px 10px;font-weight:700;color:#383868}
+details{background:#fff;border:1px dashed #9a8fb0;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#383868;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#def1f1;border:1.5px solid #488888;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#383868;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#78d8e8;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b6470;border-top:1px solid #d9cfc4;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body><div class="faixa"></div><div class="cab"><span class="num">12</span><div><h1>JOSÉ: CHAMADO PARA VIVER O PLANO DE DEUS</h1></div></div><div class="sub">Lição 12 · Adolescentes · 1º Trim 2027</div><h2 class="sec">TEXTO BÍBLICO BASE</h2><p>Leia Gênesis 37.3-11 e 23-28. Repare nos sonhos de José e na reação da família.</p><div class="passagem"><p class="ref"><span class="bref" data-ref="Gn 37.3-11, 23-28">Gênesis 37.3-11, 23-28</span></p><p class="verso"><sup>3</sup> Israel amava mais a José do que a todos os seus filhos, porque era filho da sua velhice; e fez-lhe uma túnica de várias cores.</p><p class="verso"><sup>4</sup> Vendo, pois, seus irmãos que seu pai o amava mais do que a todos eles, odiavam-no, e não lhe podiam falar pacificamente.</p><p class="verso"><sup>5</sup> José teve um sonho, que contou a seus irmãos; por isso o odiaram ainda mais.</p><p class="verso"><sup>6</sup> Pois ele lhes disse: Ouvi, peço-vos, este sonho que tive:</p><p class="verso"><sup>7</sup> Estávamos nós atando molhos no campo, e eis que o meu molho, levantando-se, ficou em pé; e os vossos molhos o rodeavam, e se inclinavam ao meu molho.</p><p class="verso"><sup>8</sup> Responderam-lhe seus irmãos: Tu pois, deveras reinarás sobre nós? Tu deveras terás domínio sobre nós? Por isso ainda mais o odiavam por causa dos seus sonhos e das suas palavras.</p><p class="verso"><sup>9</sup> Teve José outro sonho, e o contou a seus irmãos, dizendo: Tive ainda outro sonho; e eis que o sol, e a lua, e onze estrelas se inclinavam perante mim.</p><p class="verso"><sup>10</sup> Quando o contou a seu pai e a seus irmãos, repreendeu-o seu pai, e disse-lhe: Que sonho é esse que tiveste? Porventura viremos, eu e tua mãe, e teus irmãos, a inclinar-nos com o rosto em terra diante de ti?</p><p class="verso"><sup>11</sup> Seus irmãos, pois, o invejavam; mas seu pai guardava o caso no seu coração.</p><p class="verso"><sup>23</sup> Logo que José chegou a seus irmãos, estes o despiram da sua túnica, a túnica de várias cores, que ele trazia;</p><p class="verso"><sup>24</sup> e tomando-o, lançaram-no na cova; mas a cova estava vazia, não havia água nela.</p><p class="verso"><sup>25</sup> Depois sentaram-se para comer; e, levantando os olhos, viram uma caravana de ismaelitas que vinha de Gileade; nos seus camelos traziam tragacanto, bálsamo e mirra, que iam levar ao Egito.</p><p class="verso"><sup>26</sup> Disse Judá a seus irmãos: De que nos aproveita matar nosso irmão e encobrir o seu sangue?</p><p class="verso"><sup>27</sup> Vinde, vendamo-lo a esses ismaelitas, e não seja nossa mão sobre ele; porque é nosso irmão, nossa carne. E escutaram-no seus irmãos.</p><p class="verso"><sup>28</sup> Ao passarem os negociantes midianitas, tiraram José, alçando-o da cova, e venderam-no por vinte siclos de prata aos ismaelitas, os quais o levaram para o Egito.</p></div><h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2><div class="memo"><p class="lbl">Memorize</p><p>“Agora, pois, não vos entristeçais, nem vos aborreçais por me haverdes vendido para cá; porque para preservar vida é que Deus me enviou adiante de vós.” (<span class="bref" data-ref="Gn 45.5">Gênesis 45.5</span>)</p></div><h2 class="sec">EXPLORANDO A PALAVRA</h2><p>José era o filho amado de Jacó, filho de Raquel. O pai demonstrava sua preferência de forma visível, e a túnica de várias cores despertou inveja nos irmãos (<span class="bref" data-ref="Gn 37.3-4">Gn 37.3-4</span>). Favoritismo dentro de casa é semente de conflito. Ao tratar um filho de modo diferente, Jacó alimentou a rivalidade que mais tarde quase custaria a vida de José.</p><p>José tinha sonhos que apontavam para o futuro: feixes que se curvavam e o sol, a lua e as estrelas que se inclinavam diante dele (<span class="bref" data-ref="Gn 37.5-9">Gn 37.5-9</span>). Ele contou os sonhos sem medir as consequências, e os irmãos entenderam mal. A narrativa mostra que sonhos vindos de Deus podem ser incompreendidos e provocar ódio, mas não cancelam o plano divino.</p><p>Os irmãos planejaram matá-lo. Rúben tentou salvá-lo, sugerindo que fosse lançado num poço (<span class="bref" data-ref="Gn 37.21-22">Gn 37.21-22</span>). Judá propôs vendê-lo, e os irmãos o venderam por vinte moedas de prata (<span class="bref" data-ref="Gn 37.26-28">Gn 37.26-28</span>). Foi uma traição cruel, cometida por quem deveria proteger.</p><p>Vendido como escravo, José foi levado ao Egito. A Bíblia não diz que ele se revoltou contra Deus. Ela afirma que o Senhor estava com José, e que tudo o que ele fazia prosperava na casa de Potifar (<span class="bref" data-ref="Gn 39.2-3">Gn 39.2-3</span>). A presença de Deus não evitou a dor, mas garantiu que José fosse fiel onde estivesse.</p><p>Mesmo injustiçado e preso, José continuou íntegro. Ao interpretar os sonhos de companheiros de prisão e do próprio Faraó, reconheceu que a interpretação vinha de Deus (<span class="bref" data-ref="Gn 40.8">Gn 40.8</span>; <span class="bref" data-ref="Gn 41.16">Gn 41.16</span>). Por isso foi colocado como governador do Egito, aos trinta anos (<span class="bref" data-ref="Gn 41.46">Gn 41.46</span>).</p><p>Quando os irmãos chegaram para comprar alimento, José poderia se vingar. Em vez disso, disse: vocês me venderam, mas Deus fez disso um meio de preservar vidas (<span class="bref" data-ref="Gn 45.5">Gn 45.5</span>). Ao final, reconheceu: vocês pensaram mal contra mim, mas Deus o tornou em bem (<span class="bref" data-ref="Gn 50.20">Gn 50.20</span>). Para você, a lição é profunda: Deus pode usar até o mal que outros fizeram para cumprir o seu propósito. Isso não justifica a maldade, mas nos dá esperança.</p><h2 class="sec">VOCÊ SABIA?</h2><div class="sabia"><p class="lbl">Curiosidades</p><ul><li>Em Gênesis 37.3, a túnica de José é descrita como “de várias cores”. Alguns comentaristas entendem a expressão como túnica de mangas compridas, mas o sentido exato é discutido.</li><li>Segundo Gênesis 37.28, os irmãos venderam José por vinte moedas de prata.</li><li>José tinha trinta anos quando se apresentou ao Faraó (<span class="bref" data-ref="Gn 41.46">Gn 41.46</span>).</li></ul></div><h2 class="sec">PARA A VIDA</h2><p>José foi chamado para viver um plano maior do que a sua própria história. Pergunte-se:</p><ul class="dicas"><li>Tenho sofrido com a inveja de alguém ou estou alimentando a inveja no meu coração?</li><li>Quando sou injustiçado, mantenho a integridade como José ou busco vingança?</li><li>Sei reconhecer que Deus está comigo mesmo nas situações difíceis?</li></ul><div class="pratica"><p><strong>Lembre-se:</strong> o que os outros planejam para o mal, Deus pode transformar em bem. Continue fiel no lugar onde Ele colocou você.</p></div><h2 class="sec">ATIVIDADES</h2><div class="atv"><h3 class="atv-t">1. Quem fez o quê?</h3><p>Escreva, no espaço, o nome correto: José, Judá ou Rúben.</p><ul><li>( &nbsp;&nbsp;) Recebeu uma túnica de várias cores do pai: ______.</li><li>( &nbsp;&nbsp;) Explicou os sonhos do Faraó e foi nomeado governador: ______.</li><li>( &nbsp;&nbsp;) Propôs vender José para os ismaelitas: ______.</li><li>( &nbsp;&nbsp;) Tentou salvar José, sugerindo que fosse lançado num poço: ______.</li></ul><details><summary>Ver resposta (para o professor)</summary><p>José · José · Judá (Gn 37.26-27) · Rúben (Gn 37.21-22).</p></details></div><div class="atv"><h3 class="atv-t">2. Complete o versículo</h3><p>Escolha as palavras do quadro e escreva nos espaços.</p><p><span class="banco">velhice</span> &nbsp; <span class="banco">poço</span> &nbsp; <span class="banco">cores</span> &nbsp; <span class="banco">Egito</span></p><p>“Israel amava mais a José do que a todos os seus filhos, porque era filho da sua ________; e fez-lhe uma túnica de várias ________.” (<span class="bref" data-ref="Gn 37.3">Gênesis 37.3</span>)</p><details><summary>Ver resposta (para o professor)</summary><p>velhice · cores. Sobram “poço” e “Egito”, que não aparecem neste versículo.</p></details></div><div class="atv"><h3 class="atv-t">3. Para pensar e conversar</h3><p>Você já passou por uma situação injusta? Como reagiu? O que José ensina sobre isso?</p><details><summary>Ver resposta (para o professor)</summary><p>Resposta pessoal. Aponte que José não controlava a maldade dos irmãos, mas controlava a própria integridade. Mostre que perdoar não significa aprovar o erro.</p></details></div><div class="oracao"><p class="lbl">Oração</p><p>Pai, tu acompanhaste José no poço, na prisão e no palácio. Quando eu for injustiçado, guarda meu coração da amargura. Ajuda-me a ser íntegro e a confiar que tu transformas o mal em bem. Em nome de Jesus, amém.</p></div><p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 12 da revista Adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p><script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>

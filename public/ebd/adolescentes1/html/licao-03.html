@@ -1,66 +1,42 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lição 03 — A GRANDEZA DA CRIAÇÃO</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdb}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a}
-[hidden]{display:none!important}
-.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0f2c4a;color:#f0dca0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.bar button{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid rgba(240,220,160,.45);border-radius:12px;background:rgba(255,255,255,.08);color:#f0dca0;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
-.bar button:disabled{opacity:.35;cursor:default}
-.bar button.txt{min-width:0;padding:0 12px;font-size:14px}
-.bar .pos{flex:1 1 auto;min-width:0;text-align:center;line-height:1.2}
-.bar .pos b{display:block;font-size:15px;letter-spacing:.3px}
-.bar .pos small{display:block;font-size:12px;opacity:.85}
-.stage{position:relative;flex:1 1 auto;min-height:0;background:#f3ecdb}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;padding:4px}
-.stage img.on{display:block}
-#texto{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;padding:16px 16px 48px;font-size:17px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-#texto h1{font-size:21px;line-height:1.25;margin:0 0 4px;color:#0f2c4a;text-align:left}
-#texto .sub{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#8a6a1e;margin:0 0 14px}
-#texto h2{font-size:16px;color:#123a6b;margin:20px 0 8px;text-align:left}
-#texto p{margin:0 0 12px}
-#texto .nota{font:italic 13px/1.4 system-ui,sans-serif;color:#6b5a2f;border-top:1px solid #e6dcc2;padding-top:10px;margin-top:18px}
-</style></head><body><header class="bar"><button type="button" id="ant" aria-label="Página anterior">&#8249;</button><div class="pos"><b id="pg">Página 15</b><small id="cont">1 de 5</small></div><button type="button" id="prox" aria-label="Próxima página">&#8250;</button><button type="button" class="txt" id="modo" hidden>Texto</button></header><main id="paginas" class="stage"><img data-n="15" src="/ebd/adolescentes1/img/paginas/p015.jpg" alt="Página 15 da revista, lição 3" ><img data-n="16" src="/ebd/adolescentes1/img/paginas/p016.jpg" alt="Página 16 da revista, lição 3" loading="lazy"><img data-n="17" src="/ebd/adolescentes1/img/paginas/p017.jpg" alt="Página 17 da revista, lição 3" loading="lazy"><img data-n="18" src="/ebd/adolescentes1/img/paginas/p018.jpg" alt="Página 18 da revista, lição 3" loading="lazy"><img data-n="19" src="/ebd/adolescentes1/img/paginas/p019.jpg" alt="Página 19 da revista, lição 3" loading="lazy"></main><article id="texto" hidden></article><script src="/ebd/hifen.js"></script><script>
-(function(){
-  var imgs=[].slice.call(document.querySelectorAll('#paginas img'));
-  var pos=0, modo='pag';
-  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
-  var pg=document.getElementById('pg'), cont=document.getElementById('cont');
-  var btnTxt=document.getElementById('modo'), texto=document.getElementById('texto'), stage=document.getElementById('paginas');
-  var nav=document.getElementById('nav');
-  function mostrar(k){
-    if(!imgs.length) return;
-    pos=Math.max(0,Math.min(imgs.length-1,k));
-    imgs.forEach(function(im,j){ im.classList.toggle('on', j===pos); });
-    pg.textContent='Página '+imgs[pos].getAttribute('data-n');
-    cont.textContent=(pos+1)+' de '+imgs.length;
-    ant.disabled=pos===0; prox.disabled=pos===imgs.length-1;
-    if(pos+1<imgs.length){ var p=new Image(); p.src=imgs[pos+1].getAttribute('src'); }
-  }
-  function ir(d){ mostrar(pos+d); }
-  if(ant) ant.addEventListener('click',function(){ ir(-1); });
-  if(prox) prox.addEventListener('click',function(){ ir(1); });
-  if(btnTxt) btnTxt.addEventListener('click',function(){
-    modo = modo==='pag' ? 'txt' : 'pag';
-    stage.hidden = modo==='txt';
-    if(ant) ant.style.visibility = modo==='txt' ? 'hidden' : '';
-    if(prox) prox.style.visibility = modo==='txt' ? 'hidden' : '';
-    texto.hidden = modo!=='txt';
-    btnTxt.textContent = modo==='txt' ? 'Ver páginas' : 'Texto';
-    if(modo==='txt'){ texto.scrollTop=0; pg.textContent='Texto da lição'; cont.textContent=''; }
-    else { mostrar(pos); }
-  });
-  document.addEventListener('keydown',function(e){
-    if(modo!=='pag') return;
-    if(e.key==='ArrowRight') ir(1);
-    if(e.key==='ArrowLeft') ir(-1);
-  });
-  var tx=null;
-  document.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(tx===null||modo!=='pag') return;
-    var dx=e.changedTouches[0].clientX-tx; tx=null;
-    if(Math.abs(dx)>50) ir(dx<0?1:-1);
-  },{passive:true});
-  mostrar(0);
-})();
-</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lição 03 — A GRANDEZA DA CRIAÇÃO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;900&amp;display=swap" rel="stylesheet"><style>/* paleta tirada das páginas 6, 7 e 33 da revista Adolescentes 1º tri 2027 (amostragem): azul-petróleo #488888, rosa #f85888, índigo #383868, roxo #7264a2, azul-claro #78d8e8, pêssego #f6e2cb, menta #def1f1 */
+body{margin:0;padding:14px 16px 70px;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.7;color:#1f1a10;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+html,body{max-width:100%;overflow-x:hidden}
+p,li{min-width:0}
+.faixa{height:8px;border-radius:4px;background:linear-gradient(90deg,#488888 0,#f85888 60%,#7264a2 100%);margin:0 0 14px}
+.cab{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.num{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:#7264a2;color:#fff;font:800 34px/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 2px 0 #53487e}
+h1{font:800 26px/1.12 'Baloo 2',system-ui,sans-serif;color:#383868;margin:0;text-align:left;hyphens:none}
+.sub{font:700 13px/1.3 'Nunito',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#3d7a7a;margin:0 0 14px;text-align:left}
+h2.sec{display:block;width:fit-content;max-width:100%;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;color:#fff;background:#488888;padding:5px 14px 6px;border-radius:12px;margin:26px 0 12px;text-align:left;hyphens:none}
+h3.atv-t{font:800 18px/1.25 'Baloo 2',system-ui,sans-serif;color:#383868;margin:14px 0 6px;text-align:left;hyphens:none}
+p{margin:0 0 12px}
+strong{font-weight:900}
+.bref{color:#383868;font-weight:700;cursor:pointer;border-bottom:2px dotted #f85888}
+.passagem{background:#f6e2cb;border-radius:12px;padding:8px 14px 6px;margin:0 0 14px}
+.passagem .ref{font:800 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#383868;margin:6px 0 8px;text-align:left}
+.verso{margin:0 0 9px}
+.verso sup{color:#c2215f;font-weight:900;font-size:13px}
+.memo{background:#def1f1;border-left:8px solid #488888;border-radius:0 12px 12px 0;padding:10px 14px 12px;margin:0 0 14px}
+.memo .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#3d7a7a;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.sabia{border:2px solid #7264a2;border-radius:12px;overflow:hidden;background:#f3f0fa;margin:0 0 14px}
+.sabia .lbl{background:#7264a2;color:#fff;font:800 18px/1.2 'Baloo 2',system-ui,sans-serif;padding:6px 14px;letter-spacing:.5px;text-align:left}
+.sabia ul{margin:10px 0 6px;padding-left:20px}
+.sabia li{margin-bottom:8px}
+.atv{background:#fdf6f0;border:2px solid #f85888;border-radius:12px;padding:2px 14px 10px;margin:0 0 14px}
+.atv ul{list-style:none;margin:0 0 4px;padding:0}
+.atv li{margin:0 0 8px;padding-left:0}
+.banco{display:inline-block;background:#fff;border:1.5px solid #f85888;border-radius:8px;padding:2px 10px;font-weight:700;color:#383868}
+details{background:#fff;border:1px dashed #9a8fb0;border-radius:10px;padding:4px 12px;margin:8px 0 6px}
+summary{cursor:pointer;font:700 16px/1.4 'Nunito',system-ui,sans-serif;color:#383868;padding:4px 0}
+details p{margin:6px 0 8px}
+.pratica{background:#def1f1;border:1.5px solid #488888;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+ul.dicas{margin:6px 0 12px;padding-left:20px}
+ul.dicas li{margin-bottom:6px}
+.oracao{background:#383868;color:#fff;border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.oracao .lbl{font:800 16px/1.2 'Baloo 2',system-ui,sans-serif;color:#78d8e8;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;text-align:left}
+.rodape{font:italic 14px/1.45 system-ui,sans-serif;color:#6b6470;border-top:1px solid #d9cfc4;padding-top:10px;margin-top:24px;text-align:left}
+</style></head><body><div class="faixa"></div><div class="cab"><span class="num">3</span><div><h1>A GRANDEZA DA CRIAÇÃO</h1></div></div><div class="sub">Lição 3 · Adolescentes · 1º Trim 2027</div><h2 class="sec">TEXTO BÍBLICO BASE</h2><p>Leia Gênesis 1.1-25 em voz alta. Repare nas palavras que se repetem: elas mostram o ritmo da criação.</p><div class="passagem"><p class="ref"><span class="bref" data-ref="Gn 1.1-25">Gênesis 1.1-25</span></p><p class="verso"><sup>1</sup> No princípio criou Deus os céus e a terra.</p><p class="verso"><sup>2</sup> A terra era sem forma e vazia; e havia trevas sobre a face do abismo, mas o Espírito de Deus pairava sobre a face das águas.</p><p class="verso"><sup>3</sup> Disse Deus: haja luz. E houve luz.</p><p class="verso"><sup>4</sup> Viu Deus que a luz era boa; e fez separação entre a luz e as trevas.</p><p class="verso"><sup>5</sup> E Deus chamou à luz dia, e às trevas noite. E foi a tarde e a manhã, o dia primeiro.</p><p class="verso"><sup>6</sup> E disse Deus: haja um firmamento no meio das águas, e haja separação entre águas e águas.</p><p class="verso"><sup>7</sup> Fez, pois, Deus o firmamento, e separou as águas que estavam debaixo do firmamento das que estavam por cima do firmamento. E assim foi.</p><p class="verso"><sup>8</sup> Chamou Deus ao firmamento céu. E foi a tarde e a manhã, o dia segundo.</p><p class="verso"><sup>9</sup> E disse Deus: Ajuntem-se num só lugar as águas que estão debaixo do céu, e apareça o elemento seco. E assim foi.</p><p class="verso"><sup>10</sup> Chamou Deus ao elemento seco terra, e ao ajuntamento das águas mares. E viu Deus que isso era bom.</p><p class="verso"><sup>11</sup> E disse Deus: Produza a terra relva, ervas que dêem semente, e árvores frutíferas que, segundo as suas espécies, dêem fruto que tenha em si a sua semente, sobre a terra. E assim foi.</p><p class="verso"><sup>12</sup> A terra, pois, produziu relva, ervas que davam semente segundo as suas espécies, e árvores que davam fruto que tinha em si a sua semente, segundo as suas espécies. E viu Deus que isso era bom.</p><p class="verso"><sup>13</sup> E foi a tarde e a manhã, o dia terceiro.</p><p class="verso"><sup>14</sup> E disse Deus: haja luminares no firmamento do céu, para fazerem separação entre o dia e a noite; sejam eles para sinais e para estações, e para dias e anos;</p><p class="verso"><sup>15</sup> e sirvam de luminares no firmamento do céu, para alumiar a terra. E assim foi.</p><p class="verso"><sup>16</sup> Deus, pois, fez os dois grandes luminares: o luminar maior para governar o dia, e o luminar menor para governar a noite; fez também as estrelas.</p><p class="verso"><sup>17</sup> E Deus os pôs no firmamento do céu para alumiar a terra,</p><p class="verso"><sup>18</sup> para governar o dia e a noite, e para fazer separação entre a luz e as trevas. E viu Deus que isso era bom.</p><p class="verso"><sup>19</sup> E foi a tarde e a manhã, o dia quarto.</p><p class="verso"><sup>20</sup> E disse Deus: Produzam as águas cardumes de seres viventes; e voem as aves acima da terra no firmamento do céu.</p><p class="verso"><sup>21</sup> Criou, pois, Deus os monstros marinhos, e todos os seres viventes que se arrastavam, os quais as águas produziram abundantemente segundo as suas espécies; e toda ave que voa, segundo a sua espécie. E viu Deus que isso era bom.</p><p class="verso"><sup>22</sup> Então Deus os abençoou, dizendo: Frutificai e multiplicai-vos, e enchei as águas dos mares; e multipliquem-se as aves sobre a terra.</p><p class="verso"><sup>23</sup> E foi a tarde e a manhã, o dia quinto.</p><p class="verso"><sup>24</sup> E disse Deus: Produza a terra seres viventes segundo as suas espécies: animais domésticos, répteis, e animais selvagens segundo as suas espécies. E assim foi.</p><p class="verso"><sup>25</sup> Deus, pois, fez os animais selvagens segundo as suas espécies, e os animais domésticos segundo as suas espécies, e todos os répteis da terra segundo as suas espécies. E viu Deus que isso era bom.</p></div><h2 class="sec">VERSÍCULO PARA MEMORIZAR</h2><div class="memo"><p class="lbl">Memorize</p><p>“O Espírito de Deus me fez, e o sopro do Todo-Poderoso me dá vida.” (<span class="bref" data-ref="Jó 33.4">Jó 33.4</span>)</p></div><h2 class="sec">EXPLORANDO A PALAVRA</h2><p>Você já parou para olhar o céu à noite, ou para pensar no tamanho do universo? A grandeza da criação deixa qualquer pessoa sem palavras. Gênesis 1 não tenta descrever cada detalhe da física ou da química. Ele mostra a ordem e a beleza do que Deus fez, por isso usa frases curtas, quase com ritmo de poesia, que se repetem de um dia para o outro.</p><p>Logo no início, a Escritura diz que a terra era “sem forma e vazia” (<span class="bref" data-ref="Gn 1.2">Gn 1.2</span>). Esse quadro de desordem não é um fracasso do Criador. É o ponto de partida para uma obra que segue etapas: Deus separa, organiza e depois enche. Ele separa a luz das trevas, as águas de cima das águas de baixo e a terra seca do mar. Depois, povoa cada espaço com vida (<span class="bref" data-ref="Gn 1.6-10">Gn 1.6-10</span>).</p><p>O salmista olha para essa mesma obra e afirma que os céus foram feitos pela palavra do Senhor (<span class="bref" data-ref="Sl 33.6">Sl 33.6</span>). A criação não precisou de esforço nem de disputa: bastou a palavra de Deus. A carta aos Hebreus vai além e declara que, pela fé, entendemos que os mundos foram formados pela palavra de Deus, de modo que o visível não veio do que se vê (<span class="bref" data-ref="Hb 11.3">Hb 11.3</span>).</p><p>A grandeza também aparece na vida de cada ser. Jó lembra que é o sopro do Todo-Poderoso que dá vida (<span class="bref" data-ref="Jó 33.4">Jó 33.4</span>). Isso quer dizer que cada ser vivo depende de Deus a cada respiração. Quando pensamos no corpo humano, com dezenas de trilhões de células trabalhando juntas, percebemos que a vida é bem mais complexa do que parece à primeira vista.</p><p>Essa grandeza pode ser vivida de duas formas. Uma é achar que somos pequenos demais para importar. A outra é ver a criação como um convite à adoração. Davi escreveu que os céus proclamam a glória de Deus e que o firmamento anuncia a obra das suas mãos (<span class="bref" data-ref="Sl 19.1">Sl 19.1</span>). Quem observa a criação com fé não precisa escolher entre admirar a natureza e adorar o Criador.</p><p>Por fim, lembre que Deus não cria por cansaço nem por necessidade. Ele faz tudo com sabedoria, e o texto repete que aquilo era bom. Conhecer essa grandeza ajuda você a cuidar do mundo com responsabilidade e a viver com gratidão.</p><h2 class="sec">VOCÊ SABIA?</h2><div class="sabia"><p class="lbl">Curiosidades</p><ul><li>Em Gênesis 1, a expressão “disse Deus” aparece várias vezes. A criação acontece pela palavra, e não por um processo de tentativa e erro.</li><li>O autor de Hebreus associa a compreensão da origem do universo à fé. Ele não nega o que se vê; afirma que o visível depende de algo que não se vê, que é a palavra de Deus.</li><li>Estimativas científicas indicam que o corpo humano tem dezenas de trilhões de células, organizadas em tecidos e órgãos que trabalham em conjunto.</li></ul></div><h2 class="sec">PARA A VIDA</h2><p>Admirar a criação deveria mudar o jeito como você trata a casa comum, o próprio corpo e as pessoas. Experimente:</p><ul class="dicas"><li>reservar alguns minutos para olhar o céu ou uma árvore e agradecer a Deus pelo que você vê;</li><li>cuidar do corpo com alimentação, sono e descanso, como quem reconhece uma obra de Deus;</li><li>evitar o desperdício de água, comida e energia no dia a dia.</li></ul><div class="pratica"><p><strong>Lembre-se:</strong> se Deus fez um universo tão grande com tanto cuidado, Ele também se importa com os detalhes da sua vida.</p></div><h2 class="sec">ATIVIDADES</h2><div class="atv"><h3 class="atv-t">1. Ligue cada obra ao dia da criação</h3><p>Escreva, no espaço, o dia da criação (de 1 a 6) em que cada obra aparece em Gênesis 1.</p><ul><li>( &nbsp;&nbsp;) Sol, lua e estrelas.</li><li>( &nbsp;&nbsp;) Aves e peixes.</li><li>( &nbsp;&nbsp;) Luz e trevas.</li><li>( &nbsp;&nbsp;) Plantas e vegetação.</li><li>( &nbsp;&nbsp;) Animais terrestres.</li></ul><details><summary>Ver resposta (para o professor)</summary><p>Sol, lua e estrelas: dia 4 · Aves e peixes: dia 5 · Luz e trevas: dia 1 · Plantas: dia 3 · Animais terrestres: dia 6. Confira os versículos 1.3-25 com a turma.</p></details></div><div class="atv"><h3 class="atv-t">2. Complete o versículo</h3><p>Escolha as palavras do quadro e escreva nos espaços.</p><p><span class="banco">mar</span> &nbsp; <span class="banco">palavra</span> &nbsp; <span class="banco">luz</span> &nbsp; <span class="banco">sopro</span></p><p>“Pela ________ do Senhor foram feitos os céus, e todo o exército deles pelo ________ da sua boca.” (<span class="bref" data-ref="Sl 33.6">Salmos 33.6</span>)</p><details><summary>Ver resposta (para o professor)</summary><p>palavra · sopro. Sobram “luz” e “mar”, que não entram no versículo.</p></details></div><div class="atv"><h3 class="atv-t">3. Para pensar e conversar</h3><p>Qual parte da criação mais chama a sua atenção hoje? Por quê? Conte à turma.</p><details><summary>Ver resposta (para o professor)</summary><p>Resposta pessoal. Incentive o aluno a relacionar a beleza da criação com a bondade e o poder de Deus, e não só com o aspecto visual.</p></details></div><div class="oracao"><p class="lbl">Oração</p><p>Pai, tu que fizeste os céus e a terra com sabedoria, obrigado pela vida que tenho. Abre meus olhos para ver a tua obra e ensina-me a cuidar do que criaste. Em nome de Jesus, amém.</p></div><p class="rodape">Estudo de apoio do RADAR baseado no tema da Lição 3 da revista Adolescentes (CPAD, 1º trimestre de 2027). Use com a revista do aluno.</p><script>
+document.addEventListener('touchstart',function(e){if(e.target.closest('.bref'))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',function(e){var el=e.target.closest('.bref');if(el){e.preventDefault();window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');}},{passive:false});
+document.addEventListener('click',function(e){var el=e.target.closest('.bref');if(el)window.parent.postMessage({type:'ebd-ref',ref:el.dataset.ref},'*');});
+</script><script src="/ebd/hifen.js"></script><script src="/ebd/pergunte-licao.js" defer></script><script src="/ebd/ouvir-licao.js?v=1" defer></script></body></html>
