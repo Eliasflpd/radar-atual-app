@@ -52,7 +52,7 @@
   .mtabs{display:flex;align-items:center;gap:9px;margin:0 0 20px;flex-wrap:wrap}
   .mtab{padding:10px 20px;border-radius:999px;font-family:inherit;font-size:.92rem;
     font-weight:700;cursor:pointer;border:1px solid transparent;transition:all .15s;letter-spacing:.01em}
-  .mtab[data-p="lista"]{background:rgba(243,234,214,.07);color:var(--creme-dim);
+  .mtab[data-p="lista"],.mtab[data-p="ilus"]{background:rgba(243,234,214,.07);color:var(--creme-dim);
     border-color:rgba(243,234,214,.12)}
   .mtab.on{background:linear-gradient(135deg,var(--ouro-claro),var(--ouro));
     color:#201603;border-color:transparent;box-shadow:0 6px 18px rgba(201,164,76,.28);
@@ -143,12 +143,14 @@
 
   <div class="mtabs">
     <button class="mtab on" data-p="lista" onclick="mtab('lista')">Mensagens</button>
+    <button class="mtab" data-p="ilus" onclick="mtab('ilus')">💡 Ilustrações</button>
     <button id="rp-atalho" type="button" onclick="(window.RadarPregado&&RadarPregado.painel())">📜 Já preguei</button>
     <button class="mais" type="button" onclick="mtab('forjar')" aria-label="Forjar mensagem" title="Forjar mensagem">+</button>
   </div>
 
   <div id="mtab-dica" style="display:none;text-align:center;font-size:.86rem;margin:16px 0 8px;line-height:1.5">👆 Toque em <b style="color:var(--ouro-claro)">Mensagens</b> para ler,<br>ou no <b style="color:var(--ouro-claro)">+</b> para forjar uma nova.</div>
   <div id="lista"></div>
+  <div id="lista-ilus" style="display:none"></div>
 
   <button id="forjar-foot" type="button" onclick="mtab('forjar')">✦ Forjar mensagem</button>
 
@@ -332,7 +334,7 @@
   }
   function cartao(s){
     var alvo=(String(s.arquivo||'').charAt(0)==='/')?s.arquivo:'/biblioteca/mensagens/'+s.arquivo;
-    var slug=slugCapa(s.arquivo);
+    var slug=s.semCapa?'':slugCapa(s.arquivo);
     var img = slug ? '<img class="c-img" src="capas/'+esc(slug)+'.jpg" alt="" loading="lazy" onerror="this.remove()">' : '';
     var novo = s.data && (Date.now()-new Date(s.data+'T12:00:00').getTime()) < 14*864e5;
     return '<a class="card" href="'+esc(alvo)+'">'
@@ -361,6 +363,24 @@
     box.innerHTML=todas.map(cartao).join('');
   }
   pintar([]);
+
+  // ── ILUSTRAÇÕES: lista em ilustracoes.json (carrega na primeira vez que a aba abre) ──
+  var boxIlus=document.getElementById('lista-ilus');
+  boxIlus.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a.card[href]') : null;
+    if(a){ var h=a.getAttribute('href'); if(h){ location.href = h; } }
+  });
+  function carregaIlus(){
+    if(boxIlus.getAttribute('data-ok')) return;
+    fetch('/biblioteca/mensagens/ilustracoes.json')
+      .then(function(r){ return r.json(); })
+      .then(function(arr){
+        var lista=(arr||[]).map(function(s){ s.semCapa=true; return s; });
+        boxIlus.innerHTML = lista.length ? lista.map(cartao).join('') : '<div class="vazio">Nenhuma ilustração ainda.</div>';
+        boxIlus.setAttribute('data-ok','1');
+      })
+      .catch(function(){ boxIlus.innerHTML='<div class="vazio">Não deu para carregar as ilustrações agora.</div>'; });
+  }
 
   fetch('/api/publicacoes?tipo=mensagem')
     .then(function(r){ return r.json(); })
@@ -433,6 +453,8 @@
   window.mtab=function(p){
     if(_dica) _dica.style.display='none';      // escolheu uma aba: a dica sai
     if(_list) _list.style.display = p==='lista'?'block':'none';
+    var _li=document.getElementById('lista-ilus');
+    if(_li){ _li.style.display = p==='ilus'?'block':'none'; if(p==='ilus' && window.carregaIlus) carregaIlus(); }
     if(_foot) _foot.style.display = p==='lista'?'block':'none';   // rodapé Forjar só na lista
     if(_cri) _cri.style.display = p==='forjar'?'block':'none';
     document.querySelectorAll('.mtab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-p')===p); });
