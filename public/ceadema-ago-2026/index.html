@@ -48,7 +48,7 @@
   .busca input::placeholder{color:#4A5A70}
   .contagem{font-size:19px;color:#D5DFEC;white-space:nowrap;min-width:150px;text-align:right}
   /* Área de conteúdo (fixa, sem rolagem) */
-  .area{flex:1;min-height:0;display:flex;flex-direction:column}
+  .area{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .grade{flex:1;min-height:0;display:grid;gap:12px;align-content:start}
   .c1{grid-template-columns:1fr}
   .c2{grid-template-columns:1fr 1fr}
@@ -307,7 +307,7 @@
   /* ── ABAS: cada uma monta seus itens (html + texto para busca), por página e colunas ── */
   var ABAS = {
     transf:{
-      perPage:8, cols:'c2',
+      perPage:6, cols:'c2',
       itens:function(){return transf.map(function(t){
         var fn = t.f ? '<span class="fn '+t.f+'">'+ROTULO_FN[t.f]+'</span>' : '<span class="fn nf">Função não indicada</span>';
         return {t: norm(t.nome+' '+t.de+' '+t.para), h:
@@ -331,12 +331,12 @@
         '<article class="card sem-borda"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
     },
     ord:{
-      perPage:18, cols:'c2',
+      perPage:16, cols:'c2',
       itens:function(){return ORD.map(function(x,i){return {t:norm(x), h:
         '<article class="card sem-borda" style="padding:6px 14px"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
     },
     aut:{
-      perPage:18, cols:'c2',
+      perPage:16, cols:'c2',
       itens:function(){return AUT.map(function(x,i){var p=x.split('|');return {t:norm(p[0]+' '+p[1]), h:
         '<article class="card sem-borda" style="padding:6px 14px"><div class="texto"><span class="num">'+(i+1)+'.</span><b>'+esc(p[0])+'</b> - '+esc(p[1])+'</div></article>'};});}
     },
