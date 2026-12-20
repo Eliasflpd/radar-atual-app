@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Transferências AGO 2026 · CEADEMA</title>
+<meta name="theme-color" content="#0A1729">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:#0A1729;color:#F1F4F8;
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:20px;line-height:1.4;
+    display:flex;flex-direction:column;height:100vh;height:100dvh;
+    padding:14px 22px 12px;gap:12px;
+  }
+  button,input{font:inherit;color:inherit}
+  /* Cabeçalho */
+  .topo{display:flex;align-items:center;gap:16px;flex-wrap:nowrap}
+  .voltar{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:10px;
+    border:1px solid rgba(160,185,215,.35);background:#11233B;color:#F1F4F8;text-decoration:none;font-size:19px;font-weight:600;white-space:nowrap
+  }
+  .titulo{flex:1;min-width:0}
+  .titulo h1{font-size:34px;line-height:1.15;font-weight:800;color:#F3C969;letter-spacing:.2px}
+  .titulo p{font-size:19px;color:#D5DFEC;margin-top:2px}
+  .baixar{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;
+    background:#F3C969;color:#0A1729;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap
+  }
+  /* Abas */
+  .abas{display:flex;gap:8px;flex-wrap:nowrap}
+  .aba{
+    flex:1 1 0;min-width:0;min-height:52px;padding:0 10px;border-radius:12px;cursor:pointer;
+    background:#11233B;border:2px solid rgba(160,185,215,.25);color:#E6EDF6;font-size:19px;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .aba[aria-selected="true"]{background:#F3C969;border-color:#F3C969;color:#0A1729}
+  .aba:focus-visible,.btn:focus-visible,.busca input:focus-visible{outline:3px solid #6FA8DC;outline-offset:2px}
+  /* Busca */
+  .busca{display:flex;align-items:center;gap:14px}
+  .busca label{font-size:19px;font-weight:700;color:#F3C969;white-space:nowrap}
+  .busca input{
+    flex:1;min-width:0;min-height:56px;padding:0 18px;border-radius:12px;
+    background:#FFFFFF;color:#0A1729;border:2px solid #F3C969;font-size:22px
+  }
+  .busca input::placeholder{color:#4A5A70}
+  .contagem{font-size:19px;color:#D5DFEC;white-space:nowrap;min-width:150px;text-align:right}
+  /* Área de conteúdo (fixa, sem rolagem) */
+  .area{flex:1;min-height:0;display:flex;flex-direction:column}
+  .grade{flex:1;min-height:0;display:grid;gap:12px;align-content:start}
+  .c1{grid-template-columns:1fr}
+  .c2{grid-template-columns:1fr 1fr}
+  .card{
+    background:#11233B;border:1px solid rgba(160,185,215,.22);border-left:6px solid #F3C969;border-radius:12px;
+    padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0
+  }
+  .card.sem-borda{border-left-color:rgba(160,185,215,.35)}
+  .nome{font-size:23px;font-weight:800;color:#FFFFFF;line-height:1.25}
+  .num{font-size:17px;font-weight:700;color:#F3C969;margin-right:8px}
+  .rota{font-size:20px;color:#E6EDF6;line-height:1.35}
+  .rota b{color:#FFFFFF;font-weight:700}
+  .seta{color:#F3C969;font-weight:800}
+  .linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+  .fn{display:inline-block;padding:3px 12px;border-radius:999px;font-size:17px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .fn.presidir{background:#F3C969;color:#0A1729}
+  .fn.auxiliar{background:#2E6FB0;color:#FFFFFF}
+  .fn.nf{background:rgba(255,255,255,.14);color:#E6EDF6}
+  .texto{font-size:21px;color:#F1F4F8;line-height:1.4}
+  .sub{font-size:19px;color:#D5DFEC}
+  .vazio{font-size:22px;color:#F3C969;padding:30px 0;text-align:center}
+  .rotulo{font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#F3C969;margin-bottom:2px}
+  .assinatura{font-size:19px;color:#D5DFEC;margin-top:10px}
+  /* Paginação */
+  .pag{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:10px;border-top:1px solid rgba(160,185,215,.2)}
+  .btn{
+    min-height:56px;min-width:190px;padding:0 22px;border-radius:12px;cursor:pointer;
+    background:#F3C969;color:#0A1729;border:none;font-size:21px;font-weight:800
+  }
+  .btn:disabled{background:#2A3B55;color:#8FA3BD;cursor:default}
+  .pos{font-size:21px;font-weight:700;color:#FFFFFF;text-align:center}
+  .pos small{display:block;font-size:18px;font-weight:600;color:#D5DFEC}
+  .rodape-pag{flex:none}
+  .oculto{display:none !important}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <a class="voltar" href="/">&larr; RADAR</a>
+  <div class="titulo">
+    <h1>Transferências AGO 2026</h1>
+    <p>Resoluções da 87ª AGO · Barra do Corda/2026 · CEADEMA</p>
+  </div>
+  <a class="baixar" href="/ceadema-ago-2026/resolucoes-ago-2026.pdf" download>Baixar PDF original</a>
+</header>
+
+<nav class="abas" role="tablist" aria-label="Seções das resoluções">
+  <button class="aba" role="tab" id="aba-transf" aria-selected="true" aria-controls="painel" data-aba="transf">Transferências</button>
+  <button class="aba" role="tab" id="aba-jub" aria-selected="false" aria-controls="painel" data-aba="jub">Jubilações</button>
+  <button class="aba" role="tab" id="aba-campos" aria-selected="false" aria-controls="painel" data-aba="campos">Campos novos</button>
+  <button class="aba" role="tab" id="aba-req" aria-selected="false" aria-controls="painel" data-aba="req">Requerimentos</button>
+  <button class="aba" role="tab" id="aba-ord" aria-selected="false" aria-controls="painel" data-aba="ord">Ordenados</button>
+  <button class="aba" role="tab" id="aba-aut" aria-selected="false" aria-controls="painel" data-aba="aut">Autorizados</button>
+  <button class="aba" role="tab" id="aba-outros" aria-selected="false" aria-controls="painel" data-aba="outros">Outros</button>
+</nav>
+
+<div class="busca" id="busca">
+  <label for="q">Buscar:</label>
+  <input id="q" type="search" autocomplete="off" placeholder="Digite o nome do pastor ou a cidade (ex.: Tuntum)">
+  <div class="contagem" id="contagem"></div>
+</div>
+
+<main class="area" id="painel" role="tabpanel" aria-labelledby="aba-transf">
+  <div class="grade c2" id="grade"></div>
+  <div class="vazio oculto" id="vazio">Nenhum resultado para essa busca.</div>
+</main>
+
+<footer class="pag rodape-pag" id="pag">
+  <button class="btn" id="ant" type="button">&larr; Anterior</button>
+  <div class="pos" id="pos"></div>
+  <button class="btn" id="prox" type="button">Próxima &rarr;</button>
+</footer>
+
+<script>
+(function(){
+  /* ── DADOS: transcrição do documento oficial "Resoluções da 87ª AGO – Barra do Corda/2026" ── */
+
+  // B) Transferências: n | pastor | de | para | função (presidir/auxiliar; vazio = não indicada no original)
+  var TRANSF = [
+  '1|Pr. José Ribamar Mendes Pereira|Aldeias Altas|Cajari|auxiliar',
+  '2|Pr. Raimundo Mendes Cruz|Paruá (Santa Luzia do Paruá)|Altamira|presidir',
+  '3|Pr. Aenison Neves Gonçalves|Altamira|Paruá (Santa Luzia do Paruá)|',
+  '4|Pr. José Ribamar da Silva e Silva|Santa Inês|Barreirinhas|auxiliar',
+  '5|Pr. Miguel Santiago Silva Filho|Tirirical (São Luís)|Cohatrac (São Luís)|auxiliar',
+  '6|Pr. Ariosvaldo Santos Morais|Buriti Corrente (Caxias)|Coque (Vitória do Mearim)|auxiliar',
+  '7|Pr. José do Socorro Ferreira Lima|Brejo|Paulino Neves|auxiliar',
+  '8|Pr. Selivaldo Teixeira Pereira Gomes|Cajari|Penalva|auxiliar',
+  '9|Pr. Abel Silva de Almeida|Barro Duro (Tutóia)|Cocal (Tutóia)|presidir',
+  '10|Pr. Francisco Pedro Dourado|São Lourenço (Vitória do Mearim)|Alto do Abel (Santa Luzia do Paruá)|presidir',
+  '11|Pr. Adilson Oliveira Quixaba|São Lourenço (Vitória do Mearim)|Alto do Abel (Santa Luzia do Paruá)|auxiliar',
+  '12|Pr. Francisco da Silva Lima|Alto do Abel (Santa Luzia do Paruá)|São Lourenço (Vitória do Mearim)|presidir',
+  '13|Pr. Antonio Lima Freire|Pedreiras|Lagoa (Tasso Fragoso)|presidir',
+  '14|Pr. Jonathas Silva Campelo|Pedro do Rosário|Tirirical (São Luís)|auxiliar',
+  '15|Pr. Clodoaldo Machado dos Santos|Tirirical (São Luís)|Pedro do Rosário|auxiliar',
+  '16|Pr. Vilmar Henrique Martins|Urbano Santos|Santa Luzia do Paruá|presidir',
+  '17|Pr. Evandro Santos Araújo Filho|Urbano Santos|Santa Luzia do Paruá|auxiliar',
+  '18|Pr. Ogenias Alves da Silva|Santa Luzia do Paruá|Parauapepas/PA|presidir',
+  '19|Pr. Edimilson Batista dos Passos|Santa Luzia do Paruá|Parauapepas/PA|auxiliar',
+  '20|Pr. Pedro Lima Ribeiro Neto|Santa Luzia do Paruá|Parauapepas/PA|auxiliar',
+  '21|Pr. Josias Pereira da Silva|Parauapepas/PA|Urbano Santos|presidir',
+  '22|Pr. Dionei Gama Martins|Nina Rodrigues|Tirirical (São Luís)|auxiliar',
+  '23|Pr. Rodrigo Lindoso Aires|Bacabeira|Cedral|presidir',
+  '24|Pr. Domingos Cutrim Sousa|Bacabeira|Cedral|auxiliar',
+  '25|Pr. Ademar Ferreira Leite|Bacabeira|Cedral|auxiliar',
+  '26|Pr. José Nascimento Tavares Henrique|Cedral|Bacabeira|presidir',
+  '27|Pr. Jodean de França|Cedral|Bacabeira|auxiliar',
+  '28|Pr. Euro Carlos Ferreira Vera|Tapera de Baixo (Cururupu)|Bacabeira|auxiliar',
+  '29|Pr. Silas Lima Nascimento|Bacabeira|Tapera de Baixo (Cururupu)|presidir',
+  '30|Pr. Walter Modesto Sales|Lago do Junco|Zé Gomes (Brejo)|presidir',
+  '31|Pr. Antonio Carlos Rego Junior|Zé Gomes (Brejo)|Vila Tropical (Bom Jesus das Selvas)|presidir',
+  '32|Pr. Osmarinho dos Santos Carvalho|Vila Tropical (Bom Jesus das Selvas)|Lago do Junco|presidir',
+  '33|Pr. Melkes Oliveira Silva de Magalhães|Magalhães de Almeida|Capinzal do Norte|presidir',
+  '34|Pr. Melkes Oliveira Silva Junior|Magalhães de Almeida|Capinzal do Norte|auxiliar',
+  '35|Pr.Jaziel do Nascimento Morais|Capinzal do Norte|Magalhães de Almeida|presidir',
+  '36|Pr.Jaziel do Nascimento Morais Junior|Capinzal do Norte|Magalhães de Almeida|auxiliar',
+  '37|Pr. Claúdio Monteles Mesquita|Assentamento Sonobras (Paulo Ramos)|Tingidor (Itapecuru Mirim)|presidir',
+  '38|Pr. Raimundo Nonato de Farias|Tingidor (Itapecuru Mirim)|Assentamento Sonobras (Paulo Ramos)|presidir',
+  '39|Pr. Wladimir Leonardo Diniz da Silva|São José de Ribamar|Tirirical (São Luís)|auxiliar',
+  '40|Pr. Edilson de Jesus Silva Serrão|Tirirical (São Luís)|São José de Ribamar|auxiliar',
+  '41|Pr. Josiel Ribeiro da Silva|Timon|Sucessão (Timon)|presidir',
+  '42|Pr. Joseano Ferreira Silva|Timon|Cícero Ferraz (Timon)|presidir',
+  '43|Pr. Elenildo José Teles|Turiaçu|Mutuoca (Turiaçu)|presidir',
+  '44|Pr. José Ribamar Pires|Turiaçu|Mutuoca (Turiaçu)|auxiliar',
+  '45|Pr. Antônio Soares Neto|Três Lagos (Lago da Pedra)|Olha D’água do Lapela (Lago Açu)|presidir',
+  '46|Pr. Jeosadak Pereira Soares|Três Lagos (Lago da Pedra)|Olha D’água do Lapela (Lago Açu)|auxiliar',
+  '47|Pr. Elias Alves Costa|Olha D’água do Lapela (Lago Açu)|Três Lagos (Lago da Pedra)|presidir',
+  '48|Pr. Salatiel Farias Lima|Santa Helena|São Joaquim (Santa Helena)|presidir',
+  '49|Pr. Elisvaldo Spindola Lopes|São Bento|Iguarapiranga (São Bento)|presidir',
+  '50|Pr. Moisés Conceição Santos|Caxias|Brejinho (Caxias)|presidir',
+  '51|Pr. Cleber Soares da Silva|Brejinho (Caxias)|Caxias|auxiliar',
+  '52|Pr. Francisco Ferreira da Conceição|Mata Pasto (Timon)|Timon|auxiliar',
+  '53|Pr. Mateus Oliveira Silva|Mata Pasto (Timon)|Timon|auxiliar',
+  '54|Pr. Jadiel Silva Oliveira|Timon|Mata Pasto (Timon)|presidir',
+  '55|Pr. José Hilton de Sousa Palhano|Belém Tuntum (Tuntum)|Ipiranga (Barra do Corda)|presidir',
+  '56|Pr. Raimundo Palhano de Sousa Filho|Belém Tuntum (Tuntum)|Ipiranga (Barra do Corda)|auxiliar',
+  '57|Pr. Rafael Saraiva Borralho|Ipiranga (Barra do Corda)|Belém Tuntum (Tuntum)|presidir',
+  '58|Pr. Robson Prazeres dos Passos|Área Missionária Cana Brava (Barra do Corda)|Vitória do Mearim|auxiliar',
+  '59|Pr. Mário Sérgio Serra dos Santos|Área Missionária Almeida (Colinas)|Área Missionária Cana Brava (Barra do Corda)|presidir',
+  '60|Pr. Irone Reis Soares|Vitória do Mearim|Área Missionária Almeida (Colinas)|presidir',
+  '61|Pr. Anderson da Cruz Nascimento|Caracol (Gonçalves Dias)|Ananás (Sambaíba)|presidir',
+  '62|Pr. Noelson Dario Gonçalves Chaves|Ananás (Sambaíba)|Caracol (Gonçalves Dias)|presidir',
+  '63|Pr. George de Jesus Camara Gonçalves|Pau Ferrado (Fortuna)|São José de Ribamar|auxiliar',
+  '64|Pr. Egmar Batista|Raposa|Pau Ferrado (Fortuna)|presidir',
+  '65|Pr. Elson Sousa da Costa|São José de Ribamar|Raposa|auxiliar',
+  '66|Pr. James Vitorino dos Santos|Afoga (Anajatuba)|Brejo de São Félix de Balsas (Parnarama)|presidir',
+  '67|Pr. Rivelino Pereira Mendes|Brejo de São Félix de Balsas (Parnarama)|Afoga (Anajatuba)|presidir',
+  '68|Pr. Manoel Costa de Oliveira|Pedreiras|Santa Luzia|auxiliar',
+  '69|Pr. Regerlan Silva Amaral|Centro do José Rodrigues (Vitorino Freire)|Angical (Igarapé Grande)|presidir',
+  '70|Pr. Enofre Souza Lima|Angical (Igarapé Grande)|Centro do José Rodrigues (Vitorino Freire)|presidir',
+  '71|Pr. Francisco Antônio Soares da Silva|São Raimundo do Doca Bezerra|Nova Trizidela (Barra do Corda)|auxiliar',
+  '72|Pr. José de Jesus Soares|Araioses|Senador Alexandre Costa|presidir',
+  '73|Pr. Antônio Francisco Silva Pereira|Araioses|Senador Alexandre Costa|auxiliar',
+  '74|Pr. Heber Waldo Silva Costa|Senador Alexandre Costa|Araioses|presidir',
+  '75|Pr. Raimundo Avelino França Corvelo|Senador Alexandre Costa|Araioses|auxiliar',
+  '76|Pr. Acromires da Costa Matos|Joselândia|Presidente Vargas|presidir',
+  '77|Pr. Abnadiel da Costa Matos|Joselândia|Presidente Vargas|auxiliar',
+  '78|Pr. Antônio Araujo de Sousa|Presidente Vargas|Joselândia|presidir',
+  '79|Pr. José Rodrigues da Silva Filho|Jiquiri (Esperantinopoles)|Timon|auxiliar',
+  '80|Pr. José Raimundo Tavares Ribeiro|Dom Pedro|Quilombo (Matões)|presidir',
+  '81|Pr. Genael dos Santos|Quilombo (Matões)|Dom Pedro|auxiliar',
+  '82|Pr. Leonardo Carvalho Reis|Buriti Bravo|Vila Socorro (Gov. Eugênio Barros)|presidir',
+  '83|Pr. Dayvison da Conceição Bezerra|Brejo|Magalhães de Almeida|auxiliar',
+  '84|Pr. José Maria Ferreira|São Raimundo (Buriticupu)|Maguari (São João do Caru)|presidir',
+  '85|Pr. Tiago Serafim de Paulo|Maguari (São João do Caru)|São Raimundo (Buriticupu)|presidir',
+  '86|Pr. Uziel de Jesus Silva|Chapadinha|Tirirical (São Luís)|auxiliar',
+  '87|Pr. Raimundo Borges de Souza|Rampa (Humberto de Campos)|Área Missionária Fazendinha (Humberto de Campos)|presidir',
+  '88|Pr. Desilton Sousa Lima|São João do Grajau (Vitorino Freire)|Lages (Pindaré Mirim)|presidir',
+  '89|Pr. Jean Carlos Damasceno|Lages (Pindaré Mirim)|São João do Grajau (Vitorino Freire)|presidir',
+  '90|Pr. Otoniel de Araújo Gomes|Crioli do Joviniano (Presidente Dutra)|Barro Branco (Barra do Corda)|presidir',
+  '91|Pr. José Ribamar dos Santos Damasceno|Barro Branco (Barra do Corda)|Crioli do Joviniano (Presidente Dutra)|presidir',
+  '92|Pr. Pedro do Nascimento Meireles|Santa Helena|Tirirical (São Luís)|auxiliar',
+  '93|Pr. Mário Ferreira Araújo Alves|Vila Pindaré (Buriticupu)|Marmorana (São Bernardo)|auxiliar',
+  '94|Pr. José Gonçalves Leal Penha|Jussatuba (Icatu)|Serrinha (Joselândia)|presidir',
+  '95|Pr. Kerlisson Araújo Mendes|Serrinha (Joselândia)|Jussatuba (Icatu)|presidir',
+  '96|Pr. José Ribamar Rodrigues Gomes|Serrinha (Joselândia)|Jussatuba (Icatu)|auxiliar',
+  '97|Pr. Givanildo Mendes Aragão|Nova Iorque|São Francisco do Maranhão|presidir',
+  '98|Pr. Raimundo Nonato Pereira dos Santos|São Francisco do Maranhão|Nova Iorque|presidir',
+  '99|Pr. Edgard Sousa Rodrigues|Santa Quitéria|Paraibano|presidir',
+  '100|Pr. José de Ribamar Rodrigues|Santa Quitéria|Paraibano|auxiliar',
+  '101|Pr. Soalen Silva Barbosa|Paraibano|Santa Quitéria|presidir',
+  '102|Pr. João Capristano Monteiro Branco|Cururupu|Trizidela do Vale|presidir',
+  '103|Nemuel Kessler Azevedo Branco|Cururupu|Trizidela do Vale|auxiliar',
+  '104|Pr. Raimundo Nonato Sales Lopes|Trizidela do Vale|Cururupu|presidir',
+  '105|Pr. Ysllan Lima Ramos|Trizidela do Vale|Cururupu|auxiliar'
+  ];
+
+  // A) Jubilações
+  var JUB = [
+  'Pr. Sérgio Fernandes Campos Lima, Campo São Luís',
+  'Pr. João Veras de Sousa, Campo Centro dos Rodrigues (Vitorino Freire)',
+  'Pr. João Arnaldo Gomes, Campo Codó',
+  'Pr. Francisco Pinheiro Torres, Campo Lagoa (Tasso Fragoso)',
+  'Pr. Lourenço Moreira Filho, Campo COHATRAC',
+  'Pr. Fernando Cardoso Carvalho, Campo São Francisco do Maranhão'
+  ];
+
+  // C) Desmembramento de campo
+  var CAMPOS = [
+  ['Novo Campo Cocal, desmenbrado de Barro Duro (Tutóia)','Abel Silva de Almeida'],
+  ['Novo Campo Cícero Ferraz (Timon)','Joseano Ferreira Silva'],
+  ['Novo Campo Sucessão (Timon)','Josiel Ribeiro da Silva'],
+  ['Novo Campo São Joaquim (Santa Helena)','Salatiel Farias Lima'],
+  ['Novo Campo Iguarapiranga (São Bento)','Elisvaldo Spindola Lopes'],
+  ['Novo Campo Mutuoca (Turiaçu)','Elenildo José Teles']
+  ];
+
+  // E) Requerimentos
+  var REQ = [
+  'Pr. Melkes Oliveira solicita que o Pr. Francisco José de Sousa ASSUMA a presidência do CAMPO BACURI DO MAGU.',
+  'Pr. Antônio Edson Aguiar, Campo Novo Carú (Bom Jardim) solicita OFERTA para compra de uma moto para obra missionária;',
+  'Pr. José Ribamar Mendes Pereira solicita RETORNO às atividades pastorais;',
+  'Pr. Levi Pontes Cardoso, Campo Nova Belém (Chapadinha) solicita OFERTA para ser utilizada em construções no referido campo;',
+  'Pr. Manoel Costa de Oliveira, solicita RETORNO às atividades pastorais;',
+  'Pr. Eric Karlley Silva Sousa, solicita RETORNO às atividades pastorais;',
+  'Pr. Josafá Serra Freitas, solicita hospedagem da 3ª Etapa de Treinamento de Ingresso 2028, para igreja em Nova Olinda;',
+  'Pr. Jeová Ribeiro da Silva, solicita LICENCIAMENTO sem remuneração, por 12 meses;',
+  'Pr. Magno de Jesus Santos Serra, solicita LICENCIAMENTO sem remuneração, por 12 meses;',
+  'Pr. Isaque Costa Soeiro, prorrogação de LICENCIAMENTO remunerado, por 12 meses, para tratamento de saúde;',
+  'Pr. Tharcis Damasceno de Macedo, solicita HOSPEDAGEM da 1ª Etapa de Treinamento de Ingresso 2028, para igreja no Calhau;',
+  'Pr. Aclescio Pereira Silva, solicita LICENCIAMENTO remunerado, por 6 meses;',
+  'Pr. Antonio da Silva Macedo Filho, solicita LICENCIAMENTO sem remuneração, por 12 meses;',
+  'Pr. Uziel de Jesus Silva, solicita RETORNO às atividades pastorais;',
+  'Secretaria de Administração, solicita análise para aquisição de um novo veículo para CEADEMA;',
+  'SEMADEMA por meio do seu Secretário Executivo solicita vistoria de uma área Missionária, Pov. Boa Sorte (Colinas);',
+  'SEMADEMA indica e solicita a aprovação do nome do Pr. Paulo klinton de Oliveira como missionário autorizado no contexto do Projeto Além - Brasil Irlanda, auxiliando o Pr. Ítalo Dean Barros de Sousa, inclusive diante da Convenção Nacional Irlandesa;',
+  'Pr. Mário Ferreira Araújo Alves, SOLICITA retorno às atividades pastorais;'
+  ];
+
+  // I) Obreiros ordenados
+  var ORD = [
+  'Pr. Alexsandro Ferreira Mendes','Pr. Juracy Gilson Lins dos Santos','Pr. José Ribamar da Silva e Silva','Pr. Adenilson Flaviano Viegas Correa','Pr. Antônio do Carmo Costa','Pr. Brenno Franklin Rodrigues da Costa','Pr. Daniel Berguem Altino da Silva','Pr. Edeilson Silva de Sousa','Pr. Edinaldo Alves Viana','Pr. Frank Willys Damasceno Alves','Pr. John Brandão Sampaio de Brito','Pr. Marcio Rodrigues Lima de Jesus','Pr. Nilvan Maia Reis Cavalcante','Pr. Valdeir Josue dos Santos Costa Jr','Pr. Weliton Sales do Nascimento','Pr. Alexsandro de Sousa Brito','Pr. Bernabe do Nascimento Magalhes Junior','Pr. Carlyson da Silva Reis','Pr. Claudenir Santos Nascimento','Pr. Clayton Oliveira Melo','Pr. Edson Carlos Ferreira da Silva','Pr. Edson de Jesus Cavalcante Pereira','Pr. Elisvaldo Ayres Brito','Pr. Eliseu Costa Gonçalves','Pr. Emerson Amaral Berge','Pr. Ezequias Ferreira Miranda','Pr. Francinaldo Rocha Arouche','Pr. Francisco Vailson Pereira de Sousa','Pr. Genilson Henrique Veras Sales','Pr. Geomarcos Cardoso da Silva','Pr. Hildomark Moreno da Costa Sousa','Pr. Ismael de Souza Costa','Pr. Ismael Soares Lima','Pr. Jailson Almeida do Carmo','Pr. Joao Henrique Lima Silva','Pr. Joilson da Silva Reis','Pr. Jonatas Cutrim de Sousa Oliveira','Pr. Jorge Murilo Barbosa da Silva','Pr. Jose Arnaldo Moura Dias','Pr. José de Ribamar Rocha dos Santos','Pr. Josenildo Silva Alves','Pr. Leandro Pereira da Costa','Pr. Leudomir de Jesus Silva Costa','Pr. Manoel Messias Cruz Soares','Pr. Marcos Luis Mota Santos','Pr. Matheus de Castro Sousa','Pr. Melquias Oliveira Araujo','Pr. Mesaque Tomaz de Morais','Pr. Otoniel Martins Estrela','Pr. Rafael Almeida de Sousa','Pr. Railson Abreu Ribeiro','Pr. Raimundo Gomes','Pr. Thiago Jansen Castelo Branco','Pr. Wender Roberto Barros de Oliveira','Pr. Willson Costa Lima','Pr. Yslan Lima Ramos','Pr. Zileudo Mendes Torres'
+  ];
+
+  // J) Obreiros autorizados: nome | cidade
+  var AUT = [
+  'Abraão Viana Maia Alves|Caxias','Adomenilson Pereira Duarte|Lage Comprida (Igarapé do Meio)','Aldemir Silva Moraes|Santa Luzia do Paruá','Aquila Mendes Raposo|Viana','Bernardo Micias Mendes da Frota|Timon','Carlos Alberto Macedo dos Santos|Tirirical (São Luís)','Cleilson Lima Franco|Coroatá','Cleuton Caldas Carvalho|São João (Paulino Neves)','Danilson Ranniere Silva Ferro|Caxias','Davi Silva Barros|Humberto de Campos','Deusamar Silva da Rocha|Timon','Edvaldo Sousa da Silva|São Luís','Elisnaldo Douglas Rêgo da Silva|Lagoa Grande do Maranhão','Elisson Barros Pinheiro|Pacas (Pinheiros)','Ernandes Alves de Aguiar|Rampa (Humberto de Campos)','Esdras Serra Freitas|Olinda Nova do Maranhão','Evanilson da Silva Pinho|Buriticupu','Fabricio Marques Gomes|Pinheiro','Francan Lima Alves|Angical (Presidente Dutra)','Francimax Ramos dos Santos|São Luís','Francisco das Chagas Saldanha dos Santos|Codó','Frank Alisson Soares|Pinheiro','Izaquiel Costa Nascimento|Vila Brasil (São Luís)','Jaciel de Aguiar Gomes|Coroatá','James Lira Pinheiro|Bom Jesus das Selvas','João Marcos Santos Barros|Buriticupu','Jonatas Fernando Lima Mesquita|Milagres do Maranhão','Jonatas Sousa Branco|Urbano Santos','José Luis Quadros Alves|São Luís','Josias Paz dos Santos|Lago dos Rodrigues','Lucas Kauan Alves Pereira|Leite (Itapecuru-Mirim)','Marcos Aurelio Coelho Penha|São Luís','Mariel Feitosa Nonato|Pedreiras','Maury da Conceição Silva|Lago Verde','Nagilson Mendes Camara|Matinha','Pedro Paulo Arouche Diniz|Pedreiras','Raimundo Conceição do Nascimento|São Luís','Reginaldo Roseno da Silva|São Luís','Rodrigo Araujo da Silva|Vila Betel (Timon)','Rodrigo Bezerra da Silva|Trizidela do Vale','Sandro Marcio Marinho Vieira|Anajatuba','Sebastião Lima dos Santos|Ananás (Sambaíba)','Sergio Ruan Pereira Mendonça|Tirirical (São Luís)','Silvio Canindé Resplandes|Tirirical (São Luís)','Vando Rodrigues de Oliveira|Ferronópolis (Santa Luzia do Tide)'
+  ];
+
+  // D) Recebimento, G) Exclusões, H) Desligamentos (F em texto)
+  var RECEB = ['Albino Carlos Martins, trabalhar no Campo de Raposa (São Luís)','Wellington Medeiros dos Reis, trabalhar em Barra do Corda'];
+  var OFERTA = 'Dia 16/12 turno da manhã no valor de r$ a oferta foi repassada para o Campo de Novo Carú (Bom Jardim) no valor total de R$ 3.007,84.';
+  var EXCL = ['Daniel Lopes Silva','Evane dos Santos Rafael','Antônio Jorge Monteiro Borges'];
+  var DESL = ['Ivo Marinho Santana','Nivaldo Gonçalves Duarte'];
+
+  /* ── UTILITÁRIOS ── */
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function norm(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+  var ROTULO_FN={presidir:'Presidir',auxiliar:'Auxiliar'};
+
+  var transf = TRANSF.map(function(l){
+    var p=l.split('|');
+    return {n:p[0],nome:p[1],de:p[2],para:p[3],f:p[4]};
+  });
+
+  /* ── ABAS: cada uma monta seus itens (html + texto para busca), por página e colunas ── */
+  var ABAS = {
+    transf:{
+      perPage:8, cols:'c2',
+      itens:function(){return transf.map(function(t){
+        var fn = t.f ? '<span class="fn '+t.f+'">'+ROTULO_FN[t.f]+'</span>' : '<span class="fn nf">Função não indicada</span>';
+        return {t: norm(t.nome+' '+t.de+' '+t.para), h:
+          '<article class="card"><div class="nome"><span class="num">'+esc(t.n)+'.</span>'+esc(t.nome)+'</div>'+
+          '<div class="rota">de <b>'+esc(t.de)+'</b> <span class="seta">&rarr;</span> para <b>'+esc(t.para)+'</b></div>'+
+          '<div class="linha">'+fn+'</div></article>'};
+      });}
+    },
+    jub:{
+      perPage:6, cols:'c2',
+      itens:function(){return JUB.map(function(x){return {t:norm(x), h:'<article class="card sem-borda"><div class="texto">'+esc(x)+'</div></article>'};});}
+    },
+    campos:{
+      perPage:6, cols:'c2',
+      itens:function(){return CAMPOS.map(function(x){return {t:norm(x[0]+' '+x[1]), h:
+        '<article class="card"><div class="nome">'+esc(x[0])+'</div><div class="sub">Pastor indicado: <b>'+esc(x[1])+'</b></div></article>'};});}
+    },
+    req:{
+      perPage:6, cols:'c2',
+      itens:function(){return REQ.map(function(x,i){return {t:norm(x), h:
+        '<article class="card sem-borda"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
+    },
+    ord:{
+      perPage:18, cols:'c2',
+      itens:function(){return ORD.map(function(x,i){return {t:norm(x), h:
+        '<article class="card sem-borda" style="padding:6px 14px"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
+    },
+    aut:{
+      perPage:18, cols:'c2',
+      itens:function(){return AUT.map(function(x,i){var p=x.split('|');return {t:norm(p[0]+' '+p[1]), h:
+        '<article class="card sem-borda" style="padding:6px 14px"><div class="texto"><span class="num">'+(i+1)+'.</span><b>'+esc(p[0])+'</b> - '+esc(p[1])+'</div></article>'};});}
+    },
+    outros:{
+      perPage:99, cols:'c1',
+      itens:function(){
+        var out=[];
+        out.push({t:norm('recebimento '+RECEB.join(' ')), h:'<article class="card sem-borda"><div class="rotulo">D) Recebimento</div>'+RECEB.map(function(x,i){return '<div class="texto">'+(i+1)+'. '+esc(x)+'</div>';}).join('')+'</article>'});
+        out.push({t:norm('destino de ofertas '+OFERTA), h:'<article class="card sem-borda"><div class="rotulo">F) Destino de ofertas</div><div class="texto">'+esc(OFERTA)+'</div></article>'});
+        out.push({t:norm('exclusoes '+EXCL.join(' ')), h:'<article class="card sem-borda"><div class="rotulo">G) Exclusões</div><div class="texto">'+esc(EXCL.join('; '))+'.</div></article>'});
+        out.push({t:norm('desligamentos '+DESL.join(' ')), h:'<article class="card sem-borda"><div class="rotulo">H) Desligamentos</div><div class="texto">'+esc(DESL.join(' e '))+'.</div></article>'});
+        out.push({t:'', h:'<div class="assinatura">Barra do Corda/MA, 18 de dezembro de 2026<br><b>Pr. Ivaldo Praseres Chaves</b> · Coordenador da Mesa de Apoio</div>'});
+        return out;
+      }
+    }
+  };
+
+  /* ── ESTADO E RENDERIZAÇÃO ── */
+  var estado={aba:'transf', pag:0, q:''};
+  var cache={};
+  function itensDaAba(a){ if(!cache[a]) cache[a]=ABAS[a].itens(); return cache[a]; }
+
+  var grade=document.getElementById('grade'), vazio=document.getElementById('vazio');
+  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
+  var pos=document.getElementById('pos'), contagem=document.getElementById('contagem');
+  var q=document.getElementById('q'), busca=document.getElementById('busca');
+
+  function render(){
+    var cfg=ABAS[estado.aba];
+    var todos=itensDaAba(estado.aba);
+    var termo=norm(estado.q.trim());
+    var lista = termo ? todos.filter(function(it){return it.t.indexOf(termo)!==-1;}) : todos;
+    var total=Math.max(1, Math.ceil(lista.length/cfg.perPage));
+    if(estado.pag>total-1) estado.pag=total-1;
+    if(estado.pag<0) estado.pag=0;
+    var ini=estado.pag*cfg.perPage;
+    var fatia=lista.slice(ini, ini+cfg.perPage);
+
+    grade.className='grade '+cfg.cols;
+    grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
+    vazio.classList.toggle('oculto', lista.length>0);
+    grade.classList.toggle('oculto', lista.length===0);
+
+    if(estado.aba==='outros') contagem.textContent='';
+    else if(termo) contagem.textContent=lista.length+(lista.length===1?' encontrado':' encontrados');
+    else contagem.textContent=lista.length+(lista.length===1?' item':' itens');
+    busca.classList.toggle('oculto', estado.aba==='outros');
+
+    ant.disabled = estado.pag<=0;
+    prox.disabled = estado.pag>=total-1;
+    var rotuloPag = total>1 ? 'Página '+(estado.pag+1)+' de '+total : '';
+    pos.innerHTML = rotuloPag || '&nbsp;';
+    document.getElementById('pag').classList.toggle('oculto', total<=1);
+    document.getElementById('painel').scrollTop=0;
+  }
+
+  function trocarAba(a){
+    estado.aba=a; estado.pag=0;
+    document.querySelectorAll('.aba').forEach(function(b){
+      var on=b.getAttribute('data-aba')===a;
+      b.setAttribute('aria-selected', on?'true':'false');
+      if(on) document.getElementById('painel').setAttribute('aria-labelledby', b.id);
+    });
+    render();
+  }
+
+  document.querySelectorAll('.aba').forEach(function(b){
+    b.addEventListener('click', function(){ trocarAba(b.getAttribute('data-aba')); });
+  });
+  ant.addEventListener('click', function(){ estado.pag--; render(); });
+  prox.addEventListener('click', function(){ estado.pag++; render(); });
+  q.addEventListener('input', function(){ estado.q=q.value; estado.pag=0; render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
