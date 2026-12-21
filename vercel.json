@@ -63,6 +63,14 @@
       "destination": "/api/dados?fn=hit"
     },
     {
+      "source": "/api/visita",
+      "destination": "/api/dados?fn=visita"
+    },
+    {
+      "source": "/api/visitas",
+      "destination": "/api/dados?fn=visitas"
+    },
+    {
       "source": "/api/hist",
       "destination": "/api/dados?fn=hist"
     },
