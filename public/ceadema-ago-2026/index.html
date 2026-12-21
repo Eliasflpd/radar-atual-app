@@ -111,13 +111,14 @@
     .aba{min-height:52px;padding:4px 6px;font-size:18px;line-height:1.15;white-space:normal;overflow:visible}
     .busca{gap:10px}
     .busca label{font-size:17px}
-    .busca input{min-height:50px;font-size:19px;padding:0 14px}
+    .busca input{min-height:46px;font-size:19px;padding:0 14px}
     .contagem{font-size:17px;min-width:0}
-    .card{padding:10px 14px}
-    .nome{font-size:21px}
-    .rota{font-size:19px}
-    .texto{font-size:20px}
-    .pag{gap:10px}
+    .card{padding:7px 14px;gap:2px}
+    .nome{font-size:21px;line-height:1.2}
+    .rota{font-size:19px;line-height:1.28}
+    .texto{font-size:20px;line-height:1.3}
+    .pag{gap:10px;padding-top:6px}
+    .grade{gap:8px}
     .btn{flex:1 1 0;min-width:0;min-height:56px;padding:0 10px;font-size:20px}
     .pos{font-size:19px}
   }
@@ -348,7 +349,7 @@
   /* ── ABAS: cada uma monta seus itens (html + texto para busca), por página e colunas ── */
   var ABAS = {
     transf:{
-      pp:6, pv:12, cols:'c2',
+      pp:6, pv:8, cols:'c2',
       itens:function(){return transf.map(function(t){
         var fn = t.f ? '<span class="fn '+t.f+'">'+ROTULO_FN[t.f]+'</span>' : '<span class="fn nf">Função não indicada</span>';
         return {t: norm(t.nome+' '+t.de+' '+t.para), h:
@@ -358,16 +359,16 @@
       });}
     },
     jub:{
-      pp:6, pv:12, cols:'c2',
+      pp:6, pv:8, cols:'c2',
       itens:function(){return JUB.map(function(x){return {t:norm(x), h:'<article class="card sem-borda"><div class="texto">'+esc(x)+'</div></article>'};});}
     },
     campos:{
-      pp:6, pv:12, cols:'c2',
+      pp:6, pv:8, cols:'c2',
       itens:function(){return CAMPOS.map(function(x){return {t:norm(x[0]+' '+x[1]), h:
         '<article class="card"><div class="nome">'+esc(x[0])+'</div><div class="sub">Pastor indicado: <b>'+esc(x[1])+'</b></div></article>'};});}
     },
     req:{
-      pp:6, pv:12, cols:'c2',
+      pp:6, pv:8, cols:'c2',
       itens:function(){return REQ.map(function(x,i){return {t:norm(x), h:
         '<article class="card sem-borda"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
     },
@@ -408,13 +409,21 @@
   var area=document.getElementById('painel');
   var pagEl=document.getElementById('pag');
   function vertical(){ return window.matchMedia('(orientation: portrait)').matches; }
-  // Cabe sem rolar? Mede todas as páginas com n cartões; a área tem de comportar a mais alta.
-  function cabe(n, lista){
-    for(var i=0;i<lista.length;i+=n){
-      grade.innerHTML=lista.slice(i,i+n).map(function(it){return it.h;}).join('');
-      if(grade.scrollHeight>area.clientHeight+1) return false;
+  // Cada página leva o máximo de cartões (até o teto da aba) que ainda cabem sem rolar.
+  // Nomes curtos = 8 cartões por página; nomes longos = menos, para nada ser cortado.
+  function cabeNaPagina(lista, a, b){
+    grade.innerHTML=lista.slice(a,b).map(function(it){return it.h;}).join('');
+    return grade.scrollHeight<=area.clientHeight+1;
+  }
+  function paginar(lista, teto){
+    if(!lista.length) return [[0,0]];
+    var out=[], i=0;
+    while(i<lista.length){
+      var k=Math.min(teto, lista.length-i);
+      while(k>1 && !cabeNaPagina(lista,i,i+k)) k--;
+      out.push([i,i+k]); i+=k;
     }
-    return true;
+    return out;
   }
   function render(){
     var cfg=ABAS[estado.aba];
@@ -426,13 +435,11 @@
     pagEl.classList.remove('oculto');
     grade.className='grade '+cfg.cols;
     grade.classList.remove('oculto');
-    var n = vertical() ? cfg.pv : cfg.pp;
-    if(lista.length) while(n>1 && !cabe(n,lista)) n--;
-    var total=Math.max(1, Math.ceil(lista.length/n));
+    var pags = paginar(lista, vertical() ? cfg.pv : cfg.pp);
+    var total=pags.length;
     if(estado.pag>total-1) estado.pag=total-1;
     if(estado.pag<0) estado.pag=0;
-    var ini=estado.pag*n;
-    var fatia=lista.slice(ini, ini+n);
+    var fatia=lista.slice(pags[estado.pag][0], pags[estado.pag][1]);
 
     grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
     vazio.classList.toggle('oculto', lista.length>0);
