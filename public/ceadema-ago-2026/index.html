@@ -104,7 +104,7 @@
     body{padding:12px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:10px}
     .topo{flex-wrap:wrap;gap:10px 12px}
     .voltar{min-height:44px;padding:0 14px;font-size:17px}
-    .acoes{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .acoes{order:3;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .baixar{min-height:44px;min-width:0;padding:0 10px;font-size:17px;white-space:normal;text-align:center}
     .titulo h1{font-size:26px;white-space:nowrap;line-height:1.1}
     .titulo p{font-size:15px;line-height:1.25;margin-top:1px}
@@ -135,6 +135,7 @@
   </div>
   <div class="acoes">
     <a class="baixar" href="/ceadema-ago-2026/resolucoes-ago-2026.pdf" download>Baixar PDF original</a>
+    <a class="baixar" href="/ceadema-ago-2026/resolucoes-oficial-secretaria-ago-2026.pdf" download>PDF oficial (Secretaria)</a>
     <button class="baixar" type="button" id="compartilhar">Compartilhar</button>
   </div>
 </header>
@@ -147,6 +148,7 @@
   <button class="aba" role="tab" id="aba-ord" aria-selected="false" aria-controls="painel" data-aba="ord">Ordenados</button>
   <button class="aba" role="tab" id="aba-aut" aria-selected="false" aria-controls="painel" data-aba="aut">Autorizados</button>
   <button class="aba" role="tab" id="aba-outros" aria-selected="false" aria-controls="painel" data-aba="outros">Outros</button>
+  <button class="aba" role="tab" id="aba-ev" aria-selected="false" aria-controls="painel" data-aba="ev">Eventos e decisões</button>
 </nav>
 
 <div class="busca" id="busca">
@@ -337,6 +339,36 @@
   var EXCL = ['Daniel Lopes Silva','Evane dos Santos Rafael','Antônio Jorge Monteiro Borges'];
   var DESL = ['Ivo Marinho Santana','Nivaldo Gonçalves Duarte'];
 
+  // E) Eventos e decisões: texto oficial do 4.pdf (Resoluções da 87ª AGO, assinado pelo 1º Secretário)
+  // cada item é um cartão: [seção, número, texto]
+  var EVDEC = [
+  ['EVENTOS','1','Foi lido e aprovado pedido do pastor Elias Lima Sousa para que a igreja em Chapadinha hospede a 89ª AGO em dois mil e vinte e oito.'],
+  ['EVENTOS','2','Foi aprovada a solicitação do pastor Josafá Serra Freitas para que a igreja em Olinda Nova hospede a terceira etapa de treinamento de ingresso em dois mil e vinte e oito.'],
+  ['EVENTOS','3','Foi apreciado e aprovado requerimento do pastor Tharcis Damasceno de Macedo para que o campo Calhau em São Luís hospede a primeira etapa de treinamento de obreiros de dois mil e vinte e oito.'],
+  ['EVENTOS','3','Igualmente foi apreciado e aprovado requerimento do pastor Eraildo Torres da Silva para que a igreja em Buriticupu hospede a 91ª AGO de dois mil e trinta.'],
+  ['EVENTOS','4','O plenário aprovou requerimento do pastor Elizaldo Abreu Araújo para que a igreja em Santo Antonio dos Lopes hospede a segunda AGE de dois mil e trinta.'],
+  ['EVENTOS','5','Foi aprovada a solicitação do pastor Nayron Lenon Crateus Santos para que a igreja em Passagem Franca hospede a segunda etapa de treinamento de ingresso em dois mil e vinte e oito.'],
+  ['HOMOLOGAÇÃO','1','O plenário apreciou e aprovou solicitação do pastor Melkes Oliveira Silva, coordenador do projeto Marcos, para que o pastor Francisco José de Sousa assuma o campo de Bacuri do Magú.'],
+  ['HOMOLOGAÇÃO','2','O plenário aprovou requerimento do pastor Kleber Antonio de Carvalho Batista, líder da igreja em Lagoa da Cruz, em consonância com o pastor Edvaldo da Cruz líder da igreja em Presidente Dutra, para que a congregação Vale da Benção do campo de Presidente Dutra passa a pertencer ao campo de Lagoa da Cruz.'],
+  ['HOMOLOGAÇÃO','3','Foi apreciado e com parecer favorável do Conselho Jurídico aprovado requerimento do pastor Francisco de Assis Gonçalves de Araújo, Secretário Executivo da SEMADEMA, solicitando a anuência desta convenção para que o pastor Paulo Klinton de Oliveira Lima, missionário autorizado sem remuneração, atue no contexto do projeto Além-Brasil Irlanda, auxiliando ao pastor Ítalo Dean Barros de Sousa, inclusive na composição da Convenção Nacional irlandesa – CIADIF-IE – Convenção das Assembleia de Deus e Igrejas Filiadas da Irlanda.'],
+  ['PEDIDO DE LICENÇA','1','Com parecer favorável do Conselho Consultivo, foi aprovado licença sem remuneração em favor dos pastores Jeová Ribeiro da Silva e Magno de Jesus Santos Serra.'],
+  ['PEDIDO DE LICENÇA','2','Com parecer favorável do Conselho Consultivo, foi aprovado requerimento do pastor Aclesio Pereira Silva, para licença remunerada e retorno por um ano com dois salários-mínimos vigente.'],
+  ['PEDIDO DE LICENÇA','3','Também com parecer favorável do Conselho Consultivo, foi concedida renovação da licença remunerada de um salário-mínimo vigente por um ano ao pastor Isaque Costa Soeiro.'],
+  ['PEDIDO DE LICENÇA','4','O plenário apreciou e aprovou requerimento do pastor Antonio da Silva Macedo Filho de licença não remunerada pelo período de um ano para tratamento de saúde. O referido obreiro indicou o pastor auxiliar Raimundo da Silva Filho para assumir o campo, havendo compromisso do pastor Fábio Henrique da Assembleia de Deus em Vitória do Mearim e do pastor Raimundo Filho da Assembleia de Deus em Santiago, de cada um repassar um salário mínimo ao pastor Antonio da Silva Macedo Filho até a sua aposentadoria pelo INSS.'],
+  ['RETORNO','1','O plenário aprovou solicitação de retorno às atividades ministeriais do pastor Uziel de Jesus Silva.'],
+  ['RETORNO','2','Parecer favorável do CED sobre o processo Administrativo Número 043/2025 para retornar às atividades ministeriais o pastor Manoel Costa de Oliveira.'],
+  ['RETORNO','3','Parecer favorável do CED sobre o Processo Administrativo Número 002/2025 para retornar às atividades ministeriais o pastor Eric Karlley Silva de Sousa.'],
+  ['DESMEMBRAMENTO','1','Com parecer favorável do Conselho Consultivo e vistoriado pela comissão de vistoria de campo, foi atendida solicitação do pastor Euvaldo Pereira de Sá, para desmembramento do campo de Timom e formação de dois novos campos, sendo o primeiro com sede no Bairro SUCESSÃO como será chamado o novo campo, tendo como pastor transferido de Timom para o campo Sucessão o pastor Josiel Ribeiro da Silva.'],
+  ['DESMEMBRAMENTO','2','O segundo com sede no Bairro CÍCERO FERRAZ como será chamado, sendo transferido de Timom para o novo campo CÍCERO FERRAZ, o pastor Joseano Ferreira Silva.'],
+  ['DESMEMBRAMENTO','3','Com parecer favorável do Conselho Consultivo e vistoriado pela comissão de vistoria de campo, o plenário aprovou solicitação do pastor José Roberto Bastos da Silva para desmembramento do campo de Barro Duro – Tutóia e formação de novo campo com sede no povoado COCAL, permanecendo como pastor do novo campo o pastor Abel Silva de Almeida.'],
+  ['DESMEMBRAMENTO','4','Foi apreciado e aprovado requerimento do pastor Edmilson Farias Lima em que ele solicita desmembramento do campo de Santa Helena, cujo rito estatutário já foi cumprido, para gerar novo campo de trabalho com sede no povoado SÃO JOAQUIM, a ser pastoreado pelo obreiro Salatiel Farias Lima.'],
+  ['DESMEMBRAMENTO','5','Igualmente o plenário apreciou e aprovou requerimento do pastor Raimundo Nonato Santos Sales para desmembramento do campo de São Bento que já tendo seguido o rito estatutário, terá como nova sede de campo o POVOADO IGUARAPIRANGA a receber como pastor o obreiro Elisvaldo Spindola Lopes.'],
+  ['DESMEMBRAMENTO','6','Ainda o plenário apreciou e aprovou requerimento do pastor Otoniel Almeida de Sousa solicitando desmembramento do campo de Turiaçu e geração de novo campo com sede no povoado MUTUOCA – TURIAÇU. Tendo seguido os ritos estatutários, ficou como pastor do novo campo o pastor Enildo José Teles.'],
+  ['JUBILAÇÃO','1','Foram apreciados e aprovados requerimento de jubilação dos pastores: Sérgio Fernando Campos Lima, João Veras de Sousa, João Arnoldo Gomes, Francisco Pinheiro Torres, Fernando Cardoso Carvalho e Lourenço Moreira Filho.'],
+  ['JUBILAÇÃO','2','O pastor Fernando Cardoso indicou o pastor Gilvanildo Mendes Aragão para assumir o campo em São Francisco do Maranhão; o pastor João Veras de Sousa indicou o pastor Regerlan Silva Amaral para assumir o campo de Centro dos Rodrigues -Vitorino Freire e o pastor Fernando Torres indicou o pastor Antonio Lima Freire para assumir o campo de Lagoa – Tasso Fragoso, Raimundo Nonato Pereira dos Santos de São Francisco do Maranhão para presidir a igreja em Nova Yorque. Estes pedidos postos em apreciação foram aprovados.'],
+  ['ÁREA MISSIONÁRIA','1','Foi apreciada e aprovada solicitação do pastor Francisco de Assis Gonçalves de Araújo, secretário executivo da SEMADEMA para que a área missionária Boa Sorte no município de Colinas, com vistas a se tornar Campo pastoral.']
+  ];
+
   /* ── UTILITÁRIOS ── */
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function norm(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
@@ -394,6 +426,20 @@
         out.push({t:'', h:'<div class="assinatura">Barra do Corda/MA, 18 de dezembro de 2026<br><b>Pr. Ivaldo Praseres Chaves</b> · Coordenador da Mesa de Apoio</div>'});
         return out;
       }
+    },
+    ev:{
+      pp:99, pv:99, cols:'c1',
+      itens:function(){
+        var out=[], atual='';
+        EVDEC.forEach(function(x){
+          var rot = x[0]!==atual ? '<div class="rotulo">'+esc(x[0])+'</div>' : '';
+          atual=x[0];
+          out.push({t:'', h:'<article class="card sem-borda" style="padding:8px 16px">'+rot+
+            '<div class="texto"><span class="num">'+esc(x[1])+'.</span>'+esc(x[2])+'</div></article>'});
+        });
+        out.push({t:'', h:'<div class="assinatura">São Luís – MA, 18 de dezembro de 2026.<br><b>Pr. Daniel Matos Chaves</b> · 1º Secretário da CEADEMA<br>Texto oficial da Secretaria: <a href="/ceadema-ago-2026/resolucoes-oficial-secretaria-ago-2026.pdf" style="color:#F3C969" download>PDF oficial (Secretaria)</a></div>'});
+        return out;
+      }
     }
   };
 
@@ -449,10 +495,10 @@
     vazio.classList.toggle('oculto', lista.length>0);
     grade.classList.toggle('oculto', lista.length===0);
 
-    if(estado.aba==='outros') contagem.textContent='';
+    if(estado.aba==='outros' || estado.aba==='ev') contagem.textContent='';
     else if(termo) contagem.textContent=lista.length+(lista.length===1?' encontrado':' encontrados');
     else contagem.textContent=lista.length+(lista.length===1?' item':' itens');
-    busca.classList.toggle('oculto', estado.aba==='outros');
+    busca.classList.toggle('oculto', estado.aba==='outros' || estado.aba==='ev');
 
     ant.disabled = estado.pag<=0;
     prox.disabled = estado.pag>=total-1;

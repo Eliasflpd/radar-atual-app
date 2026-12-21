@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Agenda CEADEMA 2027 · CEADEMA</title>
+<meta name="theme-color" content="#0A1729">
+<meta name="description" content="Agenda CEADEMA 2027: Agenda Estadual, Agenda Regional e Treinamentos de EBF e Discipulado. Busque por cidade ou evento.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CEADEMA · RADAR">
+<meta property="og:title" content="Agenda CEADEMA 2027">
+<meta property="og:description" content="Agenda Estadual, Regional e Treinamentos de EBF e Discipulado 2027 · CEADEMA. Busque por cidade ou evento.">
+<meta property="og:url" content="https://radar-atual.vercel.app/ceadema-agenda-2027/">
+<meta property="og:image" content="https://radar-atual.vercel.app/ceadema-agenda-2027/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agenda CEADEMA 2027">
+<meta name="twitter:description" content="Agenda Estadual, Regional e Treinamentos de EBF e Discipulado 2027 · CEADEMA.">
+<meta name="twitter:image" content="https://radar-atual.vercel.app/ceadema-agenda-2027/og.png">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:#0A1729;color:#F1F4F8;
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:20px;line-height:1.4;
+    display:flex;flex-direction:column;height:100vh;height:100dvh;
+    padding:14px 22px calc(10px + env(safe-area-inset-bottom,0px));gap:12px;
+  }
+  button,input,a{font:inherit;color:inherit}
+  /* Cabeçalho */
+  .topo{display:flex;align-items:center;gap:16px;flex-wrap:nowrap}
+  .voltar{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:10px;
+    border:1px solid rgba(160,185,215,.35);background:#11233B;color:#F1F4F8;text-decoration:none;font-size:19px;font-weight:600;white-space:nowrap
+  }
+  .titulo{flex:1;min-width:0}
+  .titulo h1{font-size:34px;line-height:1.15;font-weight:800;color:#F3C969;letter-spacing:.2px}
+  .titulo p{font-size:19px;color:#D5DFEC;margin-top:2px}
+  .baixar{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;
+    background:#F3C969;color:#0A1729;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap;border:none;cursor:pointer
+  }
+  .acoes{display:flex;gap:12px;flex:none}
+  /* Abas */
+  .abas{display:flex;gap:8px;flex-wrap:nowrap}
+  .aba{
+    flex:1 1 0;min-width:0;min-height:52px;padding:0 10px;border-radius:12px;cursor:pointer;
+    background:#11233B;border:2px solid rgba(160,185,215,.25);color:#E6EDF6;font-size:19px;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .aba[aria-selected="true"]{background:#F3C969;border-color:#F3C969;color:#0A1729}
+  .aba:focus-visible,.btn:focus-visible,.baixar:focus-visible,.busca input:focus-visible{outline:3px solid #6FA8DC;outline-offset:2px}
+  /* Busca */
+  .busca{display:flex;align-items:center;gap:14px}
+  .busca label{font-size:19px;font-weight:700;color:#F3C969;white-space:nowrap}
+  .busca input{
+    flex:1;min-width:0;min-height:56px;padding:0 18px;border-radius:12px;
+    background:#FFFFFF;color:#0A1729;border:2px solid #F3C969;font-size:22px
+  }
+  .busca input::placeholder{color:#4A5A70}
+  .contagem{font-size:19px;color:#D5DFEC;white-space:nowrap;min-width:150px;text-align:right}
+  /* Área de conteúdo (fixa, sem rolagem) */
+  .area{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .grade{flex:1;min-height:0;display:grid;gap:10px;align-content:start}
+  .grade.estica{align-content:stretch}
+  .c1{grid-template-columns:1fr}
+  .c2{grid-template-columns:1fr 1fr}
+  .card{
+    background:#11233B;border:1px solid rgba(160,185,215,.22);border-left:6px solid #F3C969;border-radius:12px;
+    padding:10px 16px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;min-width:0
+  }
+  .card.proximo{background:#16305A;border-color:#F3C969;box-shadow:0 0 0 2px #F3C969 inset}
+  .dt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .dia{font-size:24px;line-height:1.1;font-weight:800;color:#F3C969}
+  .mes{font-size:15px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#D5DFEC}
+  .info{min-width:0}
+  .nome{font-size:21px;font-weight:800;color:#FFFFFF;line-height:1.25}
+  .sub{font-size:17px;color:#D5DFEC;line-height:1.3;margin-top:2px}
+  .local{font-size:18px;color:#E6EDF6;line-height:1.3;margin-top:2px}
+  .local b{color:#FFFFFF;font-weight:700}
+  .badge{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:#F3C969;color:#0A1729;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .vazio{font-size:22px;color:#F3C969;padding:30px 0;text-align:center}
+  .oculto{display:none !important}
+  /* Paginação */
+  .pag{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:10px;border-top:1px solid rgba(160,185,215,.2)}
+  .btn{
+    min-height:56px;min-width:190px;padding:0 22px;border-radius:12px;cursor:pointer;
+    background:#F3C969;color:#0A1729;border:none;font-size:21px;font-weight:800
+  }
+  .btn:disabled{background:#2A3B55;color:#8FA3BD;cursor:default}
+  .pos{font-size:21px;font-weight:700;color:#FFFFFF;text-align:center}
+  .rodape-pag{flex:none}
+  /* Tablet em pé (portrait): cabeçalho compacto, abas em grade, botões inteiros */
+  @media (orientation:portrait){
+    body{padding:12px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:10px}
+    .topo{flex-wrap:wrap;gap:10px 12px}
+    .voltar{min-height:44px;padding:0 14px;font-size:17px}
+    .acoes{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .baixar{min-height:44px;min-width:0;padding:0 10px;font-size:17px;white-space:normal;text-align:center}
+    .titulo h1{font-size:26px;white-space:nowrap;line-height:1.1}
+    .titulo p{font-size:15px;line-height:1.25;margin-top:1px}
+    .abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .aba{min-height:52px;padding:4px 6px;font-size:18px;line-height:1.15;white-space:normal;overflow:visible}
+    .busca{gap:10px}
+    .busca label{font-size:17px}
+    .busca input{min-height:46px;font-size:19px;padding:0 14px}
+    .contagem{font-size:17px;min-width:0}
+    .card{padding:8px 12px;grid-template-columns:118px minmax(0,1fr);gap:10px}
+    .dia{font-size:21px}
+    .nome{font-size:20px;line-height:1.2}
+    .sub{font-size:16px}
+    .local{font-size:17px}
+    .pag{gap:10px;padding-top:6px}
+    .grade{gap:8px}
+    .btn{flex:1 1 0;min-width:0;min-height:56px;padding:0 10px;font-size:20px}
+    .pos{font-size:19px}
+  }
+  /* Paisagem larga (1280x800 e similares): duas colunas */
+  @media (orientation:landscape) and (min-width:900px){
+    .grade{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <a class="voltar" href="/">&larr; RADAR</a>
+  <div class="titulo">
+    <h1>Agenda CEADEMA 2027</h1>
+    <p>Convenção Estadual das Igrejas Evangélicas AD no Maranhão</p>
+  </div>
+  <div class="acoes">
+    <a class="baixar" id="baixar" href="/ceadema-agenda-2027/agenda-estadual-2027.pdf" download="agenda-estadual-2027.pdf">Baixar PDF</a>
+    <button class="baixar" type="button" id="compartilhar">Compartilhar</button>
+  </div>
+</header>
+
+<nav class="abas" role="tablist" aria-label="Agendas 2027">
+  <button class="aba" role="tab" id="aba-est" aria-selected="true" aria-controls="painel" data-aba="est">Estadual</button>
+  <button class="aba" role="tab" id="aba-reg" aria-selected="false" aria-controls="painel" data-aba="reg">Regional</button>
+  <button class="aba" role="tab" id="aba-trein" aria-selected="false" aria-controls="painel" data-aba="trein">Treinamentos EBF</button>
+</nav>
+
+<div class="busca" id="busca">
+  <label for="q">Buscar:</label>
+  <input id="q" type="search" autocomplete="off" placeholder="Digite a cidade ou o evento (ex.: Tuntum, Cruzada)">
+  <div class="contagem" id="contagem"></div>
+</div>
+
+<main class="area" id="painel" role="tabpanel" aria-labelledby="aba-est">
+  <div class="grade c1" id="grade"></div>
+  <div class="vazio oculto" id="vazio">Nenhum resultado para essa busca.</div>
+</main>
+
+<footer class="pag rodape-pag" id="pag">
+  <button class="btn" id="ant" type="button">&larr; Anterior</button>
+  <div class="pos" id="pos"></div>
+  <button class="btn" id="prox" type="button">Próxima &rarr;</button>
+</footer>
+
+<script>
+(function(){
+  /* ── DADOS: transcrição fiel dos PDFs da CEADEMA (Agenda Estadual 2027, Agenda Regional 2027) ──
+     cada linha: [início, fim, data como no PDF, evento, órgão/comissão, local] */
+  var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  var ESTADUAL=[
+  ['2027-01-13','2027-01-17','13 a 17','Formação de Formadores','SEDAC','Caxias ( Base Makários)'],
+  ['2027-01-21','2027-01-23','21 a 23','8º CEEDC – Congresso Estadual de Escola Dominical da CEADEMA','SEC','AD Bacabal'],
+  ['2027-02-11','2027-02-14','11 a 14','1ª Etapa do Treinamento de Ingresso','C. DE INGRESSO','AD Bom Jardim'],
+  ['2027-03-01','2027-08-28','01/03 a 28/08','5º Concurso Bíblico Estadual “Gosto de Ler a Bíblia” – Início das Inscrições','SEC','Todas ADs do Ma'],
+  ['2027-03-19','2027-03-21','19 a 21','LIDERAR NORDESTE','UMAD','AD Tirirical / São Luís - MA'],
+  ['2027-03-26','2027-03-28','26 a 28','18º Encontro da UFPMA','UFPMA','A definir'],
+  ['2027-03-31','2027-04-02','31/03 a 02/04','1ª AGE','CEADEMA','AD Santa Luzia (Pr Elidonio Carvalho)'],
+  ['2027-04-02','2027-04-03','02 e 03','Encontro de Promotores de Missões','SEMADEMA','AD Santa Luzia (Pr Elidonio Carvalho)'],
+  ['2027-04-08','2027-04-11','08 a 11','2ª Etapa do Treinamento de Ingresso','C. DE INGRESSO','AD Alto Alegre do MA'],
+  ['2027-04-09','2027-04-11','09 a 11','Mentoriar KIDS','SEDAC','AD Lago da Pedra'],
+  ['2027-04-16','2027-04-17','16 e 17','Seminário “ O Bom Samaritano”','SECPAD','AD Cantanhede'],
+  ['2027-04-19','2027-04-23','19 a 23','48ª AGO','CGADB','Belém - PA'],
+  ['2027-05-01','2027-05-31','01 a 31','Mês da Família – Mob. Pró-Família','SEC','Todas as ADs do MA'],
+  ['2027-05-01','2027-05-02','01 e 02','Imersão Missionária','SEMADEMA','A definir'],
+  ['2027-06-03','2027-06-06','03 a 06','3ª Etapa do Treinamento de Ingresso','C. DE INGRESSO','AD Gov Eugenio Barros'],
+  ['2027-06-10','2027-06-12','10 a 12','Fórum de Missões do Nordeste','UMADENE','Fortaleza - CE'],
+  ['2027-06-16','2027-06-16','16','2ª Edição Seminário “ O Bom Samaritano”','SECPAD','AD São Mateus'],
+  ['2027-06-23','2027-06-25','23 a 25','2ª AGE','CEADEMA','AD Viana'],
+  ['2027-07-01','2027-07-31','01 a 31','Escola Bíblica de Férias','SEDAC','Todas as ADs do MA'],
+  ['2027-07-04','2027-07-04','04','Mobilização Missionária','SEMADEMA','Todas as ADs no MA'],
+  ['2027-07-09','2027-07-10','09 e 10','ELFAD 2027 – Enc. de Líderes de Família da AD','FAMÍLIA','A definir'],
+  ['2027-07-23','2027-07-25','23 a 25','43º Cong. Est. de Missionárias e Dirig. de C. Oração','UNEOMAD','AD Santa Inês'],
+  ['2027-07-29','2027-07-31','29 a 31','COMADEMA','UNILIDER','AD Cohatrac / São Luís (Castelinho)'],
+  ['2027-08-05','2027-08-07','05 a 07','41ª AGO e EBO','UMADENE','Natal - RN'],
+  ['2027-08-06','2027-08-22','06 a 22','Projeto SEMEAR','SEMEAR','AD Barão do Grajaú'],
+  ['2027-08-11','2027-09-10','11/08 a 10/09','31 Dias de Oração Pelo Nordeste','SEMADEMA/SEDAC','Todas as ADs do MA'],
+  ['2027-08-14','2027-08-14','14','Dia do Jovem Assembleiano','UNILIDER','Todas as ADs do MA'],
+  ['2027-08-20','2027-08-21','20 e 21','Seminário “ O Bom Samaritano”','SECPAD','AD Sobradinho/ Barreirinhas'],
+  ['2027-08-20','2027-08-22','20 a 22','Conferência de Discipulado e Mentoria Infantojuvenil','SEDAC','AD Colinas'],
+  ['2027-08-28','2027-08-28','28','Final do 5º Conc. Bíblico Estadual “Gosto de Ler a Bíblia”','SEC','AD Viana'],
+  ['2027-09-11','2027-09-11','11','Nordeste para Cristo / Nordeste para Cristo Kids - Impacto','SEMADEMA/ SEDAC','Todas as ADs do MA'],
+  ['2027-09-22','2027-09-24','22 a 24','33ª Escola Bíblica de Obreiros - EBO','CEADEMA','AD Maracaçumé'],
+  ['2027-10-01','2027-10-15','01 a 15','Semana de Oração, Mobilização e Evangelização Infantojuvenil','SEDAC','Todas as ADs do MA'],
+  ['2027-10-09','2027-10-10','09 e 10','UFPMA em Missão','UFPMA','A definir'],
+  ['2027-10-29','2027-10-31','29 a 31','CONEMAD 2027','SEMADEMA','AD São Mateus'],
+  ['2027-12-04','2027-12-04','04','Feira Bíblica Infantojuvenil','SEDAC','Todas as ADs do MA'],
+  ['2027-12-13','2027-12-17','13 a 17','88ª Assembleia Geral Ordinária - AGO','CEADEMA','AD Coroatá'],
+  ['2028-01-21','2028-01-22','21 e 22','5º SISLED – Simpósio Estadual de Superintendes e Líderes da EBD da CEADEMA','SEC','AD Presidente Dutra']
+  ];
+
+  var REGIONAL=[
+  ['2027-03-19','2027-03-21','19 a 21','Cruzada Evangelística CEADEMA – Projeto Troade','SEC. DE EVANGELISMO E DISCIPULADO','AD Nazaré do Bruno/Caxias'],
+  ['2027-04-09','2027-04-10','09 a 10','1º TILL','UNILIDER','AD Trizidela - Codó'],
+  ['2027-04-16','2027-04-18','16 a 18','Cruzada Evangelística CEADEMA – Projeto ELizeu','SEC. DE EVANGELISMO E DISCIPULADO','AD Boa Sorte/Colinas'],
+  ['2027-05-14','2027-05-16','14 a 16','Cruzada Evangelística CEADEMA – Projeto Marcos','SEC. DE EVANGELISMO E DISCIPULADO','AD Milagres do MA'],
+  ['2027-06-18','2027-06-20','18 a 20','Cruzada Evangelística CEADEMA – Projeto José Arcanjo','SEC. DE EVANGELISMO E DISCIPULADO','AD Tirirical – Bom Jardim'],
+  ['2027-07-16','2027-07-18','16 a 18','Cruzada Evangelística CEADEMA – Projeto Apolo','SEC. DE EVANGELISMO E DISCIPULADO','AD Cajueiro /Urbano Santos'],
+  ['2027-08-07','2027-08-07','07','4ª CREDC – Conferência Regional de Escola Dominical da CEADEMA – Polo Centro Leste Maranhenses, na região dos Cocais Maranhense, com participação dos projetos: ESTEVAM ANGELO e JETRO','SEC','AD Codó'],
+  ['2027-08-20','2027-08-22','20 a 22','Cruzada Evangelística CEADEMA – Projeto João Jonas','SEC. DE EVANGELISMO E DISCIPULADO','AD Barão de Grajáu'],
+  ['2027-09-17','2027-09-19','17 a 19','Cruzada Evangelística CEADEMA – Projeto Silas','SEC. DE EVANGELISMO E DISCIPULADO','AD Lagoa da Cruz/ Gonçalves Dias'],
+  ['2027-10-15','2027-10-17','15 a 17','Cruzada Evangelística CEADEMA – Projeto Calebe','SEC. DE EVANGELISMO E DISCIPULADO','AD Jussaral dos Saraivas/Vitorino Freire'],
+  ['2027-10-22','2027-10-23','22 e 23','2º TILL','UNILIDER','AD Alto Alegre do Pindaré'],
+  ['2027-11-19','2027-11-21','19 a 21','Cruzada Evangelística CEADEMA – Projeto José Arcanjo','SEC. DE EVANGELISMO E DISCIPULADO','AD Novo Caru / Bom Jardim'],
+  ['2027-12-03','2027-12-05','03 a 05','Cruzada Evangelística CEADEMA – Projeto Alcebíades de Vasconcelos','SEC. DE EVANGELISMO E DISCIPULADO','AD Loreto'],
+  ['2027-12-18','2027-12-18','18','Cantata de Natal','SEDAC','Sede dos Polos']
+  ];
+
+  var TREIN=[
+  ['2027-05-01','2027-05-01','01/05/2027','Tito','Treinamento de EBF e Discipulado','AD Santa Inês'],
+  ['2027-05-01','2027-05-01','01/05/2027','Atos','Treinamento de EBF e Discipulado','AD Icatu'],
+  ['2027-05-01','2027-05-01','01/05/2027','João Jonas','Treinamento de EBF e Discipulado','AD Passagem Franca'],
+  ['2027-05-01','2027-05-01','01/05/2027','Filemom','Treinamento de EBF e Discipulado','AD Pinheiro'],
+  ['2027-05-01','2027-05-01','01/05/2027','Encopaelo','Treinamento de EBF e Discipulado','AD Mirinzal'],
+  ['2027-05-12','2027-05-13','12 e 13/05/2027','Indígena','Treinamento de EBF e Discipulado','Santa Inês – Casa da Missionária Iranir'],
+  ['2027-05-15','2027-05-15','15/05/2027','Gaio','Treinamento de EBF e Discipulado','A definir'],
+  ['2027-05-15','2027-05-15','15/05/2027','Alcebíades de Vasconcelos','Treinamento de EBF e Discipulado','AD Loreto'],
+  ['2027-05-19','2027-05-19','19/05/2027','Calebe','Treinamento de EBF e Discipulado','AD Vitorino Freire'],
+  ['2027-05-22','2027-05-22','22/05/2027','José Arcanjo','Treinamento de EBF e Discipulado','AD Bom Jardim'],
+  ['2027-05-22','2027-05-22','22/05/2027','Barnabé','Treinamento de EBF e Discipulado','AD Pedreiras'],
+  ['2027-05-22','2027-05-22','22/05/2027','Josué','Treinamento de EBF e Discipulado','AD Parnarama'],
+  ['2027-05-23','2027-05-23','23/05/2027','Daniel','Treinamento de EBF e Discipulado','AD Carutapera'],
+  ['2027-05-27','2027-05-27','27/05/2027','Apolo','Treinamento de EBF e Discipulado','AD Chapadinha'],
+  ['2027-05-27','2027-05-27','27/05/2027','Estevam','Treinamento de EBF e Discipulado','AD de Coroatá'],
+  ['2027-05-29','2027-05-29','29/05/2027','Troade','Treinamento de EBF e Discipulado','AD Caxias'],
+  ['2027-05-29','2027-05-29','29/05/2027','Estevam Ângelo','Treinamento de EBF e Discipulado','AD Codó'],
+  ['2027-05-29','2027-05-29','29/05/2027','Jetro','Treinamento de EBF e Discipulado','AD Gonçalves Dias'],
+  ['2027-05-29','2027-05-29','29/05/2027','Filipe','Treinamento de EBF e Discipulado','AD Barra do Corda'],
+  ['2027-06-05','2027-06-05','05/06/2027','Manoel Braga','Treinamento de EBF e Discipulado','AD Santa Luzia'],
+  ['2027-06-05','2027-06-05','05/06/2027','Silas','Treinamento de EBF e Discipulado','AD em Tuntum'],
+  ['2027-06-05','2027-06-05','05/06/2027','Paulo','Treinamento de EBF e Discipulado','AD Bacabal'],
+  ['2027-06-19','2027-06-19','19/06/2027','Gideão','Treinamento de EBF e Discipulado','Itapecuru-Mirim']
+  ];
+
+  /* ── ESTADO E ITENS ── */
+  function pad(n){return (n<10?'0':'')+n;}
+  var HOJE=(function(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());})();
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function norm(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+
+  // monta os itens de uma aba e marca o primeiro evento que ainda não terminou (o "próximo")
+  function montar(linhas){
+    var achou=false;
+    return linhas.map(function(r){
+      var it={ini:r[0], fim:r[1], dia:r[2], ev:r[3], org:r[4], local:r[5],
+              mes:MESOS(r[0]), prox:false};
+      it.t=norm([it.dia,it.mes,it.ev,it.org,it.local].join(' '));
+      if(!achou && it.fim>=HOJE){ it.prox=true; achou=true; }
+      it.h='<article class="card'+(it.prox?' proximo':'')+'">'+
+        '<div class="dt"><div class="dia">'+esc(it.dia)+'</div><div class="mes">'+esc(it.mes)+'</div></div>'+
+        '<div class="info">'+(it.prox?'<span class="badge">Próximo evento</span>':'')+
+        '<div class="nome">'+esc(it.ev)+'</div>'+
+        '<div class="sub">'+esc(it.org)+'</div>'+
+        '<div class="local">Local: <b>'+esc(it.local)+'</b></div></div></article>';
+      return it;
+    });
+  }
+  function MESOS(iso){ return MESES[+iso.slice(5,7)-1]+' '+iso.slice(0,4); }
+
+  var ABAS={
+    est:{lista:montar(ESTADUAL), pdf:'agenda-estadual-2027.pdf', rotulo:'Estadual'},
+    reg:{lista:montar(REGIONAL), pdf:'agenda-regional-2027.pdf', rotulo:'Regional'},
+    trein:{lista:montar(TREIN), pdf:'agenda-regional-2027.pdf', rotulo:'Treinamentos EBF'}
+  };
+
+  var estado={aba:'est', pag:0, q:'', irProx:true};
+
+  var grade=document.getElementById('grade'), vazio=document.getElementById('vazio');
+  var ant=document.getElementById('ant'), prox=document.getElementById('prox');
+  var pos=document.getElementById('pos'), contagem=document.getElementById('contagem');
+  var q=document.getElementById('q'), pagEl=document.getElementById('pag');
+  var area=document.getElementById('painel');
+  var baixar=document.getElementById('baixar');
+
+  /* Paginação: mede os cartões de verdade e põe em cada página o máximo que cabe sem rolar.
+     Nada é cortado; o que sobra é distribuído (classe 'estica'). */
+  var LIMITE_POR_PAGINA=60;
+  function cabeNaPagina(lista,a,b){
+    grade.innerHTML=lista.slice(a,b).map(function(it){return it.h;}).join('');
+    return grade.scrollHeight<=area.clientHeight+1;
+  }
+  function paginar(lista){
+    if(!lista.length) return [[0,0]];
+    grade.classList.remove('estica');
+    var out=[], i=0;
+    while(i<lista.length){
+      var k=1;
+      while(i+k<lista.length && k<LIMITE_POR_PAGINA && cabeNaPagina(lista,i,i+k+1)) k++;
+      out.push([i,i+k]); i+=k;
+    }
+    return out;
+  }
+
+  function render(){
+    var cfg=ABAS[estado.aba];
+    var termo=norm(estado.q.trim());
+    var lista = termo ? cfg.lista.filter(function(it){return it.t.indexOf(termo)!==-1;}) : cfg.lista;
+    grade.className='grade '+(window.matchMedia('(orientation: landscape) and (min-width: 900px)').matches?'c2':'c1');
+    var pags=paginar(lista);
+    var total=pags.length;
+    if(estado.irProx){
+      // abre na página do próximo evento (só sem busca)
+      var idx=-1;
+      for(var j=0;j<lista.length;j++){ if(lista[j].prox){ idx=j; break; } }
+      if(!termo && idx>=0){
+        for(var p=0;p<pags.length;p++){ if(idx>=pags[p][0] && idx<pags[p][1]){ estado.pag=p; break; } }
+      }
+      estado.irProx=false;
+    }
+    if(estado.pag>total-1) estado.pag=total-1;
+    if(estado.pag<0) estado.pag=0;
+    var fatia=lista.slice(pags[estado.pag][0], pags[estado.pag][1]);
+
+    grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
+    grade.classList.add('estica');
+    vazio.classList.toggle('oculto', lista.length>0);
+    grade.classList.toggle('oculto', lista.length===0);
+
+    if(termo) contagem.textContent=lista.length+(lista.length===1?' encontrado':' encontrados');
+    else contagem.textContent=lista.length+(lista.length===1?' evento':' eventos');
+
+    ant.disabled = estado.pag<=0;
+    prox.disabled = estado.pag>=total-1;
+    pos.innerHTML = total>1 ? 'Página '+(estado.pag+1)+' de '+total : '&nbsp;';
+    pagEl.classList.toggle('oculto', total<=1);
+    baixar.setAttribute('href','/ceadema-agenda-2027/'+cfg.pdf);
+    baixar.setAttribute('download', cfg.pdf);
+    area.scrollTop=0;
+  }
+
+  function trocarAba(a){
+    estado.aba=a; estado.pag=0; estado.irProx=true;
+    document.querySelectorAll('.aba').forEach(function(b){
+      var on=b.getAttribute('data-aba')===a;
+      b.setAttribute('aria-selected', on?'true':'false');
+      if(on) area.setAttribute('aria-labelledby', b.id);
+    });
+    render();
+  }
+
+  document.querySelectorAll('.aba').forEach(function(b){
+    b.addEventListener('click', function(){ trocarAba(b.getAttribute('data-aba')); });
+  });
+  ant.addEventListener('click', function(){ estado.pag--; render(); });
+  prox.addEventListener('click', function(){ estado.pag++; render(); });
+  q.addEventListener('input', function(){ estado.q=q.value; estado.pag=0; render(); });
+  window.addEventListener('resize', render);
+  render();
+})();
+</script>
+<script>
+(function(){
+  var TITULO='Agenda CEADEMA 2027';
+  var TEXTO='Agenda CEADEMA 2027: Estadual, Regional e Treinamentos de EBF e Discipulado. Veja as datas e os locais:';
+  var URL_PAGINA='https://radar-atual.vercel.app/ceadema-agenda-2027/';
+  document.getElementById('compartilhar').addEventListener('click', function(){
+    if(navigator.share){
+      navigator.share({title:TITULO, text:TEXTO, url:URL_PAGINA}).catch(function(){});
+    } else {
+      window.open('https://wa.me/?text='+encodeURIComponent(TEXTO+' '+URL_PAGINA), '_blank', 'noopener');
+    }
+  });
+})();
+</script>
+<script src="/_visita.js?v=1" defer></script>
+</body>
+</html>
