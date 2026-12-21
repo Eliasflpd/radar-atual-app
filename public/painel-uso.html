@@ -215,7 +215,7 @@ function carregar(token,daPorta){
       }
       localStorage.setItem('radar_adm',token);
       document.getElementById('porta').style.display='none';
-      D=d; desenhar();
+      D=d; desenhar(); carregarVisitas(token);
     })
     .catch(function(){
       if(daPorta) document.getElementById('porta-erro').textContent='Sem conexão com o servidor.';
@@ -301,6 +301,9 @@ function desenhar(){
      + 'um nome da lista (visitante, aparelho novo ou quem ainda não colocou o WhatsApp). '
      + 'Esse tempo entra nos totais gerais, mas não consigo dizer de quem é.</div>';
   }
+
+  /* ── 3b. VISITAS POR DIA (anônimo, por aparelho) — preenchido por carregarVisitas() ── */
+  h+='<div id="visitas-bloco"></div>';
 
   /* ── 4. GRADE ── */
   h+='<div class="grade">';
@@ -477,6 +480,79 @@ function copiar(){
   function manual(){ ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0,999999);
     try{ document.execCommand('copy'); ok(); }catch(e){ b.textContent='Selecione e copie'; }
     ta.setAttribute('readonly','readonly'); }
+}
+
+/* ══ VISITAS POR DIA ══
+   Conta APARELHOS por dia (anônimo: um id por celular, sem nome e sem telefone).
+   Um mesmo aparelho que abre 3 páginas no dia conta 1 no total do dia. */
+function carregarVisitas(token){
+  fetch('/api/dados?fn=visitas&token='+encodeURIComponent(token))
+    .then(function(r){ return r.json(); })
+    .then(desenharVisitas)
+    .catch(function(){
+      var b=document.getElementById('visitas-bloco');
+      if(b) b.innerHTML='<div class="card cheia"><h2 class="titulo">Visitas por dia</h2>'
+        +'<div class="vazio">Sem conexão para ler as visitas agora.</div></div>';
+    });
+}
+
+function dataCurta(s){ var p=String(s||'').split('-');
+  return p.length===3 ? p[2]+'/'+p[1] : '—'; }
+
+function desenharVisitas(v){
+  var box=document.getElementById('visitas-bloco'); if(!box) return;
+  if(!v || !v.ok){
+    box.innerHTML='<div class="card cheia"><h2 class="titulo">Visitas por dia</h2><div class="vazio">'
+      + ((v && v.err==='token') ? 'Senha não confere.' : 'Não consegui ler as visitas agora.')+'</div></div>';
+    return;
+  }
+  // 14 dias seguidos, de hoje para trás (dias sem visita entram com 0)
+  var mapa={}; (v.dias||[]).forEach(function(d){ mapa[d.dia]=d; });
+  var base=new Date(String(v.hoje)+'T12:00:00'), linhas=[];
+  for(var i=0;i<14;i++){
+    var d=new Date(base.getTime()-i*86400000);
+    var s=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    linhas.push({dia:s, aparelhos:(mapa[s]&&mapa[s].aparelhos)||0, paginas:(mapa[s]&&mapa[s].paginas)||0});
+  }
+  var topo=Math.max.apply(null, linhas.map(function(x){return x.aparelhos;}).concat([1]));
+  var h='<div class="card cheia"><h2 class="titulo">Visitas por dia</h2>'
+    + '<p class="legenda">Quantos <b>aparelhos diferentes</b> entraram em cada dia (horário de Brasília). '
+    + 'É anônimo: conta o celular, não diz quem é. Quem abre um link sem cadastro também entra.</p>'
+    + '<div class="numeros">'
+    +   '<div class="num"><b>'+(v.total_hoje||0)+'</b><span>aparelhos hoje</span></div>'
+    +   '<div class="num t"><b>'+(v.total_14_dias||0)+'</b><span>aparelhos nos últimos 14 dias</span></div>'
+    + '</div>';
+
+  h+='<div class="grade" style="margin-top:14px">';
+  // coluna 1: dia a dia
+  h+='<div class="card"><h2 class="titulo">Dia a dia (14 dias)</h2>'
+   + '<p class="legenda">Aparelhos que entraram em cada dia.</p>';
+  linhas.forEach(function(x,i){
+    h+='<div class="barra"><div class="barra-topo"><span class="nome">'
+     + (i===0 ? 'Hoje' : dataCurta(x.dia))+'</span><span class="val">'
+     + x.aparelhos+(x.aparelhos===1?' aparelho':' aparelhos')+'</span></div>'
+     + '<div class="trilho"><div class="preenche'+(i===0?' ouro':'')+'" style="width:'
+     + (x.aparelhos? Math.max(2,pct(x.aparelhos,topo)) : 0)+'%"></div></div></div>';
+  });
+  h+='</div>';
+
+  // coluna 2: páginas de hoje
+  var pags=v.paginas_hoje||[];
+  h+='<div class="card"><h2 class="titulo">Páginas mais abertas hoje</h2>'
+   + '<p class="legenda">Quantos aparelhos diferentes abriram cada página hoje.</p>';
+  if(pags.length){
+    var tp=Math.max(pags[0].aparelhos,1);
+    pags.forEach(function(p){
+      h+='<div class="barra"><div class="barra-topo"><span class="nome" title="'+esc(p.pagina)+'">'
+       + esc(p.pagina)+'</span><span class="val">'+p.aparelhos+(p.aparelhos===1?' aparelho':' aparelhos')
+       + '</span></div><div class="trilho"><div class="preenche" style="width:'
+       + Math.max(2,pct(p.aparelhos,tp))+'%"></div></div></div>';
+    });
+  } else {
+    h+='<div class="vazio">Ainda ninguém abriu página hoje.</div>';
+  }
+  h+='</div></div></div>';
+  box.innerHTML=h;
 }
 
 /* ── entrada ── */

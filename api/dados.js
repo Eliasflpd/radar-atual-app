@@ -608,6 +608,10 @@ const HANDLERS = {
   // usam as funções dele DIRETO, sem rede. Ver api/_lib/chave.js.
   chave:        require('./_lib/chave.js'),
   painel:       painel,
+  // CONTADOR DE VISITAS POR DIA (anônimo, por aparelho). visita = público (o app registra);
+  // visitas = painel do pastor, com RADAR_ADMIN_TOKEN. Ver api/_lib/visita.js.
+  visita:       require('./_lib/visita.js').registrar,
+  visitas:      require('./_lib/visita.js').painel,
   uso:          uso,
   pregado:      pregado,
   musicas:      musicas,
