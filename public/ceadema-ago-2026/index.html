@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Transferências AGO 2026 · CEADEMA</title>
 <meta name="theme-color" content="#0A1729">
+<meta name="description" content="Resoluções da 87ª AGO · Barra do Corda/2026: transferências, jubilações, ordenados e autorizados. Busque seu nome.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CEADEMA · RADAR">
+<meta property="og:title" content="Transferências AGO 2026 — CEADEMA">
+<meta property="og:description" content="Resoluções da 87ª AGO – Barra do Corda/2026: transferências, jubilações, ordenados e autorizados. Busque seu nome:">
+<meta property="og:url" content="https://radar-atual.vercel.app/ceadema-ago-2026/">
+<meta property="og:image" content="https://radar-atual.vercel.app/ceadema-ago-2026/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Transferências AGO 2026 — CEADEMA">
+<meta name="twitter:description" content="Resoluções da 87ª AGO – Barra do Corda/2026: transferências, jubilações, ordenados e autorizados. Busque seu nome:">
+<meta name="twitter:image" content="https://radar-atual.vercel.app/ceadema-ago-2026/og.png">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
@@ -28,8 +41,9 @@
   .titulo p{font-size:19px;color:#D5DFEC;margin-top:2px}
   .baixar{
     display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;
-    background:#F3C969;color:#0A1729;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap
+    background:#F3C969;color:#0A1729;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap;border:none;cursor:pointer
   }
+  .acoes{display:flex;gap:12px;flex:none}
   /* Abas */
   .abas{display:flex;gap:8px;flex-wrap:nowrap}
   .aba{
@@ -87,8 +101,10 @@
   /* Vertical (tablet em pé): cabeçalho compacto, abas em grade legível, sem reticências */
   @media (orientation:portrait){
     body{padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px) + 72px);gap:10px}
-    .topo{gap:12px}
-    .voltar,.baixar{min-height:44px;padding:0 14px;font-size:17px}
+    .topo{flex-wrap:wrap;gap:10px 12px}
+    .voltar{min-height:44px;padding:0 14px;font-size:17px}
+    .acoes{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .baixar{min-height:44px;min-width:0;padding:0 10px;font-size:17px;white-space:normal;text-align:center}
     .titulo h1{font-size:26px;white-space:nowrap;line-height:1.1}
     .titulo p{font-size:15px;line-height:1.25;margin-top:1px}
     .abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -115,7 +131,10 @@
     <h1>Transferências AGO 2026</h1>
     <p>Resoluções da 87ª AGO · Barra do Corda/2026 · CEADEMA</p>
   </div>
-  <a class="baixar" href="/ceadema-ago-2026/resolucoes-ago-2026.pdf" download>Baixar PDF original</a>
+  <div class="acoes">
+    <a class="baixar" href="/ceadema-ago-2026/resolucoes-ago-2026.pdf" download>Baixar PDF original</a>
+    <button class="baixar" type="button" id="compartilhar">Compartilhar</button>
+  </div>
 </header>
 
 <nav class="abas" role="tablist" aria-label="Seções das resoluções">
@@ -451,6 +470,20 @@
 
   window.addEventListener('resize', render);
   render();
+})();
+</script>
+<script>
+(function(){
+  var TITULO='Transferências AGO 2026 — CEADEMA';
+  var TEXTO='Resoluções da 87ª AGO – Barra do Corda/2026: transferências, jubilações, ordenados e autorizados. Busque seu nome:';
+  var URL_PAGINA='https://radar-atual.vercel.app/ceadema-ago-2026/';
+  document.getElementById('compartilhar').addEventListener('click', function(){
+    if(navigator.share){
+      navigator.share({title:TITULO, text:TEXTO, url:URL_PAGINA}).catch(function(){});
+    } else {
+      window.open('https://wa.me/?text='+encodeURIComponent(TEXTO+' '+URL_PAGINA), '_blank', 'noopener');
+    }
+  });
 })();
 </script>
 </body>
