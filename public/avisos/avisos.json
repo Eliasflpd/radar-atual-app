@@ -2,6 +2,16 @@
   "_como_usar": "AVISOS DO RADAR (05/12/2026, pedido do Elias: 'avisos por datas, com essa paleta e sempre desse jeito'). Cada aviso entra aqui, no mesmo formato. Aparece na home até o dia 'fim' e some sozinho depois. A página /avisos/ mostra a programação completa na paleta azul e dourada.",
   "avisos": [
     {
+      "id": "agenda-ceadema-2027",
+      "inicio": "2026-12-21",
+      "fim": "2027-12-31",
+      "selo": "AGENDA 2027",
+      "titulo": "Agenda CEADEMA 2027",
+      "curto": "Estadual, Regional e Treinamentos de EBF",
+      "cidade": "Maranhão",
+      "link": "/ceadema-agenda-2027/"
+    },
+    {
       "id": "transferencias-ago-2026",
       "inicio": "2026-12-18",
       "fim": "2027-01-31",
