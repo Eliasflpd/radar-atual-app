@@ -13,7 +13,8 @@
     font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
     font-size:20px;line-height:1.4;
     display:flex;flex-direction:column;height:100vh;height:100dvh;
-    padding:14px 22px 12px;gap:12px;
+    /* reserva embaixo (~72px) para a barra de navegação do Android não cobrir os botões */
+    padding:14px 22px calc(12px + env(safe-area-inset-bottom,0px) + 72px);gap:12px;
   }
   button,input{font:inherit;color:inherit}
   /* Cabeçalho */
@@ -83,6 +84,27 @@
   .pos small{display:block;font-size:18px;font-weight:600;color:#D5DFEC}
   .rodape-pag{flex:none}
   .oculto{display:none !important}
+  /* Vertical (tablet em pé): cabeçalho compacto, abas em grade legível, sem reticências */
+  @media (orientation:portrait){
+    body{padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px) + 72px);gap:10px}
+    .topo{gap:12px}
+    .voltar,.baixar{min-height:44px;padding:0 14px;font-size:17px}
+    .titulo h1{font-size:26px;white-space:nowrap;line-height:1.1}
+    .titulo p{font-size:15px;line-height:1.25;margin-top:1px}
+    .abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .aba{min-height:52px;padding:4px 6px;font-size:18px;line-height:1.15;white-space:normal;overflow:visible}
+    .busca{gap:10px}
+    .busca label{font-size:17px}
+    .busca input{min-height:50px;font-size:19px;padding:0 14px}
+    .contagem{font-size:17px;min-width:0}
+    .card{padding:10px 14px}
+    .nome{font-size:21px}
+    .rota{font-size:19px}
+    .texto{font-size:20px}
+    .pag{gap:10px}
+    .btn{flex:1 1 0;min-width:0;min-height:56px;padding:0 10px;font-size:20px}
+    .pos{font-size:19px}
+  }
 </style>
 </head>
 <body>
@@ -307,7 +329,7 @@
   /* ── ABAS: cada uma monta seus itens (html + texto para busca), por página e colunas ── */
   var ABAS = {
     transf:{
-      perPage:6, cols:'c2',
+      pp:6, pv:12, cols:'c2',
       itens:function(){return transf.map(function(t){
         var fn = t.f ? '<span class="fn '+t.f+'">'+ROTULO_FN[t.f]+'</span>' : '<span class="fn nf">Função não indicada</span>';
         return {t: norm(t.nome+' '+t.de+' '+t.para), h:
@@ -317,31 +339,31 @@
       });}
     },
     jub:{
-      perPage:6, cols:'c2',
+      pp:6, pv:12, cols:'c2',
       itens:function(){return JUB.map(function(x){return {t:norm(x), h:'<article class="card sem-borda"><div class="texto">'+esc(x)+'</div></article>'};});}
     },
     campos:{
-      perPage:6, cols:'c2',
+      pp:6, pv:12, cols:'c2',
       itens:function(){return CAMPOS.map(function(x){return {t:norm(x[0]+' '+x[1]), h:
         '<article class="card"><div class="nome">'+esc(x[0])+'</div><div class="sub">Pastor indicado: <b>'+esc(x[1])+'</b></div></article>'};});}
     },
     req:{
-      perPage:6, cols:'c2',
+      pp:6, pv:12, cols:'c2',
       itens:function(){return REQ.map(function(x,i){return {t:norm(x), h:
         '<article class="card sem-borda"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
     },
     ord:{
-      perPage:16, cols:'c2',
+      pp:16, pv:40, cols:'c2',
       itens:function(){return ORD.map(function(x,i){return {t:norm(x), h:
         '<article class="card sem-borda" style="padding:6px 14px"><div class="texto"><span class="num">'+(i+1)+'.</span>'+esc(x)+'</div></article>'};});}
     },
     aut:{
-      perPage:16, cols:'c2',
+      pp:16, pv:40, cols:'c2',
       itens:function(){return AUT.map(function(x,i){var p=x.split('|');return {t:norm(p[0]+' '+p[1]), h:
         '<article class="card sem-borda" style="padding:6px 14px"><div class="texto"><span class="num">'+(i+1)+'.</span><b>'+esc(p[0])+'</b> - '+esc(p[1])+'</div></article>'};});}
     },
     outros:{
-      perPage:99, cols:'c1',
+      pp:99, pv:99, cols:'c1',
       itens:function(){
         var out=[];
         out.push({t:norm('recebimento '+RECEB.join(' ')), h:'<article class="card sem-borda"><div class="rotulo">D) Recebimento</div>'+RECEB.map(function(x,i){return '<div class="texto">'+(i+1)+'. '+esc(x)+'</div>';}).join('')+'</article>'});
@@ -364,18 +386,35 @@
   var pos=document.getElementById('pos'), contagem=document.getElementById('contagem');
   var q=document.getElementById('q'), busca=document.getElementById('busca');
 
+  var area=document.getElementById('painel');
+  var pagEl=document.getElementById('pag');
+  function vertical(){ return window.matchMedia('(orientation: portrait)').matches; }
+  // Cabe sem rolar? Mede todas as páginas com n cartões; a área tem de comportar a mais alta.
+  function cabe(n, lista){
+    for(var i=0;i<lista.length;i+=n){
+      grade.innerHTML=lista.slice(i,i+n).map(function(it){return it.h;}).join('');
+      if(grade.scrollHeight>area.clientHeight+1) return false;
+    }
+    return true;
+  }
   function render(){
     var cfg=ABAS[estado.aba];
     var todos=itensDaAba(estado.aba);
     var termo=norm(estado.q.trim());
     var lista = termo ? todos.filter(function(it){return it.t.indexOf(termo)!==-1;}) : todos;
-    var total=Math.max(1, Math.ceil(lista.length/cfg.perPage));
+    // mede com busca e paginação visíveis (caso conservador); depois oculta o que não couber
+    busca.classList.remove('oculto');
+    pagEl.classList.remove('oculto');
+    grade.className='grade '+cfg.cols;
+    grade.classList.remove('oculto');
+    var n = vertical() ? cfg.pv : cfg.pp;
+    if(lista.length) while(n>1 && !cabe(n,lista)) n--;
+    var total=Math.max(1, Math.ceil(lista.length/n));
     if(estado.pag>total-1) estado.pag=total-1;
     if(estado.pag<0) estado.pag=0;
-    var ini=estado.pag*cfg.perPage;
-    var fatia=lista.slice(ini, ini+cfg.perPage);
+    var ini=estado.pag*n;
+    var fatia=lista.slice(ini, ini+n);
 
-    grade.className='grade '+cfg.cols;
     grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
     vazio.classList.toggle('oculto', lista.length>0);
     grade.classList.toggle('oculto', lista.length===0);
@@ -410,6 +449,7 @@
   prox.addEventListener('click', function(){ estado.pag++; render(); });
   q.addEventListener('input', function(){ estado.q=q.value; estado.pag=0; render(); });
 
+  window.addEventListener('resize', render);
   render();
 })();
 </script>
