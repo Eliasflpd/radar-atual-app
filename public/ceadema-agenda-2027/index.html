@@ -117,6 +117,16 @@
     .btn{flex:1 1 0;min-width:0;min-height:56px;padding:0 10px;font-size:20px}
     .pos{font-size:19px}
   }
+  /* Compartilhar por cartão: botão Enviar no canto, sem mudar a altura do cartão */
+  .card{position:relative}
+  .enviar{position:absolute;right:8px;bottom:6px;z-index:1;display:inline-flex;align-items:center;gap:5px;height:30px;min-width:40px;padding:0 10px;border-radius:999px;border:1px solid rgba(243,201,105,.6);background:rgba(17,35,59,.92);color:#F3C969;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
+  .enviar::after{content:"";position:absolute;inset:-5px}
+  .enviar svg{flex:none}
+  .enviar:focus-visible{outline:3px solid #6FA8DC;outline-offset:2px}
+  /* Link compartilhado: o cartão acende em dourado por alguns segundos */
+  .card.destaque{border-color:#F3C969;animation:destaque 1s ease-in-out 0s 4}
+  @keyframes destaque{0%,100%{box-shadow:0 0 0 0 rgba(243,201,105,0)}50%{box-shadow:0 0 0 4px #F3C969,0 0 26px 6px rgba(243,201,105,.55)}}
+  @media (prefers-reduced-motion:reduce){.card.destaque{animation:none;box-shadow:0 0 0 4px #F3C969}}
   /* Paisagem larga (1280x800 e similares): duas colunas */
   @media (orientation:landscape) and (min-width:900px){
     .grade{grid-template-columns:1fr 1fr}
@@ -257,31 +267,47 @@
   function norm(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 
   // monta os itens de uma aba e marca o primeiro evento que ainda não terminou (o "próximo")
-  function montar(linhas){
+  /* COMPARTILHAR: cada evento tem o botão Enviar; o link leva direto ao evento (?aba=...&id=...) */
+  var BASE_AG='https://radar-atual.vercel.app/ceadema-agenda-2027/';
+  var MSG={};   // id do evento -> texto que o botão Enviar compartilha
+  var ICONE='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+  function montar(linhas,pref,aba){
     var achou=false;
-    return linhas.map(function(r){
+    return linhas.map(function(r,i){
+      var id=pref+'-'+pad(i+1);
       var it={ini:r[0], fim:r[1], dia:r[2], ev:r[3], org:r[4], local:r[5],
-              mes:MESOS(r[0]), prox:false};
+              mes:MESOS(r[0]), prox:false, id:id};
       it.t=norm([it.dia,it.mes,it.ev,it.org,it.local].join(' '));
       if(!achou && it.fim>=HOJE){ it.prox=true; achou=true; }
-      it.h='<article class="card'+(it.prox?' proximo':'')+'">'+
+      MSG[id]='📅 *Agenda CEADEMA 2027*\n*'+it.ev+'*\n🗓 '+it.dia+' ('+it.mes+')\n📍 '+it.local+'\n'+
+        BASE_AG+'?aba='+aba+'&id='+id;
+      it.h='<article class="card'+(it.prox?' proximo':'')+'" data-k="'+id+'">'+
         '<div class="dt"><div class="dia">'+esc(it.dia)+'</div><div class="mes">'+esc(it.mes)+'</div></div>'+
         '<div class="info">'+(it.prox?'<span class="badge">Próximo evento</span>':'')+
         '<div class="nome">'+esc(it.ev)+'</div>'+
         '<div class="sub">'+esc(it.org)+'</div>'+
-        '<div class="local">Local: <b>'+esc(it.local)+'</b></div></div></article>';
+        '<div class="local">Local: <b>'+esc(it.local)+'</b></div></div>'+
+        '<button class="enviar" type="button" data-id="'+id+'" aria-label="Enviar este evento">'+ICONE+'<span>Enviar</span></button></article>';
       return it;
     });
   }
   function MESOS(iso){ return MESES[+iso.slice(5,7)-1]+' '+iso.slice(0,4); }
 
   var ABAS={
-    est:{lista:montar(ESTADUAL), pdf:'agenda-estadual-2027.pdf', rotulo:'Estadual'},
-    reg:{lista:montar(REGIONAL), pdf:'agenda-regional-2027.pdf', rotulo:'Regional'},
-    trein:{lista:montar(TREIN), pdf:'agenda-regional-2027.pdf', rotulo:'Treinamentos EBF'}
+    est:{lista:montar(ESTADUAL,'est','estadual'), pdf:'agenda-estadual-2027.pdf', rotulo:'Estadual'},
+    reg:{lista:montar(REGIONAL,'reg','regional'), pdf:'agenda-regional-2027.pdf', rotulo:'Regional'},
+    trein:{lista:montar(TREIN,'trein','treinamentos'), pdf:'agenda-regional-2027.pdf', rotulo:'Treinamentos EBF'}
   };
+  // nomes das abas na URL (?aba=estadual, regional, treinamentos)
+  var ABA_URL={estadual:'est', regional:'reg', treinamentos:'trein'};
 
   var estado={aba:'est', pag:0, q:'', irProx:true};
+  // link compartilhado (?aba=estadual&id=est-07): abre a aba e a página do evento e acende o cartão
+  var pendente=null;
+  (function(){
+    var sp=new URLSearchParams(location.search), aba=ABA_URL[sp.get('aba')], id=sp.get('id');
+    if(aba && id && ABAS[aba]){ estado.aba=aba; pendente=id; estado.irProx=false; }
+  })();
 
   var grade=document.getElementById('grade'), vazio=document.getElementById('vazio');
   var ant=document.getElementById('ant'), prox=document.getElementById('prox');
@@ -314,8 +340,15 @@
     var termo=norm(estado.q.trim());
     var lista = termo ? cfg.lista.filter(function(it){return it.t.indexOf(termo)!==-1;}) : cfg.lista;
     grade.className='grade '+(window.matchMedia('(orientation: landscape) and (min-width: 900px)').matches?'c2':'c1');
+    var alvo=pendente; pendente=null;
     var pags=paginar(lista);
     var total=pags.length;
+    if(alvo){
+      // vai para a página onde está o evento do link
+      for(var i=0;i<lista.length;i++){
+        if(lista[i].id===alvo){ for(var p=0;p<pags.length;p++){ if(i>=pags[p][0] && i<pags[p][1]) estado.pag=p; } break; }
+      }
+    }
     if(estado.irProx){
       // abre na página do próximo evento (só sem busca)
       var idx=-1;
@@ -330,6 +363,10 @@
     var fatia=lista.slice(pags[estado.pag][0], pags[estado.pag][1]);
 
     grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
+    if(alvo){
+      var el=grade.querySelector('[data-k="'+alvo+'"]');
+      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, 4500); }
+    }
     grade.classList.add('estica');
     vazio.classList.toggle('oculto', lista.length>0);
     grade.classList.toggle('oculto', lista.length===0);
@@ -362,7 +399,25 @@
   ant.addEventListener('click', function(){ estado.pag--; render(); });
   prox.addEventListener('click', function(){ estado.pag++; render(); });
   q.addEventListener('input', function(){ estado.q=q.value; estado.pag=0; render(); });
+  // botão Enviar de cada evento: compartilha só aquele evento
+  grade.addEventListener('click', function(e){
+    var b=e.target.closest('.enviar');
+    if(!b) return;
+    var msg=MSG[b.getAttribute('data-id')];
+    if(!msg) return;
+    if(navigator.share){
+      navigator.share({title:'Agenda CEADEMA 2027', text:msg}).catch(function(){});
+    } else {
+      window.open('https://wa.me/?text='+encodeURIComponent(msg), '_blank', 'noopener');
+    }
+  });
+
   window.addEventListener('resize', render);
+  document.querySelectorAll('.aba').forEach(function(b){
+    var on=b.getAttribute('data-aba')===estado.aba;
+    b.setAttribute('aria-selected', on?'true':'false');
+    if(on) area.setAttribute('aria-labelledby', b.id);
+  });
   render();
 })();
 </script>
