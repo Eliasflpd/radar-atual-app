@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icon-radar-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/radar.css?v=429">
-<link rel="stylesheet" href="/assets/musicas.css?v=429">
-<link rel="preload" as="script" href="/assets/app.js?v=429">
+<link rel="stylesheet" href="/assets/radar.css?v=430">
+<link rel="stylesheet" href="/assets/musicas.css?v=430">
+<link rel="preload" as="script" href="/assets/app.js?v=430">
 <script>
 /* ── A PELE DA HOME (bege ou azul) ──────────────────────────────────────────
    Isto roda AQUI NO <head>, antes de o navegador pintar qualquer coisa.
@@ -58,7 +58,7 @@
 <div class="tela ativa" id="splash" onclick="irHome()">
   <img src="/capa-2026-10.jpg" alt="RADAR ATUAL" fetchpriority="high" decoding="async">
 </div>
-<script src="/assets/splash-vivo.js?v=429"></script>
+<script src="/assets/splash-vivo.js?v=430"></script>
 
 <!-- ══ VITRINE 3×3 — NOVO VISUAL DA HOME (azul claro + dourado) ══ -->
 <!-- HOME -->
@@ -81,6 +81,8 @@
         </div>
         <div class="nh-sep"></div>
         <div class="nh-marca">Radar Atual</div>
+        <!-- CANAL NO WHATSAPP (22/12/2026, pedido do Elias): abre o canal oficial em nova aba -->
+        <a class="nh-canal" href="https://whatsapp.com/channel/0029Vb9Hs1c0VycCr34krN3m" target="_blank" rel="noopener" aria-label="Receber novidades no WhatsApp (abre o canal oficial do RADAR)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Receber novidades no WhatsApp</span></a>
         <button class="nh-ibtn" title="Avisos" onclick="var w=document.getElementById('painel-hoje-wrap');if(w&&w.innerText.trim()){w.style.display='block';w.scrollIntoView({behavior:'smooth'})}else{irPerfil()}"><svg viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg></button>
         <div class="nh-sep"></div>
         <button class="nh-ibtn" title="Meu perfil" onclick="irPerfil()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></svg></button>
@@ -919,23 +921,23 @@
     <div class="bh-secao">📚 Revistas da EBD</div>
     <div class="rev-car" id="rev-car">
       <div class="rev-track" id="rev-track">
-        <div class="rev-slide" style="--capa:url('/ebd/adulto4/img/capa.jpg?v=429')">
-          <img src="/ebd/adulto4/img/capa.jpg?v=429" alt="Capa — O Deus da Aliança" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/adulto4/img/capa.jpg?v=430')">
+          <img src="/ebd/adulto4/img/capa.jpg?v=430" alt="Capa — O Deus da Aliança" decoding="async">
           <div class="rev-info"><span class="rev-selo">✦ DISPONÍVEL AGORA</span><div class="rev-tit">O Deus da Aliança</div><div class="rev-sub">Adultos · 4º Tri 2026 · Deuteronômio</div>
             <button class="rev-btn" onclick="abrirEbdTurma('adulto4')">📖 Entrar nas lições</button></div>
         </div>
-        <div class="rev-slide" style="--capa:url('/ebd/jovem4/img/capa.jpg?v=429')">
-          <img src="/ebd/jovem4/img/capa.jpg?v=429" alt="Capa — Alegria em Cristo" loading="lazy" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/jovem4/img/capa.jpg?v=430')">
+          <img src="/ebd/jovem4/img/capa.jpg?v=430" alt="Capa — Alegria em Cristo" loading="lazy" decoding="async">
           <div class="rev-info"><span class="rev-selo">✦ DISPONÍVEL AGORA</span><div class="rev-tit">Alegria em Cristo — Filipenses</div><div class="rev-sub">Jovens · 4º Tri 2026 · Filipenses</div>
             <button class="rev-btn" onclick="abrirEbdTurma('jovem4')">📖 Entrar nas lições</button></div>
         </div>
-        <div class="rev-slide" style="--capa:url('/ebd/adulto1/img/capa.jpg?v=429')">
-          <img src="/ebd/adulto1/img/capa.jpg?v=429" alt="Capa — Tornai para mim e Eu Tornarei para vós" loading="lazy" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/adulto1/img/capa.jpg?v=430')">
+          <img src="/ebd/adulto1/img/capa.jpg?v=430" alt="Capa — Tornai para mim e Eu Tornarei para vós" loading="lazy" decoding="async">
           <div class="rev-info"><span class="rev-selo breve">🔜 EM BREVE · JAN 2027</span><div class="rev-tit">Tornai para mim e Eu Tornarei para vós</div><div class="rev-sub">Adultos · 1º Tri 2027 · Zacarias</div>
             <div class="rev-btns"><button class="rev-btn" onclick="abrirEbdTurma('adulto1')">📖 Entrar nas lições</button><button class="rev-btn sec" onclick="location.href='/ebd/proxima/'">✨ Apresentação</button></div></div>
         </div>
-        <div class="rev-slide" style="--capa:url('/ebd/jovem1/img/capa.jpg?v=429')">
-          <img src="/ebd/jovem1/img/capa.jpg?v=429" alt="Capa — O Trono da Graça" loading="lazy" decoding="async">
+        <div class="rev-slide" style="--capa:url('/ebd/jovem1/img/capa.jpg?v=430')">
+          <img src="/ebd/jovem1/img/capa.jpg?v=430" alt="Capa — O Trono da Graça" loading="lazy" decoding="async">
           <div class="rev-info"><span class="rev-selo breve">🔜 EM BREVE · JAN 2027</span><div class="rev-tit">O Trono da Graça</div><div class="rev-sub">Jovens · 1º Tri 2027 · Hebreus</div>
             <button class="rev-btn" onclick="abrirEbdTurma('jovem1')">📖 Entrar nas lições</button></div>
         </div>
@@ -1306,7 +1308,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=429"></script>
+<script src="/assets/app.js?v=430"></script>
 
 <!-- REF SHEET -->
 <div id="ref-overlay" onclick="fecharRefSheet()" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45)"></div>
@@ -2304,13 +2306,13 @@ function compartilharApp(nome){
   </div>
 </div>
 
-<script src="/assets/lupa.js?v=429"></script>
-<script src="/assets/musicas.js?v=429" defer></script>
-<script src="/_uso.js?v=429" defer></script>
-<script src="/biblioteca/mensagens/_novas.js?v=429" defer></script>
+<script src="/assets/lupa.js?v=430"></script>
+<script src="/assets/musicas.js?v=430" defer></script>
+<script src="/_uso.js?v=430" defer></script>
+<script src="/biblioteca/mensagens/_novas.js?v=430" defer></script>
 <script>/* ?abrir=plano: o Plano que não acusa leva aos planos antigos (05/12/2026) */(function(){if(/[?&]abrir=plano\b/.test(location.search)){history.replaceState({},"",location.pathname);window.addEventListener("load",function(){setTimeout(function(){try{abrirMod("plano")}catch(e){}},900)})}})();</script>
-<script src="/avisos/_avisos-home.js?v=429" defer></script>
-<script src="/_clima-feriados.js?v=429" defer></script>
+<script src="/avisos/_avisos-home.js?v=430" defer></script>
+<script src="/_clima-feriados.js?v=430" defer></script>
 <script src="/_visita.js?v=1" defer></script>
 </body>
 </html>

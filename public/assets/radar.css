@@ -1428,6 +1428,11 @@ html body #home.nh .home-scroll{background:transparent;display:block;overflow-y:
 .nh-ibtn{background:none;border:0;padding:4px;color:var(--nh-ouro);display:grid;place-items:center}
 .nh-ibtn svg{width:26px;height:26px}
 .nh-ibtn:last-child{color:var(--nh-txt)}
+/* canal no WhatsApp: pílula dourada no topo; no celular fica só o ícone (o nome segue no aria-label) */
+.nh-canal{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid rgba(233,181,76,.6);background:rgba(233,181,76,.08);color:var(--nh-ouro2);font-size:13px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;flex:none}
+.nh-canal svg{width:17px;height:17px;stroke-width:2}
+@media (max-width:599px){.nh-canal{width:34px;height:34px;padding:0;justify-content:center}.nh-canal span{display:none}}
+@media (min-width:600px){.nh-canal{height:40px;padding:0 16px;font-size:15px;border-radius:20px}.nh-canal svg{width:20px;height:20px}}
 .nh-lema{font-size:21px;font-weight:700;line-height:1.2;margin:10px 0 0;color:var(--nh-txt);letter-spacing:-.1px}
 .nh-traco{width:44px;height:4px;border-radius:3px;background:var(--nh-ouro);margin:8px 0 14px}
 
