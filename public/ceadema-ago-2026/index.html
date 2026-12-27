@@ -73,6 +73,7 @@
     padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0
   }
   .card.sem-borda{border-left-color:rgba(160,185,215,.35)}
+  .card.compacto{padding:8px 16px}
   .nome{font-size:23px;font-weight:800;color:#FFFFFF;line-height:1.25}
   .num{font-size:17px;font-weight:700;color:#F3C969;margin-right:8px}
   .rota{font-size:20px;color:#E6EDF6;line-height:1.35}
@@ -101,8 +102,18 @@
   .oculto{display:none !important}
   /* Compartilhar por cartão: botão Enviar no canto, sem mudar a altura do cartão */
   .card{position:relative}
-  .enviar{position:absolute;right:8px;bottom:6px;z-index:1;display:inline-flex;align-items:center;gap:5px;height:30px;min-width:40px;padding:0 10px;border-radius:999px;border:1px solid rgba(243,201,105,.6);background:rgba(17,35,59,.92);color:#F3C969;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
-  .enviar::after{content:"";position:absolute;inset:-5px}
+  .enviar,.sfoto{position:absolute;bottom:6px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:34px;min-width:40px;padding:0 10px;border-radius:999px;border:1px solid rgba(243,201,105,.6);background:rgba(17,35,59,.92);color:#F3C969;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
+.enviar{right:8px}
+.sfoto{right:100px;border-color:rgba(160,185,215,.5);color:#D5DFEC}
+.card.com-foto{padding-right:8px}
+.card.com-acoes .fn.nf{font-size:14px;letter-spacing:.2px;white-space:normal;line-height:1.15;max-width:calc(100% - 196px)}
+.card.com-foto .nome,.card.com-foto .rota,.card.com-foto .linha{max-width:56%}
+.card .foto{position:absolute;top:6px;right:0;bottom:0;width:54%;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 100%),linear-gradient(to bottom,#000 58%,transparent 88%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 100%),linear-gradient(to bottom,#000 58%,transparent 88%);mask-composite:intersect}
+.card .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
+.envio-quadro{position:fixed;top:0;left:0;width:100%;z-index:90;display:none;background:#0A1729;overflow:hidden}
+.envio-quadro.on{display:block}
+.envio-quadro iframe{display:block;width:100%;height:100%;border:0}
+  .enviar::after,.sfoto::after{content:"";position:absolute;inset:-3px}
   .enviar svg{flex:none}
   .enviar:focus-visible{outline:3px solid #6FA8DC;outline-offset:2px}
   /* Link compartilhado: o cartão acende em dourado por alguns segundos */
@@ -113,6 +124,8 @@
   .baixar.canal{background:transparent;color:#F3C969;border:2px solid #F3C969;text-decoration:none}
   .baixar.canal:focus-visible{outline:3px solid #6FA8DC;outline-offset:2px}
   .txt-curto{display:none}
+  .txt-minimo,.txt-normal{display:none}
+  .txt-normal{display:inline}
   /* Vertical (tablet em pé): cabeçalho compacto, abas em grade legível, sem reticências */
   @media (orientation:portrait){
     body{padding:12px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:10px}
@@ -140,6 +153,51 @@
     .btn{flex:1 1 0;min-width:0;min-height:56px;padding:0 10px;font-size:20px}
     .pos{font-size:19px}
   }
+  /* Celular (até 600 px): cabeçalho compacto, abas numa linha que desliza, cartões de uma coluna, sem rolagem */
+  @media (max-width:600px){
+    body{padding:8px 10px calc(6px + env(safe-area-inset-bottom,0px));gap:6px}
+    .topo{flex-wrap:wrap;gap:6px 8px;align-items:center}
+    .voltar{min-height:40px;padding:0 10px;font-size:15px;flex:none}
+    .titulo{min-width:0}
+    .titulo h1{font-size:22px;white-space:normal;line-height:1.1}
+    .titulo p{font-size:13px;line-height:1.2;margin-top:1px}
+    .acoes{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .baixar{min-height:40px;padding:0 4px;font-size:14px;white-space:nowrap;min-width:0}
+    .baixar.canal{font-size:14px;white-space:nowrap;padding:0 4px}
+    .txt-longo,.txt-curto,.txt-normal{display:none !important}
+    .txt-minimo{display:inline !important}
+    .abas{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .abas::-webkit-scrollbar{display:none}
+    .aba{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap;overflow:visible}
+    .busca{gap:8px}
+    .busca label{font-size:15px}
+    .busca input{min-height:40px;font-size:16px;padding:0 10px}
+    .contagem{font-size:13px;min-width:0;white-space:nowrap}
+    .grade{grid-template-columns:minmax(0,1fr) !important;gap:6px}
+    .card{padding:5px 10px 40px;gap:1px}
+    .card.compacto{padding:5px 10px 40px}
+    .nome{font-size:16px;line-height:1.2}
+    .num{font-size:14px;margin-right:5px}
+    .rota{font-size:14px;line-height:1.25}
+    .texto{font-size:14px;line-height:1.25}
+    .linha{margin-top:1px;gap:6px}
+    .fn{font-size:12px;padding:2px 8px}
+    .sub{font-size:13px}
+    .enviar,.sfoto{height:32px;font-size:13px;bottom:5px;padding:0 9px}
+    .enviar{right:6px}
+    .sfoto{right:92px}
+    .card.com-acoes{padding-bottom:6px}
+    .card.com-foto{min-height:168px}
+    .card .foto{bottom:22px}
+    .card.com-acoes .linha{min-height:32px;align-items:center}
+    .card.com-foto .nome,.card.com-foto .rota,.card.com-foto .linha{max-width:60%}
+    .card.com-acoes .linha{max-width:none}
+    .pag{gap:6px;padding-top:4px}
+    .btn{min-height:42px;min-width:0;flex:1 1 0;padding:0 6px;font-size:16px}
+    .pos{font-size:14px;min-width:0}
+    .pos small{font-size:12px}
+    .vazio{font-size:17px;padding:14px 0}
+  }
 </style>
 </head>
 <body>
@@ -151,10 +209,10 @@
     <p>Resoluções da 87ª AGO · Barra do Corda/2026 · CEADEMA</p>
   </div>
   <div class="acoes">
-    <a class="baixar" href="/ceadema-ago-2026/resolucoes-ago-2026.pdf" download>Baixar PDF original</a>
-    <a class="baixar" href="/ceadema-ago-2026/resolucoes-oficial-secretaria-ago-2026.pdf" download>PDF oficial (Secretaria)</a>
-    <button class="baixar" type="button" id="compartilhar">Compartilhar</button>
-    <a class="baixar canal" href="https://whatsapp.com/channel/0029Vb9Hs1c0VycCr34krN3m" target="_blank" rel="noopener" aria-label="Receber novidades no WhatsApp (abre o canal oficial do RADAR)"><span class="txt-longo">Receber novidades no WhatsApp</span><span class="txt-curto">Canal no WhatsApp</span></a>
+    <a class="baixar" href="/ceadema-ago-2026/resolucoes-ago-2026.pdf" download><span class="txt-normal">Baixar PDF original</span><span class="txt-minimo">PDF</span></a>
+    <a class="baixar" href="/ceadema-ago-2026/resolucoes-oficial-secretaria-ago-2026.pdf" download><span class="txt-normal">PDF oficial (Secretaria)</span><span class="txt-minimo">PDF oficial</span></a>
+    <button class="baixar" type="button" id="compartilhar"><span class="txt-normal">Compartilhar</span><span class="txt-minimo">Enviar</span></button>
+    <a class="baixar canal" href="https://whatsapp.com/channel/0029Vb9Hs1c0VycCr34krN3m" target="_blank" rel="noopener" aria-label="Receber novidades no WhatsApp (abre o canal oficial do RADAR)"><span class="txt-longo">Receber novidades no WhatsApp</span><span class="txt-curto">Canal no WhatsApp</span><span class="txt-minimo">Canal</span></a>
   </div>
 </header>
 
@@ -403,11 +461,13 @@
   var ICONE='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
   function link(aba,k){ return BASE+'?aba='+aba+'&n='+encodeURIComponent(k); }
   // devolve {t, k, h}: o botão Enviar fica dentro do cartão, no canto (não muda a altura)
-  function item(aba,k,t,cls,attr,corpo,msg){
+  function item(aba,k,t,cls,attr,corpo,msg,extra){
     MSG[aba+':'+k]=msg;
     return {t:t, k:k, h:'<article class="card '+cls+'"'+(attr||'')+' data-k="'+aba+':'+k+'">'+corpo+
-      '<button class="enviar" type="button" data-id="'+aba+':'+k+'" aria-label="Enviar este item">'+ICONE+'<span>Enviar</span></button></article>'};
+      '<button class="enviar" type="button" data-id="'+aba+':'+k+'" aria-label="Enviar este item">'+ICONE+'<span>Enviar</span></button>'+(extra||'')+'</article>'};
   }
+  // fotos dos pastores da aba Transferências (fotos.json: nº -> arquivo); só quem temos certeza
+  var FOTOS = {};
 
   /* ── ABAS: cada uma monta seus itens (html + texto para busca + chave + mensagem), por página e colunas ── */
   var ABAS = {
@@ -417,10 +477,14 @@
         var fn = t.f ? '<span class="fn '+t.f+'">'+ROTULO_FN[t.f]+'</span>' : '<span class="fn nf">Função não indicada</span>';
         var msg='📋 *Transferências AGO 2026 — CEADEMA*\n*'+t.nome+'*\nDe '+t.de+' ➜ '+t.para+'\n'+
           (t.f?'Função: '+ROTULO_FN[t.f]+'\n':'')+'Veja: '+link('transf',t.n);
-        return item('transf',t.n, norm(t.nome+' '+t.de+' '+t.para), '', '',
+        var foto = FOTOS[t.n];
+        var rotuloFoto = foto ? 'Foto errada?' : 'Sua foto?';
+        var extra = '<button class="sfoto" type="button" data-n="'+esc(t.n)+'" data-nome="'+esc(t.n+'. '+t.nome)+'" data-foto="'+(foto?'1':'0')+'">'+rotuloFoto+'</button>';
+        return item('transf',t.n, norm(t.nome+' '+t.de+' '+t.para), foto?'com-foto com-acoes':'com-acoes', '',
+          (foto?'<div class="foto"><img src="'+esc(foto)+'" alt=""></div>':'')+
           '<div class="nome"><span class="num">'+esc(t.n)+'.</span>'+esc(t.nome)+'</div>'+
           '<div class="rota">de <b>'+esc(t.de)+'</b> <span class="seta">&rarr;</span> para <b>'+esc(t.para)+'</b></div>'+
-          '<div class="linha">'+fn+'</div>', msg);
+          '<div class="linha">'+fn+'</div>', msg, extra);
       });}
     },
     jub:{
@@ -494,7 +558,7 @@
           var rot = x[0]!==atual ? '<div class="rotulo">'+esc(x[0])+'</div>' : '';
           atual=x[0];
           var msg='📄 *'+x[0]+' — 87ª AGO*\n'+x[2]+'\nVeja: '+link('ev',k);
-          out.push(item('ev',k,'', 'sem-borda', ' style="padding:8px 16px"',
+          out.push(item('ev',k,'', 'sem-borda compacto', '',
             rot+'<div class="texto"><span class="num">'+esc(x[1])+'.</span>'+esc(x[2])+'</div>', msg));
         });
         out.push({t:'', h:'<div class="assinatura">São Luís – MA, 18 de dezembro de 2026.<br><b>Pr. Daniel Matos Chaves</b> · 1º Secretário da CEADEMA<br>Texto oficial da Secretaria: <a href="/ceadema-ago-2026/resolucoes-oficial-secretaria-ago-2026.pdf" style="color:#F3C969" download>PDF oficial (Secretaria)</a></div>'});
@@ -545,6 +609,10 @@
     if(aba && ABAS[aba] && n){ estado.aba=aba; pendente={aba:aba,k:String(n)}; }
   })();
 
+  // item que guia a página: ao mudar o tamanho da tela (barra do navegador, girar), a lista é
+  // repartida de novo e a página tem de continuar mostrando o mesmo item, não o mesmo número
+  var ancora=null, aceso=null;
+  function redimensionar(){ if(!pendente && ancora) pendente={aba:estado.aba,k:ancora,quieto:true}; render(); }
   function render(){
     var cfg=ABAS[estado.aba];
     var todos=itensDaAba(estado.aba);
@@ -572,9 +640,11 @@
     var fatia=lista.slice(pags[estado.pag][0], pags[estado.pag][1]);
 
     grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
-    if(alvo){
-      var el=grade.querySelector('[data-k="'+alvo.aba+':'+alvo.k+'"]');
-      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, 4500); }
+    ancora = alvo ? alvo.k : (fatia[0] ? fatia[0].k : null);
+    if(alvo && !alvo.quieto) aceso={aba:alvo.aba,k:alvo.k,ate:Date.now()+4500};
+    if(aceso && aceso.aba===estado.aba && Date.now()<aceso.ate){
+      var el=grade.querySelector('[data-k="'+aceso.aba+':'+aceso.k+'"]');
+      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, aceso.ate-Date.now()); }
     }
     grade.classList.add('estica');
     vazio.classList.toggle('oculto', lista.length>0);
@@ -612,6 +682,8 @@
 
   // botão Enviar de cada cartão: compartilha só aquele item
   grade.addEventListener('click', function(e){
+    var sf=e.target.closest('.sfoto');
+    if(sf){ abrirEnvio(sf.getAttribute('data-n'), sf.getAttribute('data-nome'), sf.getAttribute('data-foto')==='1', sf); return; }
     var b=e.target.closest('.enviar');
     if(!b) return;
     var msg=MSG[b.getAttribute('data-id')];
@@ -623,13 +695,50 @@
     }
   });
 
-  window.addEventListener('resize', render);
+  // quadro de envio: o painel de foto da página da Silas, em tela cheia (mesmo código, sem cópia)
+  var quadroAnterior=null;
+  function abrirEnvio(n, nome, comFoto, origem){
+    var q=document.getElementById('envio-quadro');
+    if(!q){
+      q=document.createElement('div');
+      q.id='envio-quadro'; q.className='envio-quadro';
+      q.setAttribute('role','dialog'); q.setAttribute('aria-label','Enviar foto');
+      document.body.appendChild(q);
+    }
+    var altura=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    q.style.height=altura+'px';
+    q.innerHTML='<iframe title="Enviar foto" src="/silas-pastores/?painel='+encodeURIComponent('ago-'+n)+
+      '&modo='+(comFoto?'foto':'sua-foto')+'&nome='+encodeURIComponent(nome)+'"></iframe>';
+    q.classList.add('on');
+    // o fundo não rola nem aparece por trás do quadro
+    document.documentElement.style.overflow='hidden';
+    document.body.style.overflow='hidden';
+    quadroAnterior=origem||null;
+  }
+  function fecharEnvio(){
+    var q=document.getElementById('envio-quadro');
+    if(q){ q.classList.remove('on'); q.innerHTML=''; }
+    document.documentElement.style.overflow='';
+    document.body.style.overflow='';
+    if(quadroAnterior && quadroAnterior.focus) quadroAnterior.focus();
+    quadroAnterior=null;
+  }
+  window.addEventListener('message', function(e){
+    if(e.origin!==location.origin || !e.data || e.data.silas!=='fechar') return;
+    fecharEnvio();
+  });
+
+  window.addEventListener('resize', redimensionar);
   document.querySelectorAll('.aba').forEach(function(b){
     var on=b.getAttribute('data-aba')===estado.aba;
     b.setAttribute('aria-selected', on?'true':'false');
     if(on) document.getElementById('painel').setAttribute('aria-labelledby', b.id);
   });
-  render();
+  // o mapa de fotos (fotos.json) entra antes da primeira pintura; sem ele, a página segue sem fotos
+  fetch('fotos.json',{cache:'no-cache'})
+    .then(function(r){ return r.ok ? r.json() : {}; })
+    .catch(function(){ return {}; })
+    .then(function(j){ FOTOS=j||{}; render(); });
 })();
 </script>
 <script>
