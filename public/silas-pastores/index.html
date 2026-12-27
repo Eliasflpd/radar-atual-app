@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Para incluir um pastor: colocar a foto (WebP com transparência, ~800-960 px) em fotos/
+     e uma entrada no pastores.json. Campos opcionais (cidade, igreja, funcao, funcaoSilas,
+     versiculo) só aparecem quando preenchidos. Com 1 pastor abre o perfil; com 2 ou mais, a lista. -->
+<title>Pastores do Projeto Silas</title>
+<meta name="description" content="Pr. David Batalha · Projeto Silas">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RADAR">
+<meta property="og:title" content="Pastores do Projeto Silas">
+<meta property="og:description" content="Pr. David Batalha · Projeto Silas">
+<meta property="og:url" content="https://radar-atual.vercel.app/silas-pastores/?p=david-batalha">
+<meta property="og:image" content="https://radar-atual.vercel.app/silas-pastores/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:#0A1729;color:#F1F4F8;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  }
+  a{color:inherit}
+  .palco{
+    position:relative;width:100vw;height:100vh;overflow:hidden;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 30%, rgba(70,120,190,.45) 0%, rgba(70,120,190,0) 70%),
+      linear-gradient(180deg,#13294A 0%,#0A1729 100%);
+  }
+  .filete{position:absolute;left:0;right:0;height:6px;background:#F3C969;opacity:.9}
+  .filete.topo{top:0}
+  .filete.base{bottom:0}
+  .selo{
+    position:absolute;top:4.2vh;left:0;right:0;text-align:center;
+    font-size:clamp(20px,3.2vh,30px);font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;color:#F3C969;
+  }
+  /* ---------- PERFIL (modelo aprovado) ---------- */
+  .foto{position:absolute;left:50%;transform:translateX(-50%);top:11vh;
+    width:auto;height:auto;max-width:94vw;max-height:66vh}
+  .base-texto{
+    position:absolute;left:0;right:0;bottom:6vh;padding:0 5vw;text-align:center;
+  }
+  .nome{
+    font-size:clamp(44px,8.4vh,96px);font-weight:800;line-height:1.05;
+    color:#FFFFFF;letter-spacing:.2px;
+    text-shadow:0 4px 18px rgba(0,0,0,.55);
+  }
+  .info{
+    margin-top:1.2vh;font-size:clamp(18px,2.6vh,26px);line-height:1.3;color:#D5DFEC;
+    text-shadow:0 2px 10px rgba(0,0,0,.6);
+  }
+  .info .versiculo{font-style:italic;font-size:clamp(17px,2.3vh,22px)}
+  .projeto{
+    margin-top:1.6vh;display:inline-block;padding:.9vh 2.4vw;border-radius:999px;
+    background:#F3C969;color:#0A1729;
+    font-size:clamp(24px,4vh,40px);font-weight:800;
+  }
+  .acoes{
+    position:absolute;left:0;right:0;bottom:1.3vh;padding:0 4vw;
+    display:flex;justify-content:center;gap:3vw;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    height:40px;min-width:44px;padding:0 18px;border-radius:999px;border:2px solid #F3C969;
+    background:transparent;color:#F3C969;font-family:inherit;font-size:17px;font-weight:700;line-height:1;
+    text-decoration:none;cursor:pointer;white-space:nowrap;
+  }
+  .btn.primario{background:#F3C969;color:#0A1729}
+  .btn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+  /* ---------- LISTA (2 ou mais pastores) ---------- */
+  .grade{
+    position:absolute;top:15vh;bottom:11vh;left:4vw;right:4vw;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+    gap:2.4vh 3vw;
+  }
+  .cartao{
+    display:flex;flex-direction:column;align-items:center;min-height:0;
+    text-decoration:none;color:#fff;
+  }
+  .cartao .imgwrap{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+  .cartao img{
+    max-width:100%;max-height:100%;height:auto;object-fit:contain;
+    -webkit-mask-image:linear-gradient(#000 62%,transparent 100%);
+            mask-image:linear-gradient(#000 62%,transparent 100%);
+  }
+  .cartao .nm{margin-top:.8vh;min-height:2.2em;font-size:clamp(18px,2.8vh,26px);font-weight:800;text-align:center;line-height:1.1}
+  .cartao .sub{font-size:clamp(14px,2vh,18px);color:#D5DFEC;text-align:center}
+  .paginas{
+    position:absolute;left:4vw;right:4vw;bottom:2.4vh;
+    display:flex;align-items:center;justify-content:space-between;gap:2vw;
+  }
+  .paginas .pos{font-size:clamp(16px,2.4vh,22px);color:#D5DFEC;white-space:nowrap}
+  .vazio{position:absolute;top:45vh;left:5vw;right:5vw;text-align:center;font-size:26px;color:#D5DFEC}
+  .aviso{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:12vh;
+    background:#F3C969;color:#0A1729;font-weight:800;font-size:18px;
+    padding:10px 22px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;
+  }
+  .aviso.on{opacity:1}
+  .base-texto .nome.longo{font-size:clamp(36px,6.2vh,72px)}
+  @media (max-width:500px){
+    .selo{letter-spacing:.04em;font-size:17px;top:3.2vh;padding:0 4vw}
+    .foto{top:11vh;max-width:99vw}
+    .base-texto{bottom:auto;top:58vh}
+    .base-texto.com-info{top:46vh}
+    .base-texto.com-info .nome{font-size:56px}
+    .base-texto.com-info .nome.longo{font-size:44px}
+    .base-texto.com-info .info{font-size:17px}
+    .base-texto.com-info .info .versiculo{font-size:15px}
+    .paginas .btn{font-size:15px;padding:0 12px}
+    .paginas .pos{font-size:15px}
+  }
+  @media (max-width:640px){
+    .grade{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+  <main class="palco" id="app" aria-label="Pastores do Projeto Silas">
+    <div class="filete topo"></div>
+    <div class="selo">Pastores do Projeto Silas</div>
+  </main>
+  <div class="aviso" id="aviso" role="status"></div>
+<script>
+(function () {
+  'use strict';
+  var POR_PAGINA = 6;
+  var app = document.getElementById('app');
+  var params = new URLSearchParams(location.search);
+  var pidPedido = params.get('p');
+  var pgPedida = parseInt(params.get('pg') || '1', 10) || 1;
+  var base = location.origin + location.pathname;
+
+  function el(tag, cls, texto) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto !== undefined && texto !== null) e.textContent = texto;
+    return e;
+  }
+  function avisar(msg) {
+    var a = document.getElementById('aviso');
+    a.textContent = msg;
+    a.classList.add('on');
+    clearTimeout(avisar.t);
+    avisar.t = setTimeout(function () { a.classList.remove('on'); }, 2400);
+  }
+  function copiar(texto) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      avisar(ok ? 'Link copiado' : 'Copie o link da barra de endereço');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { avisar('Link copiado'); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  function compartilhar(p) {
+    var url = base + '?p=' + encodeURIComponent(p.id);
+    var dados = { title: p.nome + ' · Projeto Silas', text: 'Pastores do Projeto Silas', url: url };
+    if (navigator.share) {
+      navigator.share(dados).catch(function (err) {
+        if (!err || err.name !== 'AbortError') copiar(url);
+      });
+    } else {
+      copiar(url);
+    }
+  }
+
+  function linhaInfo(p) {
+    var box = el('div', 'info');
+    var campos = ['funcaoSilas', 'funcao', 'igreja', 'cidade'];
+    campos.forEach(function (c) {
+      if (p[c]) box.appendChild(el('div', '', p[c]));
+    });
+    if (p.versiculo) box.appendChild(el('div', 'versiculo', p.versiculo));
+    return box.childNodes.length ? box : null;
+  }
+
+  function perfil(p, multi) {
+    document.title = p.nome + ' · Pastores do Projeto Silas';
+    app.textContent = '';
+    app.appendChild(el('div', 'filete topo'));
+    app.appendChild(el('div', 'selo', 'Pastores do Projeto Silas'));
+    var img = el('img', 'foto');
+    img.src = p.foto;
+    img.alt = p.nome;
+    img.decoding = 'async';
+    app.appendChild(img);
+
+    var texto = el('section', 'base-texto');
+    var nomeEl = el('h1', 'nome', p.nome);
+    if (p.nome.length > 22) nomeEl.classList.add('longo');
+    texto.appendChild(nomeEl);
+    var info = linhaInfo(p);
+    if (info) { texto.appendChild(info); texto.classList.add('com-info'); }
+    texto.appendChild(el('div', 'projeto', 'Projeto Silas'));
+    app.appendChild(texto);
+
+    var acoes = el('nav', 'acoes');
+    acoes.setAttribute('aria-label', 'Ações');
+    var voltar = el('a', 'btn', multi ? '‹ Lista' : '‹ RADAR');
+    voltar.href = multi ? './' : '/';
+    var share = el('button', 'btn primario', 'Compartilhar');
+    share.type = 'button';
+    share.addEventListener('click', function () { compartilhar(p); });
+    acoes.appendChild(voltar);
+    acoes.appendChild(share);
+    app.appendChild(acoes);
+
+    app.appendChild(el('div', 'filete base'));
+  }
+
+  function lista(todos) {
+    document.title = 'Pastores do Projeto Silas';
+    app.textContent = '';
+    app.appendChild(el('div', 'filete topo'));
+    app.appendChild(el('div', 'selo', 'Pastores do Projeto Silas'));
+
+    var total = Math.max(1, Math.ceil(todos.length / POR_PAGINA));
+    var pg = Math.min(Math.max(pgPedida, 1), total);
+    var fatia = todos.slice((pg - 1) * POR_PAGINA, pg * POR_PAGINA);
+
+    var grade = el('div', 'grade');
+    fatia.forEach(function (p) {
+      var a = el('a', 'cartao');
+      a.href = '?p=' + encodeURIComponent(p.id);
+      var w = el('div', 'imgwrap');
+      var img = el('img');
+      img.src = p.foto;
+      img.alt = p.nome;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      w.appendChild(img);
+      a.appendChild(w);
+      a.appendChild(el('div', 'nm', p.nome));
+      if (p.funcaoSilas) a.appendChild(el('div', 'sub', p.funcaoSilas));
+      grade.appendChild(a);
+    });
+    app.appendChild(grade);
+
+    var pag = el('nav', 'paginas');
+    pag.setAttribute('aria-label', 'Páginas');
+    function link(txt, alvo) {
+      var a = el('a', 'btn', txt);
+      if (alvo === null) {
+        a.setAttribute('aria-disabled', 'true');
+        a.removeAttribute('href');
+      } else {
+        a.href = alvo === 1 ? './' : '?pg=' + alvo;
+      }
+      return a;
+    }
+    pag.appendChild(link('‹ Anterior', pg > 1 ? pg - 1 : null));
+    pag.appendChild(el('div', 'pos', 'Página ' + pg + ' de ' + total));
+    pag.appendChild(link('Próxima ›', pg < total ? pg + 1 : null));
+    app.appendChild(pag);
+
+    app.appendChild(el('div', 'filete base'));
+  }
+
+  function vazio() {
+    app.textContent = '';
+    app.appendChild(el('div', 'filete topo'));
+    app.appendChild(el('div', 'selo', 'Pastores do Projeto Silas'));
+    app.appendChild(el('div', 'vazio', 'Em breve.'));
+    app.appendChild(el('div', 'filete base'));
+  }
+
+  fetch('pastores.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('lista'); return r.json(); })
+    .then(function (todos) {
+      todos = (todos || []).filter(function (p) { return p && p.id && p.nome && p.foto; });
+      if (!todos.length) return vazio();
+      var multi = todos.length > 1;
+      var escolhido = null;
+      if (pidPedido) {
+        todos.some(function (p) { if (p.id === pidPedido) { escolhido = p; return true; } return false; });
+      }
+      if (escolhido) return perfil(escolhido, multi);
+      if (multi) return lista(todos);
+      perfil(todos[0], false);
+    })
+    .catch(function () { vazio(); });
+})();
+</script>
+<script src="/_visita.js?v=1" defer></script>
+</body>
+</html>
