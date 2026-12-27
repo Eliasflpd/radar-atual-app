@@ -274,7 +274,7 @@ async function admin(acao, req, res) {
     if (acao === 'exportar') {
       // sem nome nem WhatsApp de quem enviou: isso não sai nem pelo painel do exportador
       const r = await c.query(
-        `select id, pastor_id, campos, imagem_tipo, (imagem is not null) as tem_imagem, criado_em
+        `select id, pastor_id, tipo, campos, imagem_tipo, (imagem is not null) as tem_imagem, criado_em
            from radar_fotos_pastor
           where status = 'aprovada'
           order by criado_em asc`);

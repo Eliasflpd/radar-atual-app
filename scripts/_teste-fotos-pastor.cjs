@@ -39,7 +39,7 @@ class ClienteFalso {
     }
     if (s.includes('where status = \'aprovada\'')) {
       const r = db.envios.filter(e => e.status === 'aprovada')
-        .map(e => ({ id: e.id, pastor_id: e.pastor_id, campos: e.campos, imagem_tipo: e.imagem_tipo, tem_imagem: !!e.imagem }));
+        .map(e => ({ id: e.id, pastor_id: e.pastor_id, tipo: e.tipo, campos: e.campos, imagem_tipo: e.imagem_tipo, tem_imagem: !!e.imagem }));
       return { rows: r, rowCount: r.length };
     }
     if (s.includes('from radar_fotos_pastor')) {
@@ -242,6 +242,14 @@ teste('pedido de remoção: aceito, sem foto nem dados', async () => {
     body: { pastor_id: 'david-batalha', tipo: 'remocao', whatsapp: '98900000001', autorizacao: true } });
   assert.strictEqual(r.code, 200);
   assert.strictEqual(db.envios[db.envios.length - 1].tipo, 'remocao');
+  // o exportador traz o TIPO: remoção aprovada não pode sair igual a uma troca
+  const id = db.envios[db.envios.length - 1].id;
+  await chamar({ query: { acao: 'decidir', token: process.env.RADAR_ADMIN_TOKEN }, body: { id, status: 'aprovada' } });
+  const ex = await chamar({ method: 'GET', query: { acao: 'exportar', token: process.env.RADAR_ADMIN_TOKEN } });
+  const item = ex.body.itens.find(i => i.id === id);
+  assert.ok(item, 'remoção aprovada entra no exportador');
+  assert.strictEqual(item.tipo, 'remocao');
+  assert.ok(ex.body.itens.every(i => 'tipo' in i));
 });
 
 const enviarNovo = (extra, ip) => chamar({ query: { acao: 'enviar' }, ip,

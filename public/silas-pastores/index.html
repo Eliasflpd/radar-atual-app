@@ -87,9 +87,15 @@
   /* um pastor só: um cartão centralizado, sem vazio grande em volta */
   .grade.um{grid-template-columns:minmax(0,min(56vw,560px));grid-template-rows:1fr;justify-content:center;top:13vh;bottom:24vh}
   .pedir{
-    position:absolute;left:4vw;right:4vw;bottom:calc(12.5vh + env(safe-area-inset-bottom));
-    display:flex;justify-content:center;
+    position:absolute;left:4vw;right:4vw;bottom:calc(11.5vh + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;gap:.6vh;
   }
+  .pedir-cap{font-size:17px;color:#D5DFEC;text-align:center}
+  .acoes-lista{position:absolute;left:4vw;right:4vw;bottom:calc(3.8vh + env(safe-area-inset-bottom));display:flex;justify-content:center}
+  /* várias páginas: paginação logo acima do botão "‹ RADAR"; com uma página só ela some */
+  .multi .paginas{bottom:calc(11.5vh + env(safe-area-inset-bottom))}
+  .multi .pedir{bottom:calc(19vh + env(safe-area-inset-bottom))}
+  .multi .grade{bottom:30vh}
   .pedir .btn{height:44px;font-size:17px;white-space:normal;text-align:center;line-height:1.15;padding:8px 18px;max-width:100%}
   .cartao{
     display:flex;flex-direction:column;align-items:center;min-height:0;
@@ -118,7 +124,7 @@
   .aviso.on{opacity:1}
   .base-texto .nome.longo{font-size:clamp(36px,6.2vh,72px)}
 
-  /* ---------- PAINEL "É VOCÊ? COMPLETE SEU PERFIL" (passos curtos, sem rolagem) ---------- */
+  /* ---------- PAINEL: passos curtos. Tablet (>=600px) com letra e campos grandes; celular sem rolagem ---------- */
   .painel{
     position:fixed;inset:0;z-index:50;display:none;flex-direction:column;
     background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(70,120,190,.35),rgba(70,120,190,0) 70%),
@@ -171,6 +177,40 @@
   .pn-ok.on{display:flex}
   .pn-ok h3{font-size:clamp(24px,4vh,34px);color:#F3C969}
   .pn-ok p{font-size:18px;color:#E6ECF4;line-height:1.35;max-width:620px}
+  /* tablet em pé (800x1100 etc.): tudo maior e ocupando a altura */
+  @media (min-width:600px){
+    .pn-topo h2{font-size:28px}
+    .pn-topo .btn.discreto{height:50px;font-size:19px;padding:0 22px}
+    .pn-passos span{height:8px}
+    .pn-legenda{font-size:19px}
+    .pn-corpo{gap:2.2vh}
+    .pn-passo h3{font-size:30px}
+    .dicas{font-size:21px;gap:1.3vh}
+    .previa{width:min(44vh,70vw);height:min(44vh,70vw);font-size:19px;border-width:3px}
+    .linha-fotos .btn{height:62px;font-size:21px;padding:0 30px}
+    .campos{gap:3.2vh 3vw}
+    .campo label{font-size:20px}
+    .campo input,.campo select{height:68px;font-size:21px;padding:0 16px;border-radius:12px}
+    .nota{font-size:18px}
+    .autor{font-size:21px;padding:20px 22px;gap:16px;border-radius:16px;line-height:1.35}
+    .autor input{width:32px;height:32px;flex-basis:32px}
+    .remover{font-size:20px;min-height:56px;padding:10px}
+    .pn-erro{font-size:20px;min-height:28px}
+    .pn-rodape .btn{height:60px;font-size:21px;padding:0 26px}
+    .pn-ok h3{font-size:40px}
+    .pn-ok p{font-size:24px}
+    /* o passo ocupa a altura toda; no passo 3 o conteúdo se distribui e a autorização fica grande */
+    .pn-passo.on{flex:1 1 auto}
+    .pn-passo[data-passo="2"]{justify-content:space-evenly}
+    .pn-passo[data-passo="2"] .autor{font-size:23px;padding:28px 26px;min-height:120px;align-items:center}
+    .pn-passo[data-passo="2"] .autor input{width:36px;height:36px;flex-basis:36px}
+  }
+  /* tela baixa (teclado aberto no celular): o painel rola por dentro; o rodapé fica preso embaixo */
+  @media (max-height:560px){
+    .painel{overflow-y:auto}
+    .pn-corpo{flex:none;overflow:visible}
+    .pn-rodape{position:sticky;bottom:0;background:#0A1729;padding:8px 0 4px;z-index:2}
+  }
   @media (max-width:500px){
     .selo{letter-spacing:.04em;font-size:17px;top:3.2vh;padding:0 4vw}
     .foto{top:11vh;max-width:99vw}
@@ -246,7 +286,7 @@
               <option>Outro</option>
             </select></div>
           <div class="campo"><label for="c-funcao">Função no Projeto Silas</label><input id="c-funcao" maxlength="80"></div>
-          <div class="campo"><label for="c-igreja">Igreja ou congregação</label><input id="c-igreja" maxlength="100"></div>
+          <div class="campo larga"><label for="c-igreja">Igreja ou congregação</label><input id="c-igreja" maxlength="100"></div>
           <div class="campo"><label for="c-bairro">Bairro da igreja</label><input id="c-bairro" maxlength="60"></div>
           <div class="campo"><label for="c-cidade">Cidade</label><input id="c-cidade" maxlength="60"></div>
           <div class="campo larga"><label for="c-versiculo">Versículo ou frase preferida</label><input id="c-versiculo" maxlength="160"></div>
@@ -380,10 +420,10 @@
     ajustes.setAttribute('aria-label', 'Ajustes do perfil');
     var fotoErrada = el('button', 'btn discreto', 'Foto errada? Troque aqui');
     fotoErrada.type = 'button';
-    fotoErrada.addEventListener('click', function () { abrirPainel(p, 0); });
+    fotoErrada.addEventListener('click', function () { abrirPainel(p, 'foto'); });
     var completar = el('button', 'btn discreto', 'É você? Complete seu perfil');
     completar.type = 'button';
-    completar.addEventListener('click', function () { abrirPainel(p, 1); });
+    completar.addEventListener('click', function () { abrirPainel(p, 'perfil'); });
     ajustes.appendChild(fotoErrada);
     ajustes.appendChild(completar);
     app.appendChild(ajustes);
@@ -409,6 +449,7 @@
     app.appendChild(el('div', 'selo', 'Pastores do Projeto Silas'));
 
     var total = Math.max(1, Math.ceil(todos.length / POR_PAGINA));
+    app.classList.toggle('multi', total > 1);
     var pg = Math.min(Math.max(pgPedida, 1), total);
     var fatia = todos.slice((pg - 1) * POR_PAGINA, pg * POR_PAGINA);
 
@@ -431,11 +472,19 @@
     app.appendChild(grade);
 
     var pedir = el('div', 'pedir');
-    var bPedir = el('button', 'btn primario', 'Sou pastor do Projeto Silas e quero meu perfil');
+    var bPedir = el('button', 'btn primario', 'Quero meu perfil');
     bPedir.type = 'button';
     bPedir.addEventListener('click', function () { abrirNovo(); });
+    pedir.appendChild(el('div', 'pedir-cap', 'Sou pastor do Projeto Silas'));
     pedir.appendChild(bPedir);
     app.appendChild(pedir);
+
+    var acoesLista = el('nav', 'acoes-lista');
+    acoesLista.setAttribute('aria-label', 'Voltar');
+    var voltarRadar = el('a', 'btn discreto', '‹ RADAR');
+    voltarRadar.href = '/';
+    acoesLista.appendChild(voltarRadar);
+    app.appendChild(acoesLista);
 
     var pag = el('nav', 'paginas');
     pag.setAttribute('aria-label', 'Páginas');
@@ -452,7 +501,7 @@
     pag.appendChild(link('‹ Anterior', pg > 1 ? pg - 1 : null));
     pag.appendChild(el('div', 'pos', 'Página ' + pg + ' de ' + total));
     pag.appendChild(link('Próxima ›', pg < total ? pg + 1 : null));
-    app.appendChild(pag);
+    if (total > 1) app.appendChild(pag);   // com uma página só, some a paginação
 
     app.appendChild(el('div', 'filete base'));
   }
@@ -477,16 +526,13 @@
     'Confira e envie. Quem envia é conferido antes de aparecer.'
   ];
 
-  // "Sou pastor do Projeto Silas e quero meu perfil": pedido de perfil novo (tipo "novo", sem pastor_id)
-  function abrirNovo() {
-    abrirPainel({ id: 'novo', nome: 'Perfil novo' }, 0);
-    painel.dataset.modo = 'novo';
-    ir(0);
-  }
+  // Modos: 'foto' (Foto errada? Troque aqui), 'perfil' (É você? Complete seu perfil),
+  // 'novo' (Quero meu perfil: pedido de perfil novo, tipo "novo", sem pastor_id).
+  function abrirNovo() { abrirPainel({ id: 'novo', nome: 'Perfil novo' }, 'novo'); }
 
-  function abrirPainel(p, inicio) {
+  function abrirPainel(p, modo) {
     atual = p;
-    painel.dataset.modo = inicio === 0 ? 'foto' : 'perfil';
+    painel.dataset.modo = modo;
     fotoB64 = null;
     document.getElementById('previa').textContent = 'Nenhuma foto escolhida ainda';
     document.getElementById('previa').classList.remove('com');
@@ -497,7 +543,7 @@
     document.querySelector('.pn-passos').style.display = '';
     document.getElementById('pn-legenda').style.display = '';
     erro('');
-    ir(inicio);
+    ir(0);
   }
   function fecharPainel() { painel.classList.remove('on'); }
   function erro(m) { document.getElementById('pn-erro').textContent = m || ''; }
@@ -512,8 +558,9 @@
     });
     var modo = painel.dataset.modo;
     var novo = modo === 'novo';
-    document.getElementById('pn-titulo').textContent = passo === 2 ? TITULOS[2]
-      : (novo ? 'Quero meu perfil' : (modo === 'foto' ? TITULOS[0] : TITULOS[1]));
+    var titulo = passo === 2 ? 'Enviar'
+      : (novo ? 'Quero meu perfil' : (modo === 'foto' ? 'Foto errada? Troque aqui' : 'Complete seu perfil'));
+    document.getElementById('pn-titulo').textContent = titulo;
     document.getElementById('pn-legenda').textContent = novo && passo === 1
       ? 'Só o nome completo é obrigatório. O resto é opcional.' : LEGENDAS[passo];
     document.getElementById('pn-voltar').disabled = passo === 0;
@@ -525,6 +572,14 @@
     document.getElementById('obrig-nome').style.display = novo ? '' : 'none';
     erro('');
   }
+
+  // Teclado aberto no celular: o campo em foco sobe para o centro da tela, sem cobrir o botão
+  painel.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT')) {
+      setTimeout(function () { t.scrollIntoView({ block: 'center' }); }, 300);
+    }
+  });
 
   // Reduz a foto no aparelho: orientação corrigida, sem EXIF (o canvas não leva metadados),
   // lado maior até 1400 px, JPEG, com caída de qualidade até caber em 700 KB.
