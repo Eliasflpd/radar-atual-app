@@ -178,4 +178,6 @@ module.exports = {
   MSG_VERIF, MSG_ENVIO, MAX_ERROS, MAX_IP_10MIN,
   telefoneNorm, ipDoCliente, tokenAssinado,
   podeEnviar, iniciarTentativa, errouTentativa, acertou,
+  // usados também por api/_lib/fotos-pastor.js (contador genérico por chave e janela)
+  preparar, contar,
 };

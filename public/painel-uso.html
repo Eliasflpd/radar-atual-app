@@ -177,6 +177,7 @@ body{padding-bottom:26px}
 <div class="wrap" id="corpo">
   <div class="carregando">Buscando no banco…</div>
 </div>
+<div class="wrap" id="fotos-wrap" style="margin-top:clamp(12px,1.8vw,18px)"></div>
 
 <script>
 var D=null;
@@ -215,7 +216,7 @@ function carregar(token,daPorta){
       }
       localStorage.setItem('radar_adm',token);
       document.getElementById('porta').style.display='none';
-      D=d; desenhar(); carregarVisitas(token);
+      TOKEN_ADM=token; D=d; desenhar(); carregarVisitas(token); carregarFotos(token);
     })
     .catch(function(){
       if(daPorta) document.getElementById('porta-erro').textContent='Sem conexão com o servidor.';
@@ -553,6 +554,90 @@ function desenharVisitas(v){
   }
   h+='</div></div></div>';
   box.innerHTML=h;
+}
+
+/* ══ FOTOS PARA APROVAR (pastores do Projeto Silas) ══
+   Lista os envios do próprio pastor (foto e dados). Aprovar NÃO troca a foto no site:
+   a troca final (tirar o fundo no padrão do RADAR) é feita depois, pelo Claude. */
+var TOKEN_ADM=null, PASTORES_SILAS=null;
+var ROTULO_CAMPO={nome_completo:'Nome completo',cargo:'Cargo',funcao_silas:'Função no Projeto Silas',
+  igreja:'Igreja',bairro:'Bairro da igreja',cidade:'Cidade',versiculo:'Versículo ou frase'};
+var CAMPO_ATUAL={nome_completo:'nome',cargo:'funcao',funcao_silas:'funcaoSilas',igreja:'igreja',
+  bairro:'bairro',cidade:'cidade',versiculo:'versiculo'};
+function carregarFotos(token){
+  var pastores = PASTORES_SILAS ? Promise.resolve(PASTORES_SILAS)
+    : fetch('/silas-pastores/pastores.json',{cache:'no-cache'}).then(function(r){return r.json();})
+        .then(function(l){ PASTORES_SILAS=l||[]; return PASTORES_SILAS; }).catch(function(){ return []; });
+  Promise.all([pastores, fetch('/api/dados?fn=fotos-pastor&acao=listar&token='+encodeURIComponent(token))
+      .then(function(r){ return r.json(); }).catch(function(){ return {ok:false,err:'sem conexão'}; })])
+    .then(function(x){ desenharFotos(x[1]); });
+}
+function pastorDe(id){ var a=(PASTORES_SILAS||[]).filter(function(p){return p.id===id;})[0]; return a||null; }
+function desenharFotos(d){
+  var box=document.getElementById('fotos-wrap');
+  if(!box) return;
+  if(!d||!d.ok){
+    box.innerHTML='<div class="card cheia"><h2 class="titulo">Fotos para aprovar</h2><div class="vazio">'
+      +esc((d&&d.err)||'Sem conexão agora.')+'</div></div>';
+    return;
+  }
+  var itens=d.itens||[];
+  var pend=itens.filter(function(i){return i.status==='pendente';}).length;
+  var h='<div class="card cheia"><h2 class="titulo">Fotos para aprovar</h2>'
+    +'<p class="legenda">Compare a foto atual com a nova e confira só o que foi preenchido. '
+    +'Aprovar NÃO troca a foto no site. '+pend+' esperando conferência.</p>'
+    +'<button class="btn ouro" type="button" onclick="baixarAprovadas()">Baixar as aprovadas (JSON)</button>';
+  if(!itens.length){ h+='<div class="vazio">Nenhum envio ainda.</div></div>'; box.innerHTML=h; return; }
+  itens.forEach(function(i){
+    var p=pastorDe(i.pastor_id)||{nome:i.pastor_id,foto:''};
+    var c=i.campos||{};
+    var linhas=Object.keys(ROTULO_CAMPO).filter(function(k){return c[k];}).map(function(k){
+      var atual=p[CAMPO_ATUAL[k]];
+      return '<li><b>'+esc(ROTULO_CAMPO[k])+':</b> '+esc(c[k])
+        +(atual?' <span class="legenda">(atual: '+esc(atual)+')</span>':' <span class="legenda">(vazio hoje)</span>')+'</li>';
+    }).join('');
+    var tipo=i.tipo==='remocao'?'<span class="tag">Pedido de remoção</span>':'<span class="tag">Troca de foto e dados</span>';
+    var st={pendente:'Esperando conferência',aprovada:'Aprovada',recusada:'Recusada'}[i.status]||esc(i.status);
+    var fotoNova=i.tem_imagem
+      ? '<img alt="Foto nova" src="/api/dados?fn=fotos-pastor&acao=imagem&id='+encodeURIComponent(i.id)+'&token='+encodeURIComponent(TOKEN_ADM)+'">'
+      : '<div class="vazio" style="padding:20px 6px">Sem foto nova</div>';
+    var fotoAtual=p.foto?'<img alt="Foto atual" src="/silas-pastores/'+esc(p.foto)+'">':'<div class="vazio">Sem foto</div>';
+    var acao='';
+    if(i.status==='pendente') acao='<button class="btn navy" type="button" onclick="decidir('+i.id+',\'aprovada\')">Aprovar</button> '
+      +'<button class="btn" type="button" onclick="decidir('+i.id+',\'recusada\')">Recusar</button>';
+    else if(i.status==='aprovada') acao='<b>Aprovada: '+(i.tipo==='remocao'?'falta tirar a foto do ar':'falta tirar o fundo e publicar')+'</b>';
+    else acao='<b>Recusada</b>';
+    h+='<div class="envio" style="border-top:1px solid #e2e8ef;margin-top:14px;padding-top:12px">'
+      +'<div class="legenda">'+tipo+' · '+esc(st)+' · '+esc(dt(i.criado_em))+'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px">'
+      +'<div><div class="legenda">Atual: '+esc(p.nome)+'</div>'+fotoAtual+'</div>'
+      +'<div><div class="legenda">Nova</div>'+fotoNova+'</div>'
+      +'<div><div class="legenda">Quem enviou</div><div><b>'+esc(i.nome||'Sem nome')+'</b></div>'
+      +'<div>WhatsApp: '+esc(i.whatsapp||'—')+'</div>'
+      +'<div class="legenda" style="margin-top:6px">Só para confirmar que é o pastor.</div></div>'
+      +'</div>'
+      +(linhas?'<ul style="margin:10px 0 0 18px;line-height:1.5">'+linhas+'</ul>':'')
+      +'<div style="margin-top:10px">'+acao+'</div></div>';
+  });
+  box.innerHTML=h+'</div>';
+  // as imagens e o token ficam no HTML já pronto; nada aqui vem de fora sem escape
+}
+function decidir(id,status){
+  fetch('/api/dados?fn=fotos-pastor&acao=decidir&token='+encodeURIComponent(TOKEN_ADM),
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,status:status})})
+    .then(function(r){return r.json();})
+    .then(function(j){ if(j&&j.ok) carregarFotos(TOKEN_ADM); else alert('Não foi possível salvar: '+((j&&j.err)||'erro')); })
+    .catch(function(){ alert('Sem conexão agora. Tente de novo.'); });
+}
+function baixarAprovadas(){
+  fetch('/api/dados?fn=fotos-pastor&acao=exportar&token='+encodeURIComponent(TOKEN_ADM))
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j||!j.ok){ alert('Não foi possível baixar agora.'); return; }
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));
+      a.download='fotos-aprovadas.json'; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function(){ alert('Sem conexão agora.'); });
 }
 
 /* ── entrada ── */

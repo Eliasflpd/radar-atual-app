@@ -71,6 +71,10 @@
       "destination": "/api/dados?fn=visitas"
     },
     {
+      "source": "/api/fotos-pastor",
+      "destination": "/api/dados?fn=fotos-pastor"
+    },
+    {
       "source": "/api/hist",
       "destination": "/api/dados?fn=hist"
     },
