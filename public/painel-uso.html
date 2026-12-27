@@ -589,28 +589,29 @@ function desenharFotos(d){
     +'<button class="btn ouro" type="button" onclick="baixarAprovadas()">Baixar as aprovadas (JSON)</button>';
   if(!itens.length){ h+='<div class="vazio">Nenhum envio ainda.</div></div>'; box.innerHTML=h; return; }
   itens.forEach(function(i){
-    var p=pastorDe(i.pastor_id)||{nome:i.pastor_id,foto:''};
+    var novo=i.tipo==='novo';
+    var p=novo?{nome:'Perfil novo',foto:''}:(pastorDe(i.pastor_id)||{nome:i.pastor_id,foto:''});
     var c=i.campos||{};
     var linhas=Object.keys(ROTULO_CAMPO).filter(function(k){return c[k];}).map(function(k){
-      var atual=p[CAMPO_ATUAL[k]];
+      var atual=novo?null:p[CAMPO_ATUAL[k]];
       return '<li><b>'+esc(ROTULO_CAMPO[k])+':</b> '+esc(c[k])
         +(atual?' <span class="legenda">(atual: '+esc(atual)+')</span>':' <span class="legenda">(vazio hoje)</span>')+'</li>';
     }).join('');
-    var tipo=i.tipo==='remocao'?'<span class="tag">Pedido de remoção</span>':'<span class="tag">Troca de foto e dados</span>';
+    var tipo=i.tipo==='remocao'?'<span class="tag">Pedido de remoção</span>':(novo?'<span class="tag">Perfil novo</span>':'<span class="tag">Troca de foto e dados</span>');
     var st={pendente:'Esperando conferência',aprovada:'Aprovada',recusada:'Recusada'}[i.status]||esc(i.status);
     var fotoNova=i.tem_imagem
       ? '<img alt="Foto nova" src="/api/dados?fn=fotos-pastor&acao=imagem&id='+encodeURIComponent(i.id)+'&token='+encodeURIComponent(TOKEN_ADM)+'">'
       : '<div class="vazio" style="padding:20px 6px">Sem foto nova</div>';
-    var fotoAtual=p.foto?'<img alt="Foto atual" src="/silas-pastores/'+esc(p.foto)+'">':'<div class="vazio">Sem foto</div>';
+    var fotoAtual=novo?'<div class="vazio" style="padding:20px 6px">Ainda não tem perfil</div>':(p.foto?'<img alt="Foto atual" src="/silas-pastores/'+esc(p.foto)+'">':'<div class="vazio">Sem foto</div>');
     var acao='';
     if(i.status==='pendente') acao='<button class="btn navy" type="button" onclick="decidir('+i.id+',\'aprovada\')">Aprovar</button> '
       +'<button class="btn" type="button" onclick="decidir('+i.id+',\'recusada\')">Recusar</button>';
-    else if(i.status==='aprovada') acao='<b>Aprovada: '+(i.tipo==='remocao'?'falta tirar a foto do ar':'falta tirar o fundo e publicar')+'</b>';
+    else if(i.status==='aprovada') acao='<b>Aprovada: '+(i.tipo==='remocao'?'falta tirar a foto do ar':(novo?'falta criar o perfil, tirar o fundo e publicar':'falta tirar o fundo e publicar'))+'</b>';
     else acao='<b>Recusada</b>';
     h+='<div class="envio" style="border-top:1px solid #e2e8ef;margin-top:14px;padding-top:12px">'
       +'<div class="legenda">'+tipo+' · '+esc(st)+' · '+esc(dt(i.criado_em))+'</div>'
       +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px">'
-      +'<div><div class="legenda">Atual: '+esc(p.nome)+'</div>'+fotoAtual+'</div>'
+      +'<div><div class="legenda">'+(novo?'Perfil':'Atual: '+esc(p.nome))+'</div>'+fotoAtual+'</div>'
       +'<div><div class="legenda">Nova</div>'+fotoNova+'</div>'
       +'<div><div class="legenda">Quem enviou</div><div><b>'+esc(i.nome||'Sem nome')+'</b></div>'
       +'<div>WhatsApp: '+esc(i.whatsapp||'—')+'</div>'

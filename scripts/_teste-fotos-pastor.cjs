@@ -244,6 +244,44 @@ teste('pedido de remoção: aceito, sem foto nem dados', async () => {
   assert.strictEqual(db.envios[db.envios.length - 1].tipo, 'remocao');
 });
 
+const enviarNovo = (extra, ip) => chamar({ query: { acao: 'enviar' }, ip,
+  body: Object.assign({ tipo: 'novo', whatsapp: '98900000002', autorizacao: true }, extra) });
+
+teste('perfil novo sem nome completo -> 400', async () => {
+  const r = await enviarNovo({ cidade: 'Imperatriz' }, '10.6.0.1');
+  assert.strictEqual(r.code, 400);
+  assert.match(r.body.err, /nome completo/);
+});
+
+teste('perfil novo só com o nome -> 200, tipo novo, sem pastor_id existente', async () => {
+  const r = await enviarNovo({ nome_completo: 'Pr. Novo Nome' }, '10.6.0.2');
+  assert.strictEqual(r.code, 200);
+  assert.match(r.body.msg, /seu perfil entra no ar/);
+  const e = db.envios[db.envios.length - 1];
+  assert.strictEqual(e.tipo, 'novo');
+  assert.strictEqual(e.pastor_id, 'novo');
+  assert.strictEqual(e.status, 'pendente');
+});
+
+teste('perfil novo com nome, foto e cargo -> 200 com imagem', async () => {
+  const r = await enviarNovo({ nome_completo: 'Auxiliar Teste', cargo: 'Auxiliar', imagem: b64(JPEG) }, '10.6.0.3');
+  assert.strictEqual(r.code, 200);
+  assert.ok(Buffer.isBuffer(db.envios[db.envios.length - 1].imagem));
+});
+
+teste('perfil novo sem autorização ou sem WhatsApp -> 400', async () => {
+  const a = await chamar({ query: { acao: 'enviar' }, ip: '10.6.0.4', body: { tipo: 'novo', whatsapp: '98900000002', nome_completo: 'X' } });
+  const b2 = await chamar({ query: { acao: 'enviar' }, ip: '10.6.0.5', body: { tipo: 'novo', autorizacao: true, nome_completo: 'X' } });
+  assert.strictEqual(a.code, 400); assert.strictEqual(b2.code, 400);
+});
+
+teste('perfil novo: teto global de 50 por dia, o 51º recusa', async () => {
+  for (const k of [...db.limites.keys()]) if (k.startsWith('fotos-novo')) db.limites.delete(k);
+  let ultimo = null;
+  for (let i = 0; i < 51; i++) ultimo = await enviarNovo({ nome_completo: 'Pessoa ' + i }, '10.5.' + i + '.1');
+  assert.strictEqual(ultimo.code, 429);
+});
+
 teste('o bloco de envio nunca usa /api/visita (rota intacta)', async () => {
   const fs = require('fs');
   const txt = fs.readFileSync(path.join(__dirname, '..', 'api', '_lib', 'visita.js'), 'utf8');

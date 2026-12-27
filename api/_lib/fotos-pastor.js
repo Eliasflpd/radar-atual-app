@@ -18,6 +18,7 @@ const MAX_IMG_BYTES = 700 * 1024;                       // alvo depois de reduzi
 const MAX_IMG_B64 = Math.ceil(MAX_IMG_BYTES * 4 / 3) + 64;
 const LIM_IP_DIA = 20;
 const LIM_PASTOR_DIA = 10;
+const LIM_NOVO_DIA = 50;   // perfil novo não tem pastor: teto global por dia (a divulgação em grupo pode trazer muitos)
 const DIA_S = 24 * 60 * 60;
 const CARGOS = ['Presidente de campo', 'Auxiliar', 'Dirigente de congregação',
                 'Evangelista', 'Presbítero', 'Outro'];
@@ -123,7 +124,11 @@ async function enviar(req, res) {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, err: 'use POST' }); return; }
 
   const b = corpo(req);
-  const pastor = PASTORES.find(p => p && p.id === String(b.pastor_id || ''));
+  // tipo "novo": pedido de perfil de quem ainda não está na lista (não tem pastor_id)
+  const novo = b.tipo === 'novo';
+  const pastor = novo
+    ? { id: 'novo' }
+    : PASTORES.find(p => p && p.id === String(b.pastor_id || ''));
   if (!pastor) { res.status(404).json({ ok: false, err: 'Pastor não encontrado.' }); return; }
 
   if (b.autorizacao !== true && b.autorizacao !== 'true') {
@@ -143,7 +148,7 @@ async function enviar(req, res) {
   }
 
   // pedido de remoção: só o pedido, sem foto nem dados
-  const remocao = b.tipo === 'remocao';
+  const remocao = !novo && b.tipo === 'remocao';
   let campos = {};
   let imagem = null, imagemTipo = null;
 
@@ -151,6 +156,12 @@ async function enviar(req, res) {
     const lc = lerCampos(b);
     if (lc.erro) { res.status(400).json({ ok: false, err: lc.erro }); return; }
     campos = lc.campos;
+
+    // perfil novo: o nome completo é obrigatório; o resto é opcional
+    if (novo && !campos.nome_completo) {
+      res.status(400).json({ ok: false, err: 'Informe o seu nome completo para criar o perfil.' });
+      return;
+    }
 
     if (b.imagem != null && String(b.imagem) !== '') {
       let s = String(b.imagem);
@@ -183,18 +194,27 @@ async function enviar(req, res) {
       const n = await LIM.contar(c, 'fotos-ip:' + hashIp(ip), 'dia', DIA_S);
       if (n > LIM_IP_DIA) { res.status(429).json({ ok: false, err: 'Você já enviou vários pedidos hoje. Tente amanhã.' }); return; }
     }
-    const np = await LIM.contar(c, 'fotos-pastor:' + pastor.id, 'dia', DIA_S);
-    if (np > LIM_PASTOR_DIA) { res.status(429).json({ ok: false, err: 'Muitos pedidos para este perfil hoje. Tente amanhã.' }); return; }
+    if (novo) {
+      // não há pastor para limitar: teto global de pedidos de perfil novo por dia
+      const nn = await LIM.contar(c, 'fotos-novo', 'dia', DIA_S);
+      if (nn > LIM_NOVO_DIA) { res.status(429).json({ ok: false, err: 'Recebemos muitos pedidos hoje. Tente amanhã.' }); return; }
+    } else {
+      const np = await LIM.contar(c, 'fotos-pastor:' + pastor.id, 'dia', DIA_S);
+      if (np > LIM_PASTOR_DIA) { res.status(429).json({ ok: false, err: 'Muitos pedidos para este perfil hoje. Tente amanhã.' }); return; }
+    }
 
+    const tipoBanco = remocao ? 'remocao' : (novo ? 'novo' : 'troca');
     await c.query(
       `insert into radar_fotos_pastor(pastor_id, tipo, nome, whatsapp, imagem, imagem_tipo, campos, status, ip_hash)
        values($1, $2, $3, $4, $5, $6, $7::jsonb, 'pendente', $8)`,
-      [pastor.id, remocao ? 'remocao' : 'troca', nomeEnvio, whats, imagem, imagemTipo,
+      [pastor.id, tipoBanco, nomeEnvio, whats, imagem, imagemTipo,
        JSON.stringify(campos), ip ? hashIp(ip) : null]);
 
     res.status(200).json({ ok: true, msg: remocao
       ? 'Recebemos o seu pedido de remoção. A conferência é feita pelo Elias.'
-      : 'Recebemos! Sua foto entra no ar depois da conferência.' });
+      : (novo
+        ? 'Recebemos o seu pedido! Depois da conferência, o seu perfil entra no ar.'
+        : 'Recebemos! Sua foto entra no ar depois da conferência.') });
   } catch (e) {
     res.status(503).json({ ok: false, err: 'Não foi possível receber agora. Tente de novo daqui a pouco.' });
   } finally {

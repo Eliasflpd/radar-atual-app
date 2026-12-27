@@ -80,10 +80,17 @@
   .btn[aria-disabled="true"]{opacity:.35;pointer-events:none}
   /* ---------- LISTA (2 ou mais pastores) ---------- */
   .grade{
-    position:absolute;top:15vh;bottom:11vh;left:4vw;right:4vw;
+    position:absolute;top:13vh;bottom:22vh;left:4vw;right:4vw;
     display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
     gap:2.4vh 3vw;
   }
+  /* um pastor só: um cartão centralizado, sem vazio grande em volta */
+  .grade.um{grid-template-columns:minmax(0,min(56vw,560px));grid-template-rows:1fr;justify-content:center;top:13vh;bottom:24vh}
+  .pedir{
+    position:absolute;left:4vw;right:4vw;bottom:calc(12.5vh + env(safe-area-inset-bottom));
+    display:flex;justify-content:center;
+  }
+  .pedir .btn{height:44px;font-size:17px;white-space:normal;text-align:center;line-height:1.15;padding:8px 18px;max-width:100%}
   .cartao{
     display:flex;flex-direction:column;align-items:center;min-height:0;
     text-decoration:none;color:#fff;
@@ -130,6 +137,7 @@
   .pn-passo{display:none;flex-direction:column;gap:1.1vh;min-height:0}
   .pn-passo.on{display:flex}
   .pn-passo h3{font-size:clamp(19px,2.8vh,24px);font-weight:800;color:#fff}
+  .obrig{color:#F3C969;font-weight:800}
   .dicas{list-style:none;display:grid;gap:.7vh;font-size:15px;color:#E6ECF4;line-height:1.3}
   .dicas li::before{content:"\2713\00a0";color:#F3C969;font-weight:800}
   .previa{
@@ -182,6 +190,7 @@
   }
   @media (max-width:640px){
     .grade{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
+    .grade.um{grid-template-columns:minmax(0,min(88vw,560px));grid-template-rows:1fr;align-content:center}
   }
 </style>
 </head>
@@ -223,8 +232,9 @@
       <!-- PASSO 2: DADOS -->
       <div class="pn-passo" data-passo="1">
         <h3>2 · Dados do perfil</h3>
+        <div class="nota" id="nota-novo" style="display:none">Para criar o perfil, o nome completo é obrigatório. O resto é opcional.</div>
         <div class="campos">
-          <div class="campo larga"><label for="c-nome">Nome completo</label><input id="c-nome" maxlength="100" autocomplete="name"></div>
+          <div class="campo larga"><label for="c-nome">Nome completo <span class="obrig" id="obrig-nome" style="display:none">(obrigatório)</span></label><input id="c-nome" maxlength="100" autocomplete="name"></div>
           <div class="campo"><label for="c-cargo">Cargo</label>
             <select id="c-cargo">
               <option value="">Escolha (opcional)</option>
@@ -402,7 +412,7 @@
     var pg = Math.min(Math.max(pgPedida, 1), total);
     var fatia = todos.slice((pg - 1) * POR_PAGINA, pg * POR_PAGINA);
 
-    var grade = el('div', 'grade');
+    var grade = el('div', 'grade' + (fatia.length === 1 ? ' um' : ''));
     fatia.forEach(function (p) {
       var a = el('a', 'cartao');
       a.href = '?p=' + encodeURIComponent(p.id);
@@ -419,6 +429,13 @@
       grade.appendChild(a);
     });
     app.appendChild(grade);
+
+    var pedir = el('div', 'pedir');
+    var bPedir = el('button', 'btn primario', 'Sou pastor do Projeto Silas e quero meu perfil');
+    bPedir.type = 'button';
+    bPedir.addEventListener('click', function () { abrirNovo(); });
+    pedir.appendChild(bPedir);
+    app.appendChild(pedir);
 
     var pag = el('nav', 'paginas');
     pag.setAttribute('aria-label', 'Páginas');
@@ -460,6 +477,13 @@
     'Confira e envie. Quem envia é conferido antes de aparecer.'
   ];
 
+  // "Sou pastor do Projeto Silas e quero meu perfil": pedido de perfil novo (tipo "novo", sem pastor_id)
+  function abrirNovo() {
+    abrirPainel({ id: 'novo', nome: 'Perfil novo' }, 0);
+    painel.dataset.modo = 'novo';
+    ir(0);
+  }
+
   function abrirPainel(p, inicio) {
     atual = p;
     painel.dataset.modo = inicio === 0 ? 'foto' : 'perfil';
@@ -486,11 +510,19 @@
     document.querySelectorAll('.pn-passos span').forEach(function (s, i) {
       s.classList.toggle('on', i <= passo);
     });
-    document.getElementById('pn-titulo').textContent = passo === 2 ? TITULOS[2] : (painel.dataset.modo === 'foto' ? TITULOS[0] : TITULOS[1]);
-    document.getElementById('pn-legenda').textContent = LEGENDAS[passo];
+    var modo = painel.dataset.modo;
+    var novo = modo === 'novo';
+    document.getElementById('pn-titulo').textContent = passo === 2 ? TITULOS[2]
+      : (novo ? 'Quero meu perfil' : (modo === 'foto' ? TITULOS[0] : TITULOS[1]));
+    document.getElementById('pn-legenda').textContent = novo && passo === 1
+      ? 'Só o nome completo é obrigatório. O resto é opcional.' : LEGENDAS[passo];
     document.getElementById('pn-voltar').disabled = passo === 0;
     document.getElementById('pn-proximo').textContent = passo === 2 ? 'Enviar' : 'Próximo ›';
-    document.getElementById('pn-pular').style.display = passo === 2 ? 'none' : '';
+    // no perfil novo, o passo de dados não pode ser pulado (o nome é obrigatório)
+    document.getElementById('pn-pular').style.display = (passo === 2 || (novo && passo === 1)) ? 'none' : '';
+    document.getElementById('e-remover').style.display = novo ? 'none' : '';
+    document.getElementById('nota-novo').style.display = novo ? '' : 'none';
+    document.getElementById('obrig-nome').style.display = novo ? '' : 'none';
     erro('');
   }
 
@@ -587,8 +619,11 @@
     if (whats.length < 10) return erro('Informe o WhatsApp com DDD. Ele não aparece no perfil.');
     if (!autor) return erro('Marque a autorização para enviar.');
     var c = lerCampos();
+    var novo = painel.dataset.modo === 'novo';
+    if (novo && !c.nome_completo) return erro('Informe o seu nome completo. É o único campo obrigatório.');
     if (!remocao && !temAlgo(c)) return erro('Preencha pelo menos um item. Se quiser, comece pela foto ou pela cidade.');
-    var corpo = { pastor_id: atual.id, autorizacao: true, whatsapp: whats, nome: nome, tipo: remocao ? 'remocao' : 'troca' };
+    var corpo = { pastor_id: atual.id, autorizacao: true, whatsapp: whats, nome: nome,
+      tipo: remocao ? 'remocao' : (novo ? 'novo' : 'troca') };
     if (!remocao) {
       Object.keys(c).forEach(function (k) { corpo[k] = c[k]; });
       if (fotoB64) corpo.imagem = fotoB64;
@@ -622,6 +657,9 @@
   document.getElementById('pn-pular').addEventListener('click', function () { ir(passo + 1); });
   document.getElementById('pn-proximo').addEventListener('click', function () {
     if (passo === 2) return enviar(false);
+    if (passo === 1 && painel.dataset.modo === 'novo' && !document.getElementById('c-nome').value.trim()) {
+      return erro('Informe o seu nome completo. É o único campo obrigatório.');
+    }
     ir(passo + 1);
   });
   document.getElementById('e-remover').addEventListener('click', function () { enviar(true); });
@@ -639,9 +677,9 @@
       if (pidPedido) {
         todos.some(function (p) { if (p.id === pidPedido) { escolhido = p; return true; } return false; });
       }
+      // Sem ?p=, sempre a lista (mesmo com 1 pastor): a página vai para um grupo e precisa de porta de entrada.
       if (escolhido) return perfil(escolhido, multi);
-      if (multi) return lista(todos);
-      perfil(todos[0], false);
+      lista(todos);
     })
     .catch(function () { vazio(); });
 })();
