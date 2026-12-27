@@ -612,6 +612,9 @@ const HANDLERS = {
   // visitas = painel do pastor, com RADAR_ADMIN_TOKEN. Ver api/_lib/visita.js.
   visita:       require('./_lib/visita.js').registrar,
   visitas:      require('./_lib/visita.js').painel,
+  // FOTO E PERFIL DOS PASTORES DO PROJETO SILAS: envio público (fila de aprovação) e
+  // admin com RADAR_ADMIN_TOKEN. Ver api/_lib/fotos-pastor.js.
+  'fotos-pastor': require('./_lib/fotos-pastor.js'),
   uso:          uso,
   pregado:      pregado,
   musicas:      musicas,
