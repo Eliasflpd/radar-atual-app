@@ -13,6 +13,9 @@ const crypto = require('crypto');
 const { Client } = require('pg');
 const LIM = require('./limites.js');
 const PASTORES = require('../../public/silas-pastores/pastores.json');
+// itens da aba Transferências (CEADEMA AGO 2026): o alvo "ago-<n>" só vale se o número estiver nesta lista
+const AGO_NUMEROS = require('./ago-transf-numeros.json');
+const TAM_ALVO_NOME = 160;
 
 const MAX_IMG_BYTES = 700 * 1024;                       // alvo depois de reduzir no aparelho
 const MAX_IMG_B64 = Math.ceil(MAX_IMG_BYTES * 4 / 3) + 64;
@@ -45,6 +48,7 @@ async function garantir(c) {
     criado_em timestamptz not null default now(),
     decidido_em timestamptz
   )`);
+  await c.query(`alter table radar_fotos_pastor add column if not exists alvo_nome text`);
   tabelaPronta = true;
 }
 
@@ -126,10 +130,17 @@ async function enviar(req, res) {
   const b = corpo(req);
   // tipo "novo": pedido de perfil de quem ainda não está na lista (não tem pastor_id)
   const novo = b.tipo === 'novo';
+  // alvo "ago-<n>": um item da aba Transferências (só foto, nome e WhatsApp para conferência)
+  const idPedido = String(b.pastor_id || '');
+  const ago = /^ago-\d{1,3}$/.test(idPedido);
   const pastor = novo
     ? { id: 'novo' }
-    : PASTORES.find(p => p && p.id === String(b.pastor_id || ''));
-  if (!pastor) { res.status(404).json({ ok: false, err: 'Pastor não encontrado.' }); return; }
+    : ago
+      ? (AGO_NUMEROS.includes(idPedido.slice(4)) ? { id: idPedido } : null)
+      : PASTORES.find(p => p && p.id === idPedido);
+  if (!pastor) { res.status(404).json({ ok: false, err: ago ? 'Item não encontrado na lista.' : 'Pastor não encontrado.' }); return; }
+  const alvoNome = ago ? texto(b.alvo_nome) : null;
+  if (ago && alvoNome && alvoNome.length > TAM_ALVO_NOME) { res.status(400).json({ ok: false, err: 'Nome do item muito longo.' }); return; }
 
   if (b.autorizacao !== true && b.autorizacao !== 'true') {
     res.status(400).json({ ok: false, err: 'Marque a autorização para enviar: "Sou eu e autorizo mostrar estas informações no RADAR".' });
@@ -153,7 +164,7 @@ async function enviar(req, res) {
   let imagem = null, imagemTipo = null;
 
   if (!remocao) {
-    const lc = lerCampos(b);
+    const lc = ago ? { campos: {} } : lerCampos(b);
     if (lc.erro) { res.status(400).json({ ok: false, err: lc.erro }); return; }
     campos = lc.campos;
 
@@ -177,7 +188,8 @@ async function enviar(req, res) {
       imagem = buf;
     }
 
-    if (!imagem && Object.keys(campos).length === 0) {
+    if (ago && !imagem) { res.status(400).json({ ok: false, err: 'Escolha uma foto para enviar.' }); return; }
+    if (!ago && !imagem && Object.keys(campos).length === 0) {
       res.status(400).json({ ok: false, err: 'Preencha pelo menos um item. Se quiser, comece pela foto ou pela cidade.' });
       return;
     }
@@ -205,10 +217,10 @@ async function enviar(req, res) {
 
     const tipoBanco = remocao ? 'remocao' : (novo ? 'novo' : 'troca');
     await c.query(
-      `insert into radar_fotos_pastor(pastor_id, tipo, nome, whatsapp, imagem, imagem_tipo, campos, status, ip_hash)
-       values($1, $2, $3, $4, $5, $6, $7::jsonb, 'pendente', $8)`,
+      `insert into radar_fotos_pastor(pastor_id, tipo, nome, whatsapp, imagem, imagem_tipo, campos, status, ip_hash, alvo_nome)
+       values($1, $2, $3, $4, $5, $6, $7::jsonb, 'pendente', $8, $9)`,
       [pastor.id, tipoBanco, nomeEnvio, whats, imagem, imagemTipo,
-       JSON.stringify(campos), ip ? hashIp(ip) : null]);
+       JSON.stringify(campos), ip ? hashIp(ip) : null, alvoNome]);
 
     res.status(200).json({ ok: true, msg: remocao
       ? 'Recebemos o seu pedido de remoção. A conferência é feita pelo Elias.'
@@ -235,7 +247,7 @@ async function admin(acao, req, res) {
 
     if (acao === 'listar') {
       const r = await c.query(
-        `select id, pastor_id, tipo, nome, whatsapp, campos, status, criado_em, decidido_em,
+        `select id, pastor_id, alvo_nome, tipo, nome, whatsapp, campos, status, criado_em, decidido_em,
                 imagem_tipo, (imagem is not null) as tem_imagem
            from radar_fotos_pastor
           order by criado_em desc

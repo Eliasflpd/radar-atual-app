@@ -15,7 +15,7 @@ class ClienteFalso {
   async end() {}
   async query(sql, p = []) {
     const s = sql.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (s.startsWith('create ')) return { rows: [], rowCount: 0 };
+    if (s.startsWith('create ') || s.startsWith('alter ')) return { rows: [], rowCount: 0 };
     if (s.startsWith('delete from seguranca_limites')) return { rows: [], rowCount: 0 };
     if (s.startsWith('insert into seguranca_limites')) {
       const k = p[0] + '|' + p[1];
@@ -25,7 +25,7 @@ class ClienteFalso {
     }
     if (s.startsWith('insert into radar_fotos_pastor')) {
       db.envios.push({ id: db.seq++, pastor_id: p[0], tipo: p[1], nome: p[2], whatsapp: p[3], imagem: p[4],
-        imagem_tipo: p[5], campos: JSON.parse(p[6]), status: 'pendente', ip_hash: p[7], criado_em: new Date() });
+        imagem_tipo: p[5], campos: JSON.parse(p[6]), status: 'pendente', ip_hash: p[7], alvo_nome: p[8], criado_em: new Date() });
       return { rows: [], rowCount: 1 };
     }
     if (s.includes('from radar_fotos_pastor') && s.includes('where id = $1')) {
@@ -294,6 +294,40 @@ teste('o bloco de envio nunca usa /api/visita (rota intacta)', async () => {
   const fs = require('fs');
   const txt = fs.readFileSync(path.join(__dirname, '..', 'api', '_lib', 'visita.js'), 'utf8');
   assert.ok(txt.includes('radar_visitas'));
+});
+
+teste('alvo ago-81 (item da lista): só foto -> 200, guarda o nome do item', async () => {
+  const r = await enviarAs({ pastor_id: 'ago-81', alvo_nome: '81. Pr. Genael dos Santos', autorizacao: true,
+    whatsapp: '98900000001', imagem: 'data:image/jpeg;base64,' + b64(JPEG), cidade: 'ignorada', tipo: 'troca' }, '10.9.1.1');
+  assert.strictEqual(r.code, 200);
+  const e = db.envios[db.envios.length - 1];
+  assert.strictEqual(e.pastor_id, 'ago-81');
+  assert.strictEqual(e.alvo_nome, '81. Pr. Genael dos Santos');
+  assert.deepStrictEqual(e.campos, {}, 'campos de texto não valem para o item da aba');
+});
+
+teste('alvo ago fora da lista (ago-999, ago-0, ago-81x) -> 404', async () => {
+  for (const id of ['ago-999', 'ago-0', 'ago-81x']) {
+    const r = await enviarAs({ pastor_id: id, whatsapp: '98900000001', imagem: 'data:image/jpeg;base64,' + b64(JPEG) }, '10.9.1.2');
+    assert.strictEqual(r.code, 404, id);
+  }
+});
+
+teste('alvo ago sem foto -> 400 (não aceita só texto)', async () => {
+  const r = await enviarAs({ pastor_id: 'ago-82', whatsapp: '98900000001', cidade: 'Barra' }, '10.9.1.3');
+  assert.strictEqual(r.code, 400);
+  assert.match(r.body.err, /Escolha uma foto/);
+});
+
+teste('alvo ago com nome do item longo demais -> 400', async () => {
+  const r = await enviarAs({ pastor_id: 'ago-83', alvo_nome: 'x'.repeat(200), whatsapp: '98900000001',
+    imagem: 'data:image/jpeg;base64,' + b64(JPEG) }, '10.9.1.4');
+  assert.strictEqual(r.code, 400);
+});
+
+teste('alvo ago pedido de remoção (sem foto) -> 200', async () => {
+  const r = await enviarAs({ pastor_id: 'ago-84', alvo_nome: '84. Pr. José', tipo: 'remocao', whatsapp: '98900000001', autorizacao: true }, '10.9.1.5');
+  assert.strictEqual(r.code, 200);
 });
 
 (async () => {

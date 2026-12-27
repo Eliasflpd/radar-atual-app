@@ -613,6 +613,8 @@
   function abrirPainel(p, modo) {
     atual = p;
     painel.dataset.modo = modo;
+    // alvo "ago-<n>" (item da aba Transferências, aberto por iframe): só foto, sem os dados do pastor
+    painel.dataset.alvo = /^ago-\d{1,3}$/.test(p.id) ? 'ago' : '';
     fotoB64 = null;
     document.getElementById('previa').textContent = 'Nenhuma foto escolhida ainda';
     document.getElementById('previa').classList.remove('com');
@@ -629,10 +631,16 @@
     erro('');
     ir(0);
   }
-  function fecharPainel() { painel.classList.remove('on'); }
+  function fecharPainel() {
+    painel.classList.remove('on');
+    if (window.parent !== window) { try { window.parent.postMessage({ silas: 'fechar' }, location.origin); } catch (e) {} }
+  }
   function erro(m) { document.getElementById('pn-erro').textContent = m || ''; }
 
   function ir(n) {
+    var ago = painel.dataset.alvo === 'ago';
+    // item da aba: pula o passo de dados (só foto, nome e WhatsApp)
+    if (ago && n === 1) n = n > passo ? 2 : 0;
     passo = Math.max(0, Math.min(2, n));
     document.querySelectorAll('.pn-passo').forEach(function (s) {
       s.classList.toggle('on', parseInt(s.getAttribute('data-passo'), 10) === passo);
@@ -643,14 +651,17 @@
     var modo = painel.dataset.modo;
     var novo = modo === 'novo';
     var titulo = passo === 2 ? 'Enviar'
-      : (novo ? 'Quero meu perfil' : (modo === 'foto' ? 'Foto errada? Troque aqui' : 'Complete seu perfil'));
+      : (novo ? 'Quero meu perfil'
+        : (ago ? (modo === 'foto' ? 'Foto errada? Troque aqui' : 'Sua foto? Envie aqui')
+          : (modo === 'foto' ? 'Foto errada? Troque aqui' : 'Complete seu perfil')));
     document.getElementById('pn-titulo').textContent = titulo;
-    document.getElementById('pn-legenda').textContent = novo && passo === 1
-      ? 'Só o nome completo é obrigatório. O resto é opcional.' : LEGENDAS[passo];
+    document.getElementById('pn-legenda').textContent = ago && passo !== 2
+      ? (atual.nome + '. Envie só a sua foto: ela é conferida antes de aparecer.')
+      : (novo && passo === 1 ? 'Só o nome completo é obrigatório. O resto é opcional.' : LEGENDAS[passo]);
     document.getElementById('pn-voltar').disabled = passo === 0;
     document.getElementById('pn-proximo').textContent = passo === 2 ? 'Enviar' : 'Próximo ›';
     // no perfil novo, o passo de dados não pode ser pulado (o nome é obrigatório)
-    document.getElementById('pn-pular').style.display = (passo === 2 || (novo && passo === 1)) ? 'none' : '';
+    document.getElementById('pn-pular').style.display = (passo === 2 || ago || (novo && passo === 1)) ? 'none' : '';
     document.getElementById('e-remover').style.display = novo ? 'none' : '';
     document.getElementById('nota-novo').style.display = novo ? '' : 'none';
     document.getElementById('obrig-nome').style.display = novo ? '' : 'none';
@@ -760,9 +771,12 @@
     var c = lerCampos();
     var novo = painel.dataset.modo === 'novo';
     if (novo && !c.nome_completo) return erro('Informe o seu nome completo. É o único campo obrigatório.');
-    if (!remocao && !temAlgo(c)) return erro('Preencha pelo menos um item. Se quiser, comece pela foto ou pela cidade.');
+    if (!remocao && !ago && !temAlgo(c)) return erro('Preencha pelo menos um item. Se quiser, comece pela foto ou pela cidade.');
+    var ago = painel.dataset.alvo === 'ago';
+    if (ago && !remocao && !fotoB64) return erro('Escolha uma foto para enviar.');
     var corpo = { pastor_id: atual.id, autorizacao: true, whatsapp: whats, nome: nome,
       tipo: remocao ? 'remocao' : (novo ? 'novo' : 'troca') };
+    if (ago) corpo.alvo_nome = atual.nome;
     if (!remocao) {
       Object.keys(c).forEach(function (k) { corpo[k] = c[k]; });
       if (fotoB64) corpo.imagem = fotoB64;
@@ -822,6 +836,14 @@
       if (escolhido) return perfil(escolhido, multi);
       if (todos.length < 4) return convite(todos);
       lista(todos);
+    })
+    .then(function () {
+      // aberto pelo quadro da aba Transferências: abre direto o painel do item
+      var pp = new URLSearchParams(location.search);
+      var alvo = pp.get('painel');
+      if (!alvo || !/^ago-\d{1,3}$/.test(alvo)) return;
+      var nomeItem = (pp.get('nome') || alvo).slice(0, 160);
+      abrirPainel({ id: alvo, nome: nomeItem }, pp.get('modo') === 'foto' ? 'foto' : 'sua-foto');
     })
     .catch(function () { vazio(); });
 })();
