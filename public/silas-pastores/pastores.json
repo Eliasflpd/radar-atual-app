@@ -1,7 +1,57 @@
 [
   {
+    "id": "aguinaldo",
+    "nome": "Pr. Aguinaldo",
+    "foto": "fotos/aguinaldo.webp"
+  },
+  {
+    "id": "antonio-araujo",
+    "nome": "Pr. Antônio Araújo",
+    "foto": "fotos/antonio-araujo.webp"
+  },
+  {
     "id": "david-batalha",
     "nome": "Pr. David Batalha",
     "foto": "fotos/david-batalha.webp"
+  },
+  {
+    "id": "elivaldo-pedrosa",
+    "nome": "Pr. Elivaldo Pedrosa",
+    "foto": "fotos/elivaldo-pedrosa.webp"
+  },
+  {
+    "id": "francisco-joaquim",
+    "nome": "Pr. Francisco Joaquim",
+    "foto": "fotos/francisco-joaquim.webp"
+  },
+  {
+    "id": "joel",
+    "nome": "Pr. Joel",
+    "foto": "fotos/joel.webp"
+  },
+  {
+    "id": "joilson-silva",
+    "nome": "Pr. Joilson Silva",
+    "foto": "fotos/joilson-silva.webp"
+  },
+  {
+    "id": "jonata",
+    "nome": "Pr. Jonata",
+    "foto": "fotos/jonata.webp"
+  },
+  {
+    "id": "jose-domingos",
+    "nome": "Pr. José Domingos",
+    "foto": "fotos/jose-domingos.webp"
+  },
+  {
+    "id": "otoniel",
+    "nome": "Pr. Otoniel",
+    "foto": "fotos/otoniel.webp"
+  },
+  {
+    "id": "oziel-araujo",
+    "nome": "Pr. Oziel Araújo",
+    "foto": "fotos/oziel-araujo.webp"
   }
 ]
