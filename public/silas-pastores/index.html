@@ -251,6 +251,16 @@
     .campos{grid-template-columns:1fr}
     .pn-rodape .btn{font-size:15px;padding:0 12px}
   }
+  /* tablet em pé: passos um embaixo do outro, igual ao celular, ocupando a tela */
+  @media (min-width:641px) and (orientation:portrait){
+    .convite{top:9vh;bottom:4vh;justify-content:space-evenly}
+    .passos-convite{flex-direction:column;flex-wrap:nowrap;gap:1.6vh;max-width:680px}
+    .passo-c{flex:0 0 auto;width:100%;max-width:none;flex-direction:row;justify-content:flex-start;gap:26px;padding:1.8vh 30px}
+    .passo-c .txt{font-size:28px;text-align:left}
+    .convite .btn.grande{min-width:680px;max-width:88vw}
+    .convite .acoes-c{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1.8vh 20px}
+    .convite .voltar{margin-top:0}
+  }
   @media (max-width:640px){
     .grade{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
     .grade.um{grid-template-columns:minmax(0,min(88vw,560px));grid-template-rows:1fr;align-content:center}
