@@ -106,10 +106,14 @@
   }
   .pedir-cap{font-size:17px;color:#D5DFEC;text-align:center}
   .acoes-lista{position:absolute;left:4vw;right:4vw;bottom:calc(calc(var(--vh,1vh) * 3.8) + env(safe-area-inset-bottom));display:flex;justify-content:center}
-  /* várias páginas: paginação logo acima do botão "‹ RADAR"; com uma página só ela some */
-  .multi .paginas{bottom:calc(calc(var(--vh,1vh) * 11.5) + env(safe-area-inset-bottom))}
-  .multi .pedir{bottom:calc(calc(var(--vh,1vh) * 19) + env(safe-area-inset-bottom))}
-  .multi .grade{bottom:calc(var(--vh,1vh) * 30)}
+  /* várias páginas: rodapé em duas linhas (RADAR + Quero meu perfil; Anterior + Próxima) e o resto da tela para as fotos */
+  .multi .paginas{bottom:calc(calc(var(--vh,1vh) * 3) + env(safe-area-inset-bottom))}
+  .multi .pedir,.multi .acoes-lista{bottom:calc(calc(var(--vh,1vh) * 3) + 54px + env(safe-area-inset-bottom));pointer-events:none}
+  .multi .pedir{align-items:flex-end}
+  .multi .acoes-lista{justify-content:flex-start}
+  .multi .pedir .btn,.multi .acoes-lista .btn{pointer-events:auto;height:44px}
+  .multi .pedir-cap{display:none}
+  .multi .grade{top:calc(var(--vh,1vh) * 9.5);bottom:calc(calc(var(--vh,1vh) * 4.5) + 104px)}
   .pedir .btn{height:44px;font-size:17px;white-space:normal;text-align:center;line-height:1.15;padding:8px 18px;max-width:100%}
   .cartao{
     display:flex;flex-direction:column;align-items:center;min-height:0;
@@ -275,7 +279,13 @@
     .convite .acoes-c{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:calc(var(--vh,1vh) * 1.8) 20px}
     .convite .voltar{margin-top:0}
   }
+  @media (min-width:641px) and (orientation:portrait){
+    .multi .grade{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--vh,1vh) * 1.2) 3vw}
+    .multi .cartao .nm{min-height:0;margin-top:4px;white-space:nowrap}
+  }
   @media (max-width:640px){
+    .multi .grade{top:calc(var(--vh,1vh) * 7.5);gap:calc(var(--vh,1vh) * 1) 3vw}
+    .multi .cartao .nm{font-size:17px;min-height:0;margin-top:4px;white-space:nowrap}
     .grade{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
     .grade.um{grid-template-columns:minmax(0,min(88vw,560px));grid-template-rows:1fr;align-content:center}
     .grade.poucos{top:calc(var(--vh,1vh) * 18);bottom:calc(var(--vh,1vh) * 22);align-content:center;grid-template-columns:repeat(var(--n),minmax(0,min(calc(86vw / var(--n)),240px)))}
@@ -464,7 +474,16 @@
     app.appendChild(img);
 
     var texto = el('section', 'base-texto');
-    var nomeEl = el('h1', 'nome', p.nome);
+    var nomeEl = el('h1', 'nome', p.nome.replace(/^Pr\. /, 'Pr.\u00a0'));
+    // nome em no máximo 2 linhas, para nunca encostar na etiqueta e nos botões
+    var caber = function () {
+      if (!nomeEl.isConnected) { window.removeEventListener('resize', caber); return; }
+      nomeEl.style.fontSize = '';
+      var t = parseFloat(getComputedStyle(nomeEl).fontSize);
+      while (t > 28 && (nomeEl.scrollWidth > nomeEl.clientWidth + 1 || nomeEl.offsetHeight > t * 1.05 * 2.4)) { t -= 2; nomeEl.style.fontSize = t + 'px'; }
+    };
+    window.addEventListener('resize', caber);
+    requestAnimationFrame(caber);
     if (p.nome.length > 22) nomeEl.classList.add('longo');
     texto.appendChild(nomeEl);
     var info = linhaInfo(p);
@@ -519,7 +538,6 @@
       var img = el('img');
       img.src = p.foto;
       img.alt = p.nome;
-      img.loading = 'lazy';
       img.decoding = 'async';
       w.appendChild(img);
       a.appendChild(w);
