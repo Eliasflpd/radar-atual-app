@@ -53,5 +53,10 @@
     "id": "oziel-araujo",
     "nome": "Pr. Oziel Araújo",
     "foto": "fotos/oziel-araujo.webp"
+  },
+  {
+    "id": "pr-silas",
+    "nome": "Pr. (Silas)",
+    "foto": "fotos/pr-silas.webp"
   }
 ]
