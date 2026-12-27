@@ -309,7 +309,7 @@
       <div class="pn-ok" id="pn-ok" role="status">
         <h3>Recebemos!</h3>
         <p id="pn-ok-msg">Sua foto entra no ar depois da conferência.</p>
-        <button class="btn primario" type="button" id="pn-ok-voltar">Voltar ao perfil</button>
+        <button class="btn primario" type="button" id="pn-ok-voltar">Fechar</button>
       </div>
     </div>
 
@@ -542,6 +542,10 @@
     document.getElementById('pn-rodape').style.display = '';
     document.querySelector('.pn-passos').style.display = '';
     document.getElementById('pn-legenda').style.display = '';
+    // painel novo a cada abertura: campos e envios anteriores não ficam para trás
+    painel.querySelectorAll('input, select').forEach(function (c) {
+      if (c.type === 'checkbox') c.checked = false; else c.value = '';
+    });
     erro('');
     ir(0);
   }
@@ -692,10 +696,12 @@
     }).then(function (x) {
       botoes.forEach(function (b) { b.disabled = false; });
       if (x.j && x.j.ok) {
-        document.querySelector('.pn-corpo').style.display = 'none';
+        // a tela final fica DENTRO do .pn-corpo: esconde só os passos, nunca o bloco da mensagem
+        document.querySelectorAll('.pn-passo').forEach(function (s) { s.classList.remove('on'); });
         document.getElementById('pn-rodape').style.display = 'none';
         document.querySelector('.pn-passos').style.display = 'none';
         document.getElementById('pn-legenda').style.display = 'none';
+        erro('');
         document.getElementById('pn-ok-msg').textContent = x.j.msg || 'Recebemos! Sua foto entra no ar depois da conferência.';
         document.getElementById('pn-ok').classList.add('on');
         return;
