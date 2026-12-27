@@ -94,6 +94,8 @@
   .rodape-pag{flex:none}
   /* Canal no WhatsApp: texto curto só no tablet em pé (ver abaixo) */
   .txt-curto{display:none}
+  .txt-minimo,.txt-normal{display:none}
+  .txt-normal{display:inline}
   /* Tablet em pé (portrait): cabeçalho compacto, abas em grade, botões inteiros */
   @media (orientation:portrait){
     body{padding:12px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:10px}
@@ -138,6 +140,40 @@
   @media (orientation:landscape) and (min-width:900px){
     .grade{grid-template-columns:1fr 1fr}
   }
+  /* Celular (até 600 px): cabeçalho compacto, abas numa linha que desliza, cartões de uma coluna, sem rolagem */
+  @media (max-width:600px){
+    body{padding:8px 10px calc(6px + env(safe-area-inset-bottom,0px));gap:6px}
+    .topo{flex-wrap:wrap;gap:6px 8px;align-items:center}
+    .voltar{min-height:40px;padding:0 10px;font-size:15px;flex:none}
+    .titulo{min-width:0}
+    .titulo h1{font-size:22px;white-space:normal;line-height:1.1}
+    .titulo p{font-size:13px;line-height:1.2;margin-top:1px}
+    .acoes{order:3;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .baixar{min-height:40px;padding:0 4px;font-size:14px;white-space:nowrap;min-width:0}
+    .baixar.canal{font-size:14px;white-space:nowrap;padding:0 4px}
+    .txt-longo,.txt-curto,.txt-normal{display:none !important}
+    .txt-minimo{display:inline !important}
+    .abas{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .abas::-webkit-scrollbar{display:none}
+    .aba{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap;overflow:visible}
+    .busca{gap:8px}
+    .busca label{font-size:15px}
+    .busca input{min-height:40px;font-size:16px;padding:0 10px}
+    .contagem{font-size:13px;min-width:0;white-space:nowrap}
+    .grade{grid-template-columns:minmax(0,1fr) !important;gap:6px}
+    .card{padding:6px 10px 40px;grid-template-columns:88px minmax(0,1fr);gap:8px}
+    .dia{font-size:16px;line-height:1.15}
+    .nome{font-size:16px;line-height:1.2}
+    .sub{font-size:13px;line-height:1.2}
+    .local{font-size:13px;line-height:1.2}
+    .enviar{height:32px;font-size:13px;bottom:5px;padding:0 9px}
+    .enviar{right:6px}
+    .pag{gap:6px;padding-top:4px}
+    .btn{min-height:42px;min-width:0;flex:1 1 0;padding:0 6px;font-size:16px}
+    .pos{font-size:14px;min-width:0}
+    .pos small{font-size:12px}
+    .vazio{font-size:17px;padding:14px 0}
+  }
 </style>
 </head>
 <body>
@@ -150,8 +186,8 @@
   </div>
   <div class="acoes">
     <a class="baixar" id="baixar" href="/ceadema-agenda-2027/agenda-estadual-2027.pdf" download="agenda-estadual-2027.pdf">Baixar PDF</a>
-    <button class="baixar" type="button" id="compartilhar">Compartilhar</button>
-    <a class="baixar canal" href="https://whatsapp.com/channel/0029Vb9Hs1c0VycCr34krN3m" target="_blank" rel="noopener" aria-label="Receber novidades no WhatsApp (abre o canal oficial do RADAR)"><span class="txt-longo">Receber novidades no WhatsApp</span><span class="txt-curto">Canal no WhatsApp</span></a>
+    <button class="baixar" type="button" id="compartilhar"><span class="txt-normal">Compartilhar</span><span class="txt-minimo">Enviar</span></button>
+    <a class="baixar canal" href="https://whatsapp.com/channel/0029Vb9Hs1c0VycCr34krN3m" target="_blank" rel="noopener" aria-label="Receber novidades no WhatsApp (abre o canal oficial do RADAR)"><span class="txt-longo">Receber novidades no WhatsApp</span><span class="txt-curto">Canal no WhatsApp</span><span class="txt-minimo">Canal</span></a>
   </div>
 </header>
 
