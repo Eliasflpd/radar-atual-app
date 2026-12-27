@@ -108,8 +108,8 @@
 .card.com-foto{padding-right:8px}
 .card.com-acoes .fn.nf{font-size:14px;letter-spacing:.2px;white-space:normal;line-height:1.15;max-width:calc(100% - 196px)}
 .card.com-foto .nome,.card.com-foto .rota,.card.com-foto .linha{max-width:56%}
-.card .foto{position:absolute;top:0;right:0;bottom:44px;width:46%;pointer-events:none;overflow:hidden}
-.card .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:translateY(-4%) scale(1.3);transform-origin:50% 0%;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 42%,#000 100%),linear-gradient(to bottom,#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 42%,#000 100%),linear-gradient(to bottom,#000 70%,transparent 100%);mask-composite:intersect}
+.card .foto{position:absolute;top:6px;right:0;bottom:0;width:54%;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 100%),linear-gradient(to bottom,#000 58%,transparent 88%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 100%),linear-gradient(to bottom,#000 58%,transparent 88%);mask-composite:intersect}
+.card .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
 .envio-quadro{position:fixed;top:0;left:0;width:100%;z-index:90;display:none;background:#0A1729;overflow:hidden}
 .envio-quadro.on{display:block}
 .envio-quadro iframe{display:block;width:100%;height:100%;border:0}
@@ -185,7 +185,11 @@
     .sub{font-size:13px}
     .enviar,.sfoto{height:32px;font-size:13px;bottom:5px;padding:0 9px}
     .enviar{right:6px}
-    .sfoto{right:80px}
+    .sfoto{right:92px}
+    .card.com-acoes{padding-bottom:6px}
+    .card.com-foto{min-height:168px}
+    .card .foto{bottom:22px}
+    .card.com-acoes .linha{min-height:32px;align-items:center}
     .card.com-foto .nome,.card.com-foto .rota,.card.com-foto .linha{max-width:60%}
     .card.com-acoes .linha{max-width:none}
     .pag{gap:6px;padding-top:4px}
@@ -477,7 +481,7 @@
         var rotuloFoto = foto ? 'Foto errada?' : 'Sua foto?';
         var extra = '<button class="sfoto" type="button" data-n="'+esc(t.n)+'" data-nome="'+esc(t.n+'. '+t.nome)+'" data-foto="'+(foto?'1':'0')+'">'+rotuloFoto+'</button>';
         return item('transf',t.n, norm(t.nome+' '+t.de+' '+t.para), foto?'com-foto com-acoes':'com-acoes', '',
-          (foto?'<div class="foto"><img src="'+esc(foto)+'" alt="" loading="lazy" decoding="async"></div>':'')+
+          (foto?'<div class="foto"><img src="'+esc(foto)+'" alt=""></div>':'')+
           '<div class="nome"><span class="num">'+esc(t.n)+'.</span>'+esc(t.nome)+'</div>'+
           '<div class="rota">de <b>'+esc(t.de)+'</b> <span class="seta">&rarr;</span> para <b>'+esc(t.para)+'</b></div>'+
           '<div class="linha">'+fn+'</div>', msg, extra);
@@ -605,6 +609,10 @@
     if(aba && ABAS[aba] && n){ estado.aba=aba; pendente={aba:aba,k:String(n)}; }
   })();
 
+  // item que guia a página: ao mudar o tamanho da tela (barra do navegador, girar), a lista é
+  // repartida de novo e a página tem de continuar mostrando o mesmo item, não o mesmo número
+  var ancora=null, aceso=null;
+  function redimensionar(){ if(!pendente && ancora) pendente={aba:estado.aba,k:ancora,quieto:true}; render(); }
   function render(){
     var cfg=ABAS[estado.aba];
     var todos=itensDaAba(estado.aba);
@@ -632,9 +640,11 @@
     var fatia=lista.slice(pags[estado.pag][0], pags[estado.pag][1]);
 
     grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
-    if(alvo){
-      var el=grade.querySelector('[data-k="'+alvo.aba+':'+alvo.k+'"]');
-      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, 4500); }
+    ancora = alvo ? alvo.k : (fatia[0] ? fatia[0].k : null);
+    if(alvo && !alvo.quieto) aceso={aba:alvo.aba,k:alvo.k,ate:Date.now()+4500};
+    if(aceso && aceso.aba===estado.aba && Date.now()<aceso.ate){
+      var el=grade.querySelector('[data-k="'+aceso.aba+':'+aceso.k+'"]');
+      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, aceso.ate-Date.now()); }
     }
     grade.classList.add('estica');
     vazio.classList.toggle('oculto', lista.length>0);
@@ -718,7 +728,7 @@
     fecharEnvio();
   });
 
-  window.addEventListener('resize', render);
+  window.addEventListener('resize', redimensionar);
   document.querySelectorAll('.aba').forEach(function(b){
     var on=b.getAttribute('data-aba')===estado.aba;
     b.setAttribute('aria-selected', on?'true':'false');

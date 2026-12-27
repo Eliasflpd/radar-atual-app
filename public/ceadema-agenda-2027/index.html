@@ -383,6 +383,9 @@
     return out;
   }
 
+  // ao mudar o tamanho da tela, a lista é repartida de novo: continua no mesmo evento, não no mesmo número
+  var ancora=null, aceso=null, quieto=false;
+  function redimensionar(){ if(!pendente && ancora){ pendente=ancora; quieto=true; } render(); }
   function render(){
     var cfg=ABAS[estado.aba];
     var termo=norm(estado.q.trim());
@@ -411,9 +414,12 @@
     var fatia=lista.slice(pags[estado.pag][0], pags[estado.pag][1]);
 
     grade.innerHTML=fatia.map(function(it){return it.h;}).join('');
-    if(alvo){
-      var el=grade.querySelector('[data-k="'+alvo+'"]');
-      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, 4500); }
+    ancora = alvo || (fatia[0] ? fatia[0].id : null);
+    if(alvo && !quieto) aceso={k:alvo,ate:Date.now()+4500};
+    quieto=false;
+    if(aceso && Date.now()<aceso.ate){
+      var el=grade.querySelector('[data-k="'+aceso.k+'"]');
+      if(el){ el.classList.add('destaque'); setTimeout(function(){ el.classList.remove('destaque'); }, aceso.ate-Date.now()); }
     }
     grade.classList.add('estica');
     vazio.classList.toggle('oculto', lista.length>0);
@@ -460,7 +466,7 @@
     }
   });
 
-  window.addEventListener('resize', render);
+  window.addEventListener('resize', redimensionar);
   document.querySelectorAll('.aba').forEach(function(b){
     var on=b.getAttribute('data-aba')===estado.aba;
     b.setAttribute('aria-selected', on?'true':'false');
