@@ -383,6 +383,22 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-s
 .cad-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A14A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 .btn-cad{width:100%;background:var(--gold);color:#080D1A;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:900;cursor:pointer;margin-top:6px;font-family:inherit;letter-spacing:.3px}
 .btn-cad:active{opacity:.85}
+/* boas-vindas: entrar sem cadastro (28/12/2026) */
+#tela-cadastro.ativa ~ #inst-banner{display:none!important}  /* a faixa cobria o fim da tela; aparece depois de entrar */
+#tela-cadastro .cad-campos,#tela-cadastro.cad-form .cad-boas{display:none}
+#tela-cadastro.cad-form .cad-campos{display:block}
+#tela-cadastro:not(.cad-form) .cad-wrap{display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:16px;padding-bottom:24px}
+.cad-boas{width:100%;max-width:440px}
+.cad-boas .btn-cad{min-height:56px;font-size:17px}
+.cad-boas .btn-cad2{background:transparent;color:var(--txt);border:1.5px solid var(--gold);margin-top:12px}
+.cad-canal{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:20px;color:var(--txt);font-size:15px;font-weight:700;text-decoration:none}
+.cad-canal svg{width:22px;height:22px;fill:none;stroke:#25D366;stroke-width:2;stroke-linejoin:round;flex:none}
+.cad-ja{text-align:center;margin-top:10px;font-size:15px;color:var(--sub)}
+.cad-ja a{display:inline-block;padding:10px 4px;color:var(--gold);font-weight:700;text-decoration:underline;cursor:pointer}
+.cad-volta{background:none;border:none;color:var(--gold);font-size:16px;font-weight:700;font-family:inherit;padding:10px 12px 10px 0;cursor:pointer}
+.pf-criar{margin-top:8px;min-height:40px;padding:0 18px;border:none;border-radius:12px;background:var(--gold);color:#080D1A;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+@media (min-width:600px){.cad-boas .cad-titulo{font-size:32px}.cad-boas .cad-sub{font-size:18px}.cad-boas{max-width:520px}.cad-boas .btn-cad{min-height:64px;font-size:20px}.cad-canal,.cad-ja{font-size:18px}#tela-cadastro:not(.cad-form) .cad-logo{zoom:1.5}}
+@media (min-width:600px) and (min-height:940px){#tela-cadastro:not(.cad-form) .cad-logo{zoom:2.3}.cad-boas{max-width:640px}.cad-boas .cad-titulo{font-size:42px}.cad-boas .cad-sub{font-size:24px;margin-bottom:36px}.cad-boas .btn-cad{min-height:84px;font-size:26px;border-radius:18px}.cad-boas .btn-cad2{margin-top:18px}.cad-canal{font-size:23px;margin-top:32px}.cad-canal svg{width:30px;height:30px}.cad-ja{font-size:21px;margin-top:16px}}
 .btn-cad:disabled{opacity:.5;cursor:default}
 .otp-phone-display{text-align:center;font-size:14px;color:var(--sub);margin-bottom:6px}
 .otp-phone-display b{color:var(--gold);font-weight:700}
