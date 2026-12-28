@@ -47,11 +47,33 @@ const ADMIN_PHONES=['99988031747'];
 // Desligado em qualquer um dos lados, nada é cobrado. Ver api/_lib/cobranca.js.
 const RADAR_COBRANCA_ATIVA=false;
 
-function checkAuth(){
-  if(getUser()) return true;
+// ENTRAR SEM CADASTRO (28/12/2026, autorizado pelo Elias): o cadastro virou opcional.
+// 'radar_sem_cadastro' guarda só um código sorteado DESTE aparelho (não diz quem a pessoa é).
+// Serve para não perguntar de novo e para o plano de leitura de um visitante não se misturar
+// com o de outro. Quem se cadastra depois leva o mesmo código, e não perde o que já leu.
+function getVisitanteId(){ try{ return localStorage.getItem('radar_sem_cadastro')||''; }catch(e){ return _visitanteMem; } }
+var _visitanteMem='';
+function novoIdAparelho(){ return 'u_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function entrarSemCadastro(){
+  if(!getVisitanteId()){
+    _visitanteMem=novoIdAparelho();
+    try{ localStorage.setItem('radar_sem_cadastro',_visitanteMem); }catch(e){}
+  }
+  irHome();
+}
+// form=false: boas-vindas (Entrar sem cadastro / Criar conta). form=true: o formulário.
+function abrirCadastro(form){
   ocultarTodas();
-  document.getElementById('tela-cadastro').classList.add('ativa');
-  setTimeout(()=>document.getElementById('cad-nome').focus(),350);
+  var t=document.getElementById('tela-cadastro');
+  t.classList.toggle('cad-form',!!form);
+  t.classList.add('ativa');
+  t.querySelector('.cad-wrap').scrollTop=0;
+}
+function cadVoltar(){ if(getVisitanteId()) voltarHome(); else abrirCadastro(false); }
+
+function checkAuth(){
+  if(getUser()||getVisitanteId()) return true;
+  abrirCadastro(false);
   return false;
 }
 
@@ -148,7 +170,7 @@ async function submitCadastro(){
   const btn=document.getElementById('btn-cad-enviar');
   btn.textContent='Entrando...';btn.disabled=true;
   _cadPendente={nome:nome,cargo:cargo,fone:fone,intl:alvoFone.intl,token:''};
-  saveUser({nome:nome,cargo:cargo,whatsapp:fone,id:'u_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),confirmado:false,intl:!!alvoFone.intl});  // sem admin
+  saveUser({nome:nome,cargo:cargo,whatsapp:fone,id:getVisitanteId()||novoIdAparelho(),confirmado:false,intl:!!alvoFone.intl});  // sem admin
   salvarNuvem(nome,cargo,fone);                    // salva já, sem código: o servidor guarda o cadastro e NÃO emite chave
   btn.textContent='ACESSAR O APP';btn.disabled=false;
   irHome();
@@ -345,7 +367,7 @@ function mostrarBloqueio(){
 function voltarCadastro(){
   document.getElementById('otp-erro').style.display='none';
   Array.from(document.getElementById('otp-digits').children).forEach(d=>d.value='');
-  ocultarTodas();document.getElementById('tela-cadastro').classList.add('ativa');
+  abrirCadastro(true);
 }
 
 async function reenviarOtp(){
@@ -433,7 +455,7 @@ function toastBloqueado(){
 
 // ══ SPLASH ════════════════════════════════════════
 // sem cadastro? vai DIRETO pro cadastro (logo no início). Já cadastrado? mostra o splash.
-if(getUser()){ setTimeout(irHome, 2200); } else { irHome(); }
+if(getUser()||getVisitanteId()){ setTimeout(irHome, 2200); } else { irHome(); }
 var _deepLinkFeito=false;
 function irHome(){
   if(!checkAuth()) return;
@@ -827,7 +849,7 @@ const LEIT = { key:null, plano:'livre', meta:1, iniciado:null, set:new Set(), da
 // recusa (a rota ficou sem trava ate 23/09/2026 e dava pra apagar o ano de
 // leitura de qualquer pastor). Cabecalho, nunca na URL.
 function _cab(extra){ var h=extra||{}; var k=getChave(); if(k) h['x-radar-chave']=k; return h; }
-function leitKey(){ var u=getUser()||{}; if(u.whatsapp && u.confirmado!==false) return u.whatsapp.replace(/\D/g,''); return (u.id||'anon'); }   // não confirmado = identidade do aparelho (12/10/2026)
+function leitKey(){ var u=getUser()||{}; if(u.whatsapp && u.confirmado!==false) return u.whatsapp.replace(/\D/g,''); return (u.id||getVisitanteId()||'anon'); }   // não confirmado = identidade do aparelho (12/10/2026)
 function _ck(abbrev,cap){ return abbrev.toLowerCase()+'|'+cap; }
 function leitLido(abbrev,cap){ return LEIT.set.has(_ck(abbrev,cap)); }
 function _fmtDia(dt){ var m=dt.getMonth()+1, d=dt.getDate(); return dt.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(d<10?'0'+d:d); }
@@ -1330,8 +1352,7 @@ function irFavoritos(){
   document.body.appendChild(fundo);
 }
 function irPerfil(){
-  const u=getUser();
-  if(!u){ if(typeof checkAuth==='function'){checkAuth();} return; }
+  if(!checkAuth()) return;
   mostrarTela('tela-perfil');
   renderPerfil();
 }
@@ -1344,6 +1365,10 @@ function renderPerfil(){
   document.getElementById('pf-fone').textContent = fone ? ('📱 '+fone) : '';
   if(fone && u.confirmado===false){   // entrou sem confirmar: mostra o aviso e o atalho para confirmar
     document.getElementById('pf-fone').innerHTML='📱 '+String(fone).replace(/\D/g,'')+' · <a onclick="confirmarWhatsApp()" style="color:#a9791c;font-weight:800;text-decoration:underline;cursor:pointer">confirmar WhatsApp</a>';
+  }
+  if(!u.nome){   // entrou sem cadastro: o perfil abre (letra, visual) e oferece criar a conta
+    document.getElementById('pf-cargo').textContent='Você entrou sem cadastro';
+    document.getElementById('pf-fone').innerHTML='<button type="button" class="pf-criar" onclick="abrirCadastro(true)">Criar conta</button>';
   }
   const ini=(nome.trim()[0]||'?').toUpperCase();
   document.getElementById('pf-avatar').textContent=ini;
