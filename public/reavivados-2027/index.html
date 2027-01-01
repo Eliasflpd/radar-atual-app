@@ -583,11 +583,12 @@ function conciliarAgora(){
 // permissão liberada ou bloqueada nas configurações: a tela e a inscrição acompanham
 if(temPush()&&navigator.permissions) navigator.permissions.query({name:'notifications'}).then(function(x){ x.onchange=function(){ conciliar().then(function(){ if(qual==='lembrete') abrir('lembrete'); }); }; }).catch(function(){});
 function convidar(){   // uma vez, para quem se cadastrou antes de existir o lembrete
-  var g=ler(), p=eu(g); if(!p||!p.token||p.convidado||p.provisoria||pedido||$('janela').open||$('leitor').open) return;
+  var g=ler(), p=eu(g); if(!p||!p.token||p.convidado||p.provisoria||pedido||$('apres')||$('janela').open||$('leitor').open) return;   // a apresentação do pastor vem primeiro
   var novo=p.aviso==null, aqui=p.aviso===true&&!ligadoAqui(p)&&permissao()==='default';   // aqui: aceitou em outro aparelho
   if(!novo&&!aqui) return;
   mudar(function(g){ g.gente[g.atual].convidado=true; }); abrir(novo?'convite':'lembrete');
 }
+addEventListener('apres-fim',convidar);
 function responder(aceito,b){
   var id=ler().atual, p=eu(); if(!p||!p.token) return; var perm=aceito?permitir():null; b.disabled=true;
   if(!aceito){   // desliga no aparelho na hora, com ou sem internet; o servidor apaga o resto
@@ -641,7 +642,7 @@ document.addEventListener('keydown',function(e){
 });
 
 /* ══ SEM INTERNET ══ a página e a foto ficam guardadas no aparelho, pelo service worker do RADAR */
-function guardarPagina(){ if(window.caches) caches.open('radar-conteudo-v1').then(function(c){ return c.addAll(['/reavivados-2027/','/reavivados-2027/pr-adenilson-v1.webp','/reavivados-2027/manifest.json','/reavivados-2027/icone-192.png']); }).catch(function(){}); }
+function guardarPagina(){ if(window.caches) caches.open('radar-conteudo-v1').then(function(c){ return c.addAll(['/reavivados-2027/','/reavivados-2027/pr-adenilson-v1.webp','/reavivados-2027/pr-adenilson-braco-v1.webp','/reavivados-2027/apresentacao.js?v=1','/reavivados-2027/apresentacao.css?v=1','/reavivados-2027/manifest.json','/reavivados-2027/icone-192.png']); }).catch(function(){}); }
 if('serviceWorker' in navigator) addEventListener('load',function(){ navigator.serviceWorker.register('/sw.js').then(guardarPagina).catch(function(){}); });
 
 try{ letra=+localStorage.getItem('reavivados_letra')||1; }catch(e){}
@@ -649,6 +650,8 @@ pintar(); sincronizarTudo();
 (function(){ var p=eu(); if(p&&p.provisoria&&p.token) abrir('senha'); })();
 })();
 </script>
+<link rel="stylesheet" href="apresentacao.css?v=1">
+<script src="apresentacao.js?v=1"></script>
 <script src="/_visita.js?v=1" defer></script>
 </body>
 </html>
