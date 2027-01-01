@@ -75,6 +75,10 @@
       "destination": "/api/dados?fn=fotos-pastor"
     },
     {
+      "source": "/api/reavivados",
+      "destination": "/api/dados?fn=reavivados"
+    },
+    {
       "source": "/api/hist",
       "destination": "/api/dados?fn=hist"
     },
