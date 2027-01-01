@@ -1,5 +1,10 @@
 {
   "outputDirectory": "public",
+  "functions": {
+    "api/dados.js": {
+      "maxDuration": 60
+    }
+  },
   "redirects": [
     {
       "source": "/brow-studio",
@@ -237,6 +242,10 @@
     {
       "path": "/api/noticias?cron=1",
       "schedule": "0 23 * * *"
+    },
+    {
+      "path": "/api/dados?fn=reavivados-lembrete",
+      "schedule": "0 9 * * *"
     }
   ]
 }

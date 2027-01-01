@@ -1,4 +1,4 @@
-const V='radar-v440';               // cache do SHELL — troca a cada versão do app
+const V='radar-v442';               // cache do SHELL — troca a cada versão do app
 const PACOTE='radar-pacote-v1';     // pacote que o irmão baixou de propósito — NUNCA apagado ao subir versão
 // ⚠️ 27/09/2026 — POR QUE ESTE CACHE EXISTE (bug real: "clico na mensagem e não abre"):
 // o `activate` apagava o cache da versão anterior a CADA subida de versão. Como as
@@ -271,6 +271,8 @@ self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const url=(e.notification.data&&e.notification.data.url)||'/';
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ls=>{
+    // já está na página do aviso (com ?… ou não)? só traz para a frente, sem recarregar
+    if(url!=='/') for(const c of ls){ if('focus' in c && new URL(c.url).pathname===url) return c.focus(); }
     for(const c of ls){ if('focus' in c){ c.navigate&&c.navigate(url); return c.focus(); } }
     if(clients.openWindow) return clients.openWindow(url);
   }));

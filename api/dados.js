@@ -617,6 +617,7 @@ const HANDLERS = {
   'fotos-pastor': require('./_lib/fotos-pastor.js'),
   // PLANO REAVIVADOS 2027: cada leitor com a própria conta e as próprias marcas. Ver api/_lib/reavivados.js.
   reavivados:   require('./_lib/reavivados.js'),
+  'reavivados-lembrete': require('./_lib/reavivados.js').lembrete,   // cron diário, 6h de Brasília
   uso:          uso,
   pregado:      pregado,
   musicas:      musicas,
