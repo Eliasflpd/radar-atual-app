@@ -25,6 +25,7 @@
     f(); addEventListener('resize',f); if(window.visualViewport) visualViewport.addEventListener('resize',f);
   })();
 </script>
+<link rel="stylesheet" href="abertura.css?v=1"><script src="abertura.js?v=1"></script>
 <style>
 :root{--azul:#12264a;--azul2:#1d3a6e;--ouro:#c9a14a;--ouro2:#f0d48c;--bege:#f4ecd8;--tinta:#14213a;--cinza:#4c5a73;--linha:#cbd3e0;--marrom:#7a4f00;--verde:#1c6b45}
 *{box-sizing:border-box;margin:0}
@@ -199,6 +200,7 @@ dialog::backdrop{background:rgba(10,20,42,.72)}
 <symbol id="i-troca" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
 <symbol id="i-cel" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM12 7v7m-3-3 3 3 3-3M11 19h2"/></symbol>
 <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
 <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11m-4-4 4 4-4 4"/></symbol>
 </defs></svg>
 
@@ -209,7 +211,7 @@ dialog::backdrop{background:rgba(10,20,42,.72)}
 </header>
 
 <main id="inicio" hidden>
-  <div><h2>Leia a Bíblia inteira em 2027</h2><p class="sub">Um pouco por dia. Escolha como quer ler:</p></div>
+  <div><h2>Leia a Bíblia inteira em 2027</h2><p class="sub">Um pouco por dia. Escolha como quer ler:</p><button type="button" class="ver-video" data-video><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Ver o vídeo</button></div>
   <div class="escolhas" role="radiogroup" aria-label="Escolha o plano" id="escolhas-ini"></div>
   <div class="acoes-ini">
     <button class="btn ouro" data-a="cadastro">Começar agora</button>
@@ -454,7 +456,7 @@ var JAN={
   senha:function(){ return ['Criar nova senha','<p>Você entrou com uma senha provisória. Crie agora a sua, só com 4 números.</p>'+campoPin('atual','Senha provisória','current-password')+campoPin('nova','Nova senha de 4 números','new-password')+ERRO+'<button class="btn ouro marcar">Gravar nova senha</button>']; },
   mais:function(){ var p=eu();
     return [p?p.nome:'Mais','<div class="menu">'+(p?'':item('cadastro','pes','Fazer meu cadastro','ouro')+item('entrar','cad','Já comecei'))+item('plano','troca','Trocar de plano')
-      +(p?item('gente','pes','Trocar de pessoa'):'')+item('pdf','pdf','Baixar o plano em PDF')+item('enviar','env','Compartilhar')+(instalado()?'':item('instalar','cel','Instalar no celular'))+item('privacidade','cad',p?'Meus dados e privacidade':'Privacidade')
+      +(p?item('gente','pes','Trocar de pessoa'):'')+item('pdf','pdf','Baixar o plano em PDF')+item('enviar','env','Compartilhar')+'<button type="button" class="btn" data-video><svg class="ic"><use href="#i-play"/></svg>Ver o vídeo</button>'+(instalado()?'':item('instalar','cel','Instalar no celular'))+item('privacidade','cad',p?'Meus dados e privacidade':'Privacidade')
       +(p&&p.token?item('lembrete','sino','Lembrete diário'+(ligadoAqui(p)?' (ligado)':'')):'')+(p?item('sair','sair','Sair deste aparelho'):'')+'<a class="btn" href="/"><svg class="ic"><use href="#i-casa"/></svg>Ir para o RADAR</a></div>']; },
   convite:function(){ return ['Quer um lembrete diário?','<p>De manhã, a partir das 6h, chega um aviso com a leitura do dia. Só nos dias em que você ainda não marcou. Dá para desligar quando quiser.</p>'
     +'<p>Ao aceitar, você autoriza avisos <b>por notificação ou pelo WhatsApp da organização</b>.</p>'+ERRO
