@@ -9,8 +9,12 @@
 // PESSOA (com o cabeçalho x-reavivados-token):
 //   ler | marcar {lista:[{modelo,dia,lido,idade}]} | modelo {modelo} | senha {atual, nova} | sair
 //   excluir {senha}                                     apaga cadastro, marcas e acessos
+//   aviso {aceito}                                      aceita ou desliga o lembrete diário (desligar apaga as inscrições)
+//   aviso-chave | aviso-aparelho {inscricao}            liga a notificação NESTE aparelho (só para quem aceitou)
 // ORGANIZAÇÃO (cabeçalho x-radar-admin = RADAR_ADMIN_TOKEN):
 //   admin-listar | admin-liberar {id}                   senha provisória, mostrada uma vez
+//
+// LEMBRETE DIÁRIO (fn=reavivados-lembrete, GET, chamado pelo cron da Vercel às 6h de Brasília): no fim do arquivo.
 //
 // Modelo 1 = Antigo e Novo Testamento juntos. Modelo 2 = sequencial (de Gênesis a Apocalipse).
 //
@@ -31,6 +35,8 @@ const MSG_FORA = 'Não deu para falar com o servidor agora. Tente de novo daqui 
 const MSG_SENHA = 'WhatsApp ou senha não conferem.';
 const MSG_MUITAS = 'Muitas tentativas. Espere 15 minutos e tente de novo.';
 const ACEITE_VERSAO = '2027-01';
+const AVISO_VERSAO = '2027-01';   // versão do texto do quadradinho de avisos
+const MAX_APARELHOS = 10;
 const FACEIS = ['1234', '4321', '0123', '2027'];
 
 function erro(codigo, msg, extra) { const e = new Error(msg); e.http = codigo; e.extra = extra; return e; }
@@ -120,6 +126,18 @@ async function garantir(c) {
       dia text not null check (dia ~ '^2027-[0-9]{2}-[0-9]{2}$'),
       lido boolean not null, quando timestamptz not null,
       primary key(leitor_id, modelo, dia))`,
+    `alter table reavivados_leitores add column if not exists aviso boolean`,        // null = nunca respondeu
+    `alter table reavivados_leitores add column if not exists aviso_em timestamptz`,
+    `alter table reavivados_leitores add column if not exists aviso_versao text`,
+    // A inscrição pertence à SESSÃO do aparelho: saiu, trocou a senha ou apagou a conta, ela cai junto.
+    `create table if not exists reavivados_inscricoes(
+      endpoint text primary key, p256dh text not null, auth text not null,
+      sessao text not null unique references reavivados_sessoes(token_hash) on delete cascade,
+      criado_em timestamptz not null default now())`,
+    `create table if not exists reavivados_envios(
+      leitor_id text not null references reavivados_leitores(id) on delete cascade,
+      dia text not null, primary key(leitor_id, dia))`,
+    `create table if not exists reavivados_config(chave text primary key, valor jsonb not null)`,
   ];
   for (const s of sqls) {
     // Duas requisições criando ao mesmo tempo: a segunda cai em duplicidade. Ignora.
@@ -163,7 +181,42 @@ async function retrato(c, l) {
     `select modelo, dia from reavivados_marcas where leitor_id = $1 and lido order by modelo, dia`, [l.id]);
   const marcas = { 1: [], 2: [] };
   for (const m of r.rows) marcas[m.modelo].push(m.dia);
-  return { id: l.id, nome: l.nome, modelo: Number(l.modelo), provisoria: !!l.provisoria, marcas };
+  // ligado = ESTE aparelho (sessão) tem inscrição confirmada
+  const ligado = !!l.token_hash && (await c.query(
+    `select 1 from reavivados_inscricoes where sessao = $1`, [l.token_hash])).rows.length > 0;
+  return { id: l.id, nome: l.nome, modelo: Number(l.modelo), provisoria: !!l.provisoria, marcas,
+    aviso: typeof l.aviso === 'boolean' ? l.aviso : null, ligado };
+}
+
+// ── notificação ─────────────────────────────────────────────────────────────
+// O servidor manda um POST para o endereço da inscrição: só aceita os serviços de push conhecidos (SSRF).
+const HOST_PUSH = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/;
+function lerInscricao(v) {
+  const ruim = () => erro(400, 'Este navegador não mandou uma inscrição válida.');
+  const k = (v && v.keys) || {}, e = v && v.endpoint;
+  if (typeof e !== 'string' || e.length > 1000 || typeof k.p256dh !== 'string' || typeof k.auth !== 'string') throw ruim();
+  let u; try { u = new URL(e); } catch (_) { throw ruim(); }
+  if (u.protocol !== 'https:' || u.port || u.username || u.password || !HOST_PUSH.test(u.hostname)) throw ruim();
+  const p = Buffer.from(k.p256dh, 'base64url'), a = Buffer.from(k.auth, 'base64url');
+  if (p.length !== 65 || p[0] !== 4 || a.length !== 16) throw ruim();
+  return { endpoint: u.href, p256dh: p.toString('base64url'), auth: a.toString('base64url') };
+}
+// Chaves VAPID: as do RADAR, se existirem na Vercel (a inscrição do navegador é uma só por site);
+// senão, um par criado uma única vez e guardado no banco. A privada nunca sai daqui.
+const tam = (v, n) => { try { return Buffer.from(String(v || ''), 'base64url').length === n; } catch (_) { return false; } };
+async function vapid(c) {
+  const subject = 'https://radar-atual.vercel.app';
+  const pub = process.env.VAPID_PUBLIC, priv = process.env.VAPID_PRIVATE;
+  if (tam(pub, 65) && tam(priv, 32)) return { subject, publicKey: pub, privateKey: priv };
+  const le = async () => (await c.query(`select valor from reavivados_config where chave = 'vapid'`)).rows[0];
+  let r = await le();
+  if (!r) {
+    const novo = require('web-push').generateVAPIDKeys();
+    await c.query(`insert into reavivados_config(chave, valor) values('vapid', $1::jsonb) on conflict(chave) do nothing`,
+      [JSON.stringify(novo)]);
+    r = await le();   // duas ao mesmo tempo: vale a que gravou primeiro
+  }
+  return { subject, publicKey: r.valor.publicKey, privateKey: r.valor.privateKey };
 }
 
 // ── ações da pessoa ─────────────────────────────────────────────────────────
@@ -177,9 +230,10 @@ const PUBLICAS = {
     }
     const sal = crypto.randomBytes(16).toString('hex');
     const r = await c.query(
-      `insert into reavivados_leitores(id, fone, nome, senha_hash, senha_sal, modelo, aceite_versao)
-       values($1,$2,$3,$4,$5,$6,$7) on conflict(fone) do nothing returning *`,
-      [crypto.randomBytes(9).toString('base64url'), fone, nome, await scrypt(senha, sal), sal, modelo, ACEITE_VERSAO]);
+      `insert into reavivados_leitores(id, fone, nome, senha_hash, senha_sal, modelo, aceite_versao, aviso, aviso_em, aviso_versao)
+       values($1,$2,$3,$4,$5,$6,$7,$8,now(),$9) on conflict(fone) do nothing returning *`,
+      [crypto.randomBytes(9).toString('base64url'), fone, nome, await scrypt(senha, sal), sal, modelo, ACEITE_VERSAO,
+        b.aviso === true, AVISO_VERSAO]);
     if (!r.rows.length) throw erro(409, 'Este WhatsApp já tem um plano. Toque em "Já comecei" e use a sua senha.', { ja_existe: true });
     const token = await novaSessao(c, r.rows[0].id);
     return { token, leitor: await retrato(c, r.rows[0]) };
@@ -243,6 +297,32 @@ const COM_SESSAO = {
     return { leitor: await retrato(c, Object.assign(l, { provisoria: false })) };
   },
 
+  async aviso(c, b, l) {
+    if (typeof b.aceito !== 'boolean') throw erro(400, 'Escolha se quer receber os avisos.');
+    await c.query(`update reavivados_leitores set aviso = $2, aviso_em = now(), aviso_versao = $3 where id = $1`,
+      [l.id, b.aceito, AVISO_VERSAO]);
+    if (!b.aceito) {   // desligar vale para todos os aparelhos da pessoa
+      await c.query(`delete from reavivados_inscricoes i using reavivados_sessoes s where s.token_hash = i.sessao and s.leitor_id = $1`, [l.id]);
+    }
+    return { leitor: await retrato(c, Object.assign(l, { aviso: b.aceito })) };
+  },
+  async 'aviso-chave'(c) { return { chave: (await vapid(c)).publicKey }; },
+  async 'aviso-aparelho'(c, b, l) {
+    if (l.aviso !== true) throw erro(409, 'Ligue primeiro o lembrete diário.');
+    const i = lerInscricao(b.inscricao);
+    // o endereço é do navegador: se era de outra pessoa neste aparelho, passa a ser só desta
+    await c.query(`delete from reavivados_inscricoes where sessao = $1 and endpoint <> $2`, [l.token_hash, i.endpoint]);
+    await c.query(
+      `insert into reavivados_inscricoes(endpoint, p256dh, auth, sessao) values($1,$2,$3,$4)
+       on conflict(endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, sessao = excluded.sessao, criado_em = now()`,
+      [i.endpoint, i.p256dh, i.auth, l.token_hash]);
+    await c.query(
+      `delete from reavivados_inscricoes where endpoint in (
+         select i.endpoint from reavivados_inscricoes i join reavivados_sessoes s on s.token_hash = i.sessao
+          where s.leitor_id = $1 order by i.criado_em desc offset $2::int)`, [l.id, MAX_APARELHOS]);
+    return { leitor: await retrato(c, l) };
+  },
+
   async sair(c, b, l) {
     await c.query(`delete from reavivados_sessoes where token_hash = $1`, [l.token_hash]);
     return {};
@@ -272,7 +352,9 @@ async function conferirAdmin(c, req, ip) {
 const ADMIN = {
   async 'admin-listar'(c) {
     const r = await c.query(
-      `select l.id, l.nome, l.fone, l.modelo, l.criado_em, l.pediu_senha, l.provisoria,
+      `select l.id, l.nome, l.fone, l.modelo, l.criado_em, l.pediu_senha, l.provisoria, l.aviso, l.aviso_em,
+              (select count(*)::int from reavivados_inscricoes i join reavivados_sessoes s on s.token_hash = i.sessao
+                where s.leitor_id = l.id and s.expira > now()) as aparelhos,
               count(*) filter (where m.lido and m.modelo = 1)::int as lidos_1,
               count(*) filter (where m.lido and m.modelo = 2)::int as lidos_2,
               max(m.quando) filter (where m.lido) as ultima
@@ -328,4 +410,80 @@ async function reavivados(req, res) {
   }
 }
 
+// ══ LEMBRETE DIÁRIO ══
+// Quem recebe: aceitou, tem aparelho inscrito e ainda não marcou a leitura de hoje no plano dela.
+// Uma vez por pessoa e dia: a vaga em reavivados_envios é ocupada ANTES do envio; rodar de novo não repete.
+// Se nenhum aparelho recebeu por falha passageira, a vaga é devolvida no fim para uma nova execução.
+// Trava: com CRON_SECRET na Vercel, só com ele (a Vercel manda sozinha). Sem ele, a rota só trabalha das
+// 6h às 9h59 de Brasília e, mesmo chamada por estranhos, só manda o que já ia ser mandado, uma vez.
+const PRAZO_MS = 40e3, LOTE = 100, JUNTOS = 25;
+const brasilia = () => new Date(Date.now() - 3 * 3600e3);
+
+async function enviarLembretes(c, dia) {
+  const leituras = require('./reavivados-leituras.json');
+  const n = Math.round((Date.parse(dia) - Date.parse('2027-01-01')) / (DIA_S * 1000));
+  const texto = m => { const x = leituras[m][n]; return (Array.isArray(x) ? x.join(' e ') : x) + '. Toque para ler e marcar.'; };
+  const wp = require('web-push'), chaves = await vapid(c), fim = Date.now() + PRAZO_MS;
+  const conta = { enviados: 0, removidos: 0, falhas: 0 }, devolver = [];
+  while (Date.now() < fim) {
+    const vez = (await c.query(
+      `insert into reavivados_envios(leitor_id, dia)
+       select l.id, $1::text from reavivados_leitores l
+        where l.aviso
+          and exists(select 1 from reavivados_inscricoes i join reavivados_sessoes s on s.token_hash = i.sessao
+                      where s.leitor_id = l.id and s.expira > now())
+          and not exists(select 1 from reavivados_marcas m
+                          where m.leitor_id = l.id and m.modelo = l.modelo and m.dia = $1 and m.lido)
+          and not exists(select 1 from reavivados_envios e where e.leitor_id = l.id and e.dia = $1)
+        limit $2::int
+       on conflict do nothing returning leitor_id`, [dia, LOTE])).rows.map(r => r.leitor_id);
+    if (!vez.length) break;
+    const fila = (await c.query(
+      `select i.endpoint, i.p256dh, i.auth, l.id, l.modelo from reavivados_inscricoes i
+         join reavivados_sessoes s on s.token_hash = i.sessao join reavivados_leitores l on l.id = s.leitor_id
+        where l.id = any($1::text[]) and l.aviso and s.expira > now()`, [vez])).rows;
+    const mortos = [], ok = new Set(), falhou = new Set();
+    const um = async i => {
+      try {
+        await wp.sendNotification({ endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } },
+          JSON.stringify({ title: 'Leitura de hoje', body: texto(i.modelo), url: '/reavivados-2027/',
+            icon: '/reavivados-2027/icone-192.png', tag: 'reavivados' }),
+          { vapidDetails: chaves, TTL: 12 * 3600, timeout: 8000 });
+        ok.add(i.id); conta.enviados++;
+      } catch (e) {
+        if (e && (e.statusCode === 404 || e.statusCode === 410)) mortos.push(i.endpoint);
+        else { falhou.add(i.id); conta.falhas++; console.error('lembrete', (e && e.statusCode) || 'rede'); }
+      }
+    };
+    const resto = fila.slice();
+    await Promise.all(Array.from({ length: JUNTOS }, async () => { while (resto.length) await um(resto.pop()); }));
+    if (mortos.length) await c.query(`delete from reavivados_inscricoes where endpoint = any($1::text[])`, [mortos]);
+    conta.removidos += mortos.length;
+    for (const id of falhou) if (!ok.has(id)) devolver.push(id);
+  }
+  if (devolver.length) await c.query(`delete from reavivados_envios where dia = $1 and leitor_id = any($2::text[])`, [dia, devolver]);
+  await c.query(`delete from reavivados_envios where dia < $1`, [dia]);
+  return conta;
+}
+
+async function lembrete(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const seg = process.env.CRON_SECRET, h = brasilia();
+  if (seg && !igual(String((req.headers || {}).authorization || ''), 'Bearer ' + seg)) { res.status(403).json({ ok: false }); return; }
+  if (!seg && (h.getUTCHours() < 6 || h.getUTCHours() > 9)) { res.status(200).json({ ok: true, fora_do_horario: true }); return; }
+  const dia = h.toISOString().slice(0, 10), cs = process.env.RADAR_DB_DATABASE_URL || process.env.RADAR_DB;
+  if (!diaValido(dia)) { res.status(200).json({ ok: true, fora_do_ano: true }); return; }
+  if (!cs) { res.status(503).json({ ok: false }); return; }
+  const c = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
+  try {
+    await c.connect(); await garantir(c);
+    const conta = await enviarLembretes(c, dia);
+    console.log('lembrete', dia, JSON.stringify(conta));
+    res.status(200).json(seg ? Object.assign({ ok: true }, conta) : { ok: true });   // número só para quem tem o segredo
+  } catch (e) {
+    console.error('lembrete', (e && e.code) || ''); res.status(503).json({ ok: false });
+  } finally { try { await c.end(); } catch (_) {} }
+}
+
 module.exports = reavivados;
+module.exports.lembrete = lembrete;

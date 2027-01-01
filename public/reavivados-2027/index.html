@@ -163,6 +163,9 @@ dialog::backdrop{background:rgba(10,20,42,.72)}
 .aceite span{font-weight:600;color:var(--tinta)}
 @media (max-height:700px){.jc{gap:.38rem;padding:.5rem 1rem}.jc .marcar{min-height:3rem}}
 .aceite input{width:1.6rem;height:1.6rem;flex:none;accent-color:var(--azul)}
+.aceite.opc{background:#eef2f8;border-color:var(--linha)}
+.situacao{border-radius:.6rem;padding:.6rem .8rem;background:#eef2f8;color:var(--tinta)!important;font-weight:600}.situacao.ligado{background:#e3f1e9;color:#14532f!important}.situacao.falta{background:var(--bege);color:#5c3b00!important}
+@media (max-width:599px) and (max-height:700px){.jc .aceite{padding:.35rem .6rem;font-size:.875rem!important;line-height:1.22}.jc .aceite input{width:1.45rem;height:1.45rem}.jc.cad{gap:.28rem;padding:.35rem .9rem}.jc.cad label{font-size:.9rem;line-height:1.2}.jc.cad input:not([type=checkbox]){height:44px;margin-top:.1rem}.jc.cad .link{min-height:44px}.jc.cad .fora{display:none}}
 .erro{color:#9b1c1c!important;font-weight:700;font-size:.95rem}.erro:empty{display:none}
 .menu{display:grid;gap:.45rem}.menu .btn{justify-content:flex-start;padding-left:1rem}
 .lado{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
@@ -195,6 +198,7 @@ dialog::backdrop{background:rgba(10,20,42,.72)}
 <symbol id="i-cad" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-troca" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
 <symbol id="i-cel" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM12 7v7m-3-3 3 3 3-3M11 19h2"/></symbol>
+<symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></symbol>
 <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11m-4-4 4 4-4 4"/></symbol>
 </defs></svg>
 
@@ -296,7 +300,8 @@ function api(acao,dados,token){
 }
 function guardarLeitor(g,l,token){
   var a=g.gente[l.id]||{fila:{}};
-  g.gente[l.id]={nome:l.nome,token:token||a.token,modelo:a.trocou||l.modelo,trocou:a.trocou,provisoria:l.provisoria,marcas:l.marcas,fila:a.fila};
+  g.gente[l.id]={nome:l.nome,token:token||a.token,modelo:a.trocou||l.modelo,trocou:a.trocou,provisoria:l.provisoria,marcas:l.marcas,fila:a.fila,
+    aviso:a.desligou?false:l.aviso,ligado:l.ligado,convidado:a.convidado,desligou:a.desligou};
 }
 var subindo={}, falhou=false;
 function sincronizar(id){
@@ -323,6 +328,7 @@ function sincronizar(id){
     });
     pintar();
     if(de_novo) return sincronizar(id);
+    if(r.ok&&id===ler().atual) return conciliar().then(convidar);
   });
 }
 function sincronizarTudo(){ var g=ler(); Object.keys(g.gente).forEach(function(id){ if(id===g.atual||pendentes(g.gente[id])) sincronizar(id); }); }
@@ -430,7 +436,7 @@ function pular(i){ var e=$('parte-'+i), t=$('l-texto'); if(e) t.scrollTop=i?e.of
 
 /* ══ JANELAS ══ */
 var qual='', presa=false;
-function campoFone(){ return '<label>WhatsApp com DDD<input name="fone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(98) 90000-0000"></label><small>De fora do Brasil: + e o código do país.</small>'; }
+function campoFone(){ return '<label>WhatsApp com DDD<input name="fone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(98) 90000-0000"></label><small class="fora">De fora do Brasil: + e o código do país.</small>'; }
 function campoPin(n,r,ac){ return '<label>'+r+'<input class="pin" name="'+n+'" type="password" inputmode="numeric" autocomplete="'+ac+'" maxlength="4" pattern="\\d{4}"></label>'; }
 var ERRO='<p class="erro" role="alert" id="j-erro"></p>';
 function item(a,i,t,c){ return '<button type="button" class="btn '+(c||'')+'" data-a="'+a+'"><svg class="ic"><use href="#i-'+i+'"/></svg>'+t+'</button>'; }
@@ -438,7 +444,8 @@ var JAN={
   cadastro:function(){ return ['Fazer meu cadastro',
     '<label>Seu nome<input name="nome" autocomplete="name" maxlength="80"></label>'+campoFone()+campoPin('senha','Crie uma senha de 4 números','new-password')
     +'<label class="aceite"><input type="checkbox" name="aceite"><span>Autorizo gravar meu nome, meu WhatsApp e minhas leituras, que mostram uma prática religiosa minha.</span></label>'
-    +'<small>Serve para guardar a sua leitura e a organização saber quem participa. Só ela e a administração do RADAR veem. Apague quando quiser. Menor de 18 anos: um responsável faz o cadastro.</small>'
+    +'<label class="aceite opc"><input type="checkbox" name="aviso"><span>Aceito receber avisos no celular para me lembrar da leitura (notificação ou WhatsApp da organização). <i>Opcional.</i></span></label>'
+    +'<small>Só a organização e o RADAR veem. Mude ou apague quando quiser. Menor de 18 anos: um responsável faz o cadastro.</small>'
     +ERRO+'<button class="btn ouro marcar">Gravar e começar</button><div class="lado"><button type="button" class="link" data-a="entrar">Já comecei</button><button type="button" class="link" data-a="privacidade">Privacidade</button></div>']; },
   entrar:function(){ return ['Já comecei',
     '<p>Use o mesmo WhatsApp e a mesma senha do cadastro. Suas marcas voltam como estavam.</p>'+campoFone()+campoPin('senha','Senha de 4 números','current-password')+ERRO
@@ -448,7 +455,16 @@ var JAN={
   mais:function(){ var p=eu();
     return [p?p.nome:'Mais','<div class="menu">'+(p?'':item('cadastro','pes','Fazer meu cadastro','ouro')+item('entrar','cad','Já comecei'))+item('plano','troca','Trocar de plano')
       +(p?item('gente','pes','Trocar de pessoa'):'')+item('pdf','pdf','Baixar o plano em PDF')+item('enviar','env','Compartilhar')+(instalado()?'':item('instalar','cel','Instalar no celular'))+item('privacidade','cad',p?'Meus dados e privacidade':'Privacidade')
-      +(p?item('sair','sair','Sair deste aparelho'):'')+'<a class="btn" href="/"><svg class="ic"><use href="#i-casa"/></svg>Ir para o RADAR</a></div>']; },
+      +(p&&p.token?item('lembrete','sino','Lembrete diário'+(ligadoAqui(p)?' (ligado)':'')):'')+(p?item('sair','sair','Sair deste aparelho'):'')+'<a class="btn" href="/"><svg class="ic"><use href="#i-casa"/></svg>Ir para o RADAR</a></div>']; },
+  convite:function(){ return ['Quer um lembrete diário?','<p>De manhã, a partir das 6h, chega um aviso com a leitura do dia. Só nos dias em que você ainda não marcou. Dá para desligar quando quiser.</p>'
+    +'<p>Ao aceitar, você autoriza avisos <b>por notificação ou pelo WhatsApp da organização</b>.</p>'+ERRO
+    +'<button type="button" class="btn ouro marcar" data-a="aviso-sim">Aceito receber avisos</button><button type="button" class="btn cheio" data-a="aviso-nao">Agora não</button>']; },
+  lembrete:function(){ var p=eu()||{}, s=situacao(p);
+    return ['Lembrete diário','<p class="situacao '+s.cls+'">'+s.t+'</p>'+(p.aviso
+      ?(s.falta?s.falta:'')+'<p>A partir das 6h da manhã (horário de Brasília), só nos dias em que a leitura ainda não foi marcada. A organização também pode lembrar você pelo WhatsApp.</p>'+ERRO
+        +(s.tentar?'<button type="button" class="btn ouro marcar" data-a="aviso-aqui">Ligar neste aparelho</button>':'')+'<button type="button" class="btn perigo" data-a="aviso-nao">Não quero mais avisos</button>'
+      :'<p>De manhã, a partir das 6h, chega um aviso com a leitura do dia. Ao aceitar, você autoriza avisos <b>por notificação ou pelo WhatsApp da organização</b>. Dá para desligar quando quiser.</p>'+ERRO+'<button type="button" class="btn ouro marcar" data-a="aviso-sim">Aceito receber avisos</button>')
+      +'<button type="button" class="btn cheio" data-a="fechar">Fechar</button>']; },
   plano:function(){ return ['Trocar de plano','<p>Cada plano guarda as próprias marcas. Trocar não apaga nada.</p><div class="escolhas" role="radiogroup" aria-label="Escolha o plano">'+escolhas(modelo())+'</div><button type="button" class="btn cheio" data-a="fechar">Pronto</button>']; },
   gente:function(){ var g=ler();
     return ['Quem vai ler agora?','<div class="menu">'+Object.keys(g.gente).map(function(id){ return '<button type="button" class="btn'+(id===g.atual?' cheio':'')+'" data-a="ser" data-id="'+esc(id)+'"><svg class="ic"><use href="#i-pes"/></svg>'+esc(g.gente[id].nome)+(id===g.atual?' (agora)':'')+'</button>'; }).join('')
@@ -459,8 +475,9 @@ var JAN={
     :'<p>Se você abriu pelo WhatsApp, abra primeiro no <b>Chrome</b>. Depois:</p><p><b>1.</b> Toque nos <b>três pontinhos</b>, no canto de cima.</p><p><b>2.</b> Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p><p><b>3.</b> Confirme.</p>',
     ].map(function(t,i){ return i?t+'<button type="button" class="btn cheio" data-a="fechar">Entendi</button>':t; }); },
   privacidade:function(){ var p=eu(); return ['Seus dados',
-    '<p><b>O que guardamos:</b> nome, WhatsApp, plano, dias lidos e datas. A senha fica embaralhada: ninguém consegue ler.</p>'
+    '<p><b>O que guardamos:</b> nome, WhatsApp, plano, dias lidos, datas e se você aceita avisos. A senha fica embaralhada: ninguém consegue ler.</p>'
     +'<p><b>Para quê:</b> gravar a sua leitura e a organização saber quem participa.</p>'
+    +'<p><b>Lembrete, só se você aceitar:</b> usamos o WhatsApp e um endereço de notificação do aparelho, que passa pelo serviço do navegador (Google, Apple, Mozilla ou Microsoft). Desligue em "Lembrete diário": o endereço é apagado e a autorização termina.</p>'
     +'<p><b>Quem vê:</b> a organização do projeto e a administração do RADAR. Outros leitores não veem.</p>'
     +'<p><b>Onde fica:</b> em servidores contratados pelo RADAR, que podem estar fora do Brasil, e neste aparelho.</p>'
     +'<p><b>Até quando:</b> até você apagar. Apagar tira tudo do plano na hora; cópias de segurança do servidor podem levar mais tempo. A página também conta visitas, sem nome.</p>'
@@ -469,7 +486,7 @@ var JAN={
   sair:function(){ var n=pendentes(eu()); return ['Sair deste aparelho',(n?'<p class="erro">Atenção: '+n+(n>1?' marcas ainda não foram gravadas':' marca ainda não foi gravada')+'. Se sair agora, '+(n>1?'elas se perdem':'ela se perde')+'.</p>':'<p>Suas marcas estão gravadas. Para voltar, use o seu WhatsApp e a senha.</p>')+ERRO+'<button class="btn '+(n?'perigo':'ouro')+' marcar">Sair</button><button type="button" class="btn cheio" data-a="fechar">Ficar</button>']; }
 };
 function abrir(q){
-  var j=JAN[q](); qual=q; presa=q==='senha'; $('j-tit').textContent=j[0]; $('j-corpo').innerHTML=j[1]; $('j-x').hidden=presa; $('j-corpo').scrollTop=0;
+  var j=JAN[q](); qual=q; presa=q==='senha'; $('j-tit').textContent=j[0]; $('j-corpo').innerHTML=j[1]; $('j-corpo').classList.toggle('cad',q==='cadastro'); $('j-x').hidden=presa; $('j-corpo').scrollTop=0;
   if($('leitor').open&&(q==='cadastro'||q==='entrar')) $('leitor').close();
   if(!$('janela').open) $('janela').showModal();
   var c=$('j-corpo').querySelector('input:not([type=checkbox])'); if(c&&q!=='cadastro') c.focus();
@@ -482,11 +499,13 @@ function entrou(r){
   mudar(function(g){ guardarLeitor(g,r.leitor,r.token); g.atual=r.leitor.id; });
   var q=querMarcar; querMarcar=null; olhando=false; fechar();
   if(q) { if(!lido(eu(),q.m,q.dia)) por(r.leitor.id,q.m,q.dia,true); } else { pintar(); sincronizar(r.leitor.id); }
+  var pd=pedido; pedido=null;
   avisar('Bem-vindo, '+r.leitor.nome.split(' ')[0]+'!');
   if(r.leitor.provisoria) abrir('senha');
   guardarPagina();
+  if(pd) pd.then(conciliar).then(function(l){ if(!l&&!$('janela').open) abrir('lembrete'); else if(l) avisar('Lembrete diário ligado neste aparelho.'); });
 }
-function esquecerPessoa(id){ mudar(function(g){ delete g.gente[id]; if(g.atual===id) g.atual=Object.keys(g.gente)[0]||null; }); olhando=false; }
+function esquecerPessoa(id){ mudar(function(g){ delete g.gente[id]; if(g.atual===id) g.atual=Object.keys(g.gente)[0]||null; }); olhando=false; conciliar(); }
 $('j-corpo').addEventListener('submit',function(e){
   e.preventDefault(); var f=e.target, b=f.querySelector('button.marcar'), q=qual; if(!b||b.disabled) return;
   function v(n){ return f.elements[n]?f.elements[n].value.trim():''; }
@@ -498,7 +517,9 @@ $('j-corpo').addEventListener('submit',function(e){
   var pin=[].filter.call(f.querySelectorAll('.pin'),function(i){return !/^\d{4}$/.test(i.value);})[0]; if(pin) return erro('A senha tem 4 números.'),pin.focus();
   if(f.elements.aceite&&!f.elements.aceite.checked) return erro('Marque a autorização para gravar a sua leitura.'),f.elements.aceite.focus();
   b.disabled=true;
-  if(q==='cadastro') ped=api('cadastrar',{nome:v('nome'),fone:v('fone'),senha:v('senha'),modelo:querMarcar?querMarcar.m:modelo(),aceite:true}).then(function(r){ if(r.ok) entrou(r); return r; });
+  // a permissão precisa ser pedida dentro do toque no botão, antes de falar com o servidor
+  var quer=!!(f.elements.aviso&&f.elements.aviso.checked); pedido=q==='cadastro'&&quer?permitir():null;
+  if(q==='cadastro') ped=api('cadastrar',{nome:v('nome'),fone:v('fone'),senha:v('senha'),modelo:querMarcar?querMarcar.m:modelo(),aceite:true,aviso:quer}).then(function(r){ if(r.ok) entrou(r); return r; });
   if(q==='entrar') ped=api('entrar',{fone:v('fone'),senha:v('senha')}).then(function(r){ if(r.ok) entrou(r); return r; });
   if(q==='esqueci') ped=api('pedir-senha',{fone:v('fone')}).then(function(r){ if(r.ok&&qual===q) f.innerHTML='<p><b>'+esc(r.msg)+'</b></p><button type="button" class="btn cheio" data-a="entrar">Voltar</button>'; return r; });
   if(q==='senha') ped=api('senha',{atual:v('atual'),nova:v('nova')},p.token).then(function(r){ if(r.ok){ mudar(function(g){ if(g.gente[id]) g.gente[id].provisoria=false; }); fechar(); avisar('Nova senha gravada.'); } return r; });
@@ -506,6 +527,81 @@ $('j-corpo').addEventListener('submit',function(e){
   if(q==='sair') ped=(p.token?api('sair',{},p.token):Promise.resolve()).then(function(){ esquecerPessoa(id); fechar(); pintar(); return {ok:true}; });
   ped.then(function(r){ if(!r.ok&&qual===q) erro(r.err||'Não deu certo. Tente de novo.'); });
 });
+
+/* ══ LEMBRETE DIÁRIO ══
+   O navegador tem UMA inscrição por aparelho. Ela é sempre da pessoa que está na tela: ao trocar, sair ou desligar,
+   a inscrição antiga é desfeita NO APARELHO primeiro (vale até sem internet), para nunca avisar a pessoa errada.
+   "Ligado" só aparece quando o servidor confirmou a inscrição deste acesso. */
+var pedido=null, ligando=null;
+function temPush(){ return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window; }
+function permissao(){ return 'Notification' in window?Notification.permission:'default'; }
+function permitir(){ if(!temPush()) return Promise.resolve('sem'); if(permissao()!=='default') return Promise.resolve(permissao());
+  try{ return Promise.resolve(Notification.requestPermission()).catch(function(){return 'default';}); }catch(e){ return Promise.resolve('default'); } }
+function ligadoAqui(p){ var g=ler(); return !!(p&&p.aviso&&p.ligado&&g.dono===g.atual&&permissao()==='granted'); }
+function situacao(p){
+  if(!p.aviso) return {t:'Desligado. Você não recebe avisos.',cls:''};
+  if(!temPush()) return ehApple()&&!instalado()
+    ?{t:'Falta um passo para receber a notificação neste iPhone.',cls:'falta',falta:'<p>No iPhone, o aviso só chega com o plano <b>instalado na tela de início</b>. Instale, abra pelo ícone, entre em "Já comecei" e ligue o lembrete lá.</p><button type="button" class="btn ouro" data-a="instalar">Ver como instalar</button>'}
+    :{t:'Este navegador não recebe notificação.',cls:'falta',falta:'<p>Se abriu pelo WhatsApp ou Instagram, abra esta página no <b>Chrome</b> e ligue o lembrete lá.</p>'};
+  if(permissao()==='denied') return {t:'As notificações estão bloqueadas neste aparelho.',cls:'falta',tentar:true,falta:'<p>Para liberar: toque no <b>cadeado</b> ao lado do endereço (ou nas configurações do app), escolha <b>Permissões</b> e permita <b>Notificações</b>. Depois volte aqui.</p>'};
+  if(ligadoAqui(p)) return {t:'Ligado neste aparelho.',cls:'ligado'};
+  return {t:'A notificação ainda não está ligada neste aparelho.',cls:'falta',tentar:true};
+}
+function bytes(s){ var b=atob(s.replace(/-/g,'+').replace(/_/g,'/')), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function mesmaChave(s,k){ var o=s.options&&s.options.applicationServerKey; if(!o) return true; o=new Uint8Array(o); return o.length===k.length&&[].every.call(o,function(v,i){return v===k[i];}); }
+function registro(){ return Promise.race([navigator.serviceWorker.ready,new Promise(function(x,nao){setTimeout(function(){nao(new Error('sw'));},10000);})]); }
+function desfazer(){   // desfaz a inscrição deste aparelho, com ou sem internet
+  mudar(function(g){ delete g.dono; Object.keys(g.gente).forEach(function(i){ g.gente[i].ligado=false; }); });
+  return registro().then(function(r){ return r.pushManager.getSubscription(); }).then(function(s){ return s?s.unsubscribe():true; }).catch(function(){});
+}
+// Deixa a inscrição do aparelho igual ao que a pessoa da tela quer. Devolve true só com confirmação do servidor.
+function conciliar(){
+  if(!temPush()) return Promise.resolve(false);
+  ligando=(ligando||Promise.resolve()).then(conciliarAgora,conciliarAgora); return ligando;
+}
+function conciliarAgora(){
+  // desligou sem internet: o aparelho já parou; aqui o servidor fica sabendo
+  Object.keys(ler().gente).forEach(function(i){ var q=ler().gente[i]; if(q.desligou&&q.token) api('aviso',{aceito:false},q.token).then(function(r){ if(r.ok) mudar(function(g){ if(g.gente[i]) delete g.gente[i].desligou; }); }); });
+  var g=ler(), id=g.atual, p=eu(g), quer=!!(p&&p.token&&p.aviso&&permissao()==='granted');
+  if(!quer) return (g.dono||(p&&p.ligado)?desfazer():Promise.resolve()).then(function(){ return false; });
+  var antes=g.dono&&g.dono!==id?desfazer():Promise.resolve();
+  return antes.then(registro).then(function(r){ return r.pushManager.getSubscription().then(function(s){
+    if(s&&p.ligado&&g.dono===id) return true;
+    return api('aviso-chave',{},p.token).then(function(k){ if(!k.ok) throw 0; var ch=bytes(k.chave);
+      return (s&&!mesmaChave(s,ch)?s.unsubscribe().then(function(){return null;}):Promise.resolve(s)).then(function(s){
+        return s||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ch}); });
+    }).then(function(s){
+      if(ler().atual!==id) return desfazer().then(function(){return false;});     // trocou de pessoa no meio
+      mudar(function(g){ g.dono=id; });
+      return api('aviso-aparelho',{inscricao:s.toJSON()},p.token).then(function(x){
+        if(x.ok) mudar(function(g){ if(g.gente[id]) guardarLeitor(g,x.leitor); });
+        return !!x.ok;
+      });
+    });
+  }); }).catch(function(){ return false; });
+}
+// permissão liberada ou bloqueada nas configurações: a tela e a inscrição acompanham
+if(temPush()&&navigator.permissions) navigator.permissions.query({name:'notifications'}).then(function(x){ x.onchange=function(){ conciliar().then(function(){ if(qual==='lembrete') abrir('lembrete'); }); }; }).catch(function(){});
+function convidar(){   // uma vez, para quem se cadastrou antes de existir o lembrete
+  var g=ler(), p=eu(g); if(!p||!p.token||p.convidado||p.provisoria||pedido||$('janela').open||$('leitor').open) return;
+  var novo=p.aviso==null, aqui=p.aviso===true&&!ligadoAqui(p)&&permissao()==='default';   // aqui: aceitou em outro aparelho
+  if(!novo&&!aqui) return;
+  mudar(function(g){ g.gente[g.atual].convidado=true; }); abrir(novo?'convite':'lembrete');
+}
+function responder(aceito,b){
+  var id=ler().atual, p=eu(); if(!p||!p.token) return; var perm=aceito?permitir():null; b.disabled=true;
+  if(!aceito){   // desliga no aparelho na hora, com ou sem internet; o servidor apaga o resto
+    mudar(function(g){ var q=g.gente[id]; q.aviso=false; q.desligou=true; }); var era=qual;
+    if(era==='convite') fechar(); else abrir('lembrete');
+    desfazer().then(conciliar); avisar(era==='convite'?'Tudo bem. Se mudar de ideia, está no menu.':'Lembrete desligado.'); return;
+  }
+  mudar(function(g){ delete g.gente[id].desligou; });
+  api('aviso',{aceito:aceito},p.token).then(function(r){
+    if(!r.ok){ b.disabled=false; if($('j-erro')) $('j-erro').textContent=r.err; return; }
+    mudar(function(g){ if(g.gente[id]) guardarLeitor(g,r.leitor); });
+    return perm.then(conciliar).then(function(l){ if(qual==='convite'||qual==='lembrete') abrir('lembrete'); if(l) avisar('Lembrete diário ligado.'); });
+  });
+}
 
 /* ══ INSTALAR ══ com convite do navegador (Android/PC) ou, sem ele, o passo a passo */
 var convite=null;
@@ -517,6 +613,9 @@ addEventListener('appinstalled',function(){ convite=null; if(qual==='mais') fech
 /* ══ TOQUES ══ */
 var A={
   cadastro:function(){abrir('cadastro');}, entrar:function(){abrir('entrar');}, esqueci:function(){abrir('esqueci');}, mais:function(){abrir('mais');}, plano:function(){abrir('plano');}, gente:function(){abrir('gente');}, pdf:function(){abrir('pdf');}, privacidade:function(){abrir('privacidade');}, excluir:function(){abrir('excluir');}, sair:function(){abrir('sair');},
+  lembrete:function(){ abrir('lembrete'); conciliar().then(function(){ if(qual==='lembrete') abrir('lembrete'); }); },
+  'aviso-sim':function(b){responder(true,b);}, 'aviso-nao':function(b){responder(false,b);},
+  'aviso-aqui':function(b){ b.disabled=true; permitir().then(conciliar).then(function(l){ if(qual!=='lembrete') return; abrir('lembrete'); if(!l&&$('j-erro')) $('j-erro').textContent=permissao()==='granted'?'Não deu para ligar agora. Confira a internet e tente de novo.':'A permissão não foi dada neste aparelho.'; }); },
   instalar:function(){ if(!convite){ abrir('instalar'); return; } var c=convite; convite=null; fechar(); c.prompt(); },
   'voltar-cad':function(){ if(olhando&&!querMarcar) fechar(); else abrir('cadastro'); },
   fechar:fechar, 'fechar-leitor':function(){ $('leitor').close(); },
@@ -524,7 +623,7 @@ var A={
   modelo:function(b){ var m=+b.dataset.m, id=ler().atual;
     mudar(function(g){ var p=eu(g); if(p){ if(p.modelo!==m){ p.modelo=m; p.trocou=m; } } else g.modelo=m; });
     pintar(); var cx=$('janela').open?$('j-corpo').querySelector('.escolhas'):$('escolhas-ini'); if(cx){ cx.innerHTML=escolhas(modelo()); cx.querySelector('[data-m="'+m+'"]').focus(); } if(id) sincronizar(id); },
-  ser:function(b){ mudar(function(g){ if(g.gente[b.dataset.id]) g.atual=b.dataset.id; }); fechar(); irPara(hj); var p=eu(); sincronizar(ler().atual); if(p&&!p.token) abrir('entrar'); },
+  ser:function(b){ mudar(function(g){ if(g.gente[b.dataset.id]) g.atual=b.dataset.id; }); fechar(); conciliar(); irPara(hj); var p=eu(); sincronizar(ler().atual); if(p&&!p.token) abrir('entrar'); },
   'dia-':function(){irPara(sel-1);}, 'dia+':function(){irPara(sel+1);}, 'mes-':function(){ if(mes>0) mes--; pintar(); }, 'mes+':function(){ if(mes<11) mes++; pintar(); },
   dia:function(b){irPara(+b.dataset.n);}, atrasado:function(b){irPara(+b.dataset.n);}, marcar:marcar,
   ler:function(b){abrirLeitor(+b.dataset.i);}, 'abrir-dia':function(){abrirLeitor(0);}, pular:function(b){pular(+b.dataset.i);},

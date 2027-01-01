@@ -1,5 +1,6 @@
 // Testes LOCAIS de api/_lib/reavivados.js com um Postgres DE VERDADE em memória (PGlite). Nunca a produção.
 // O PGlite não é dependência do RADAR: aponte a pasta dele na variável PGLITE.
+// O web-push é dependência do RADAR (npm install); o envio é trocado por um falso, as chaves são de verdade.
 // Uso: PGLITE="<pasta>/node_modules/@electric-sql/pglite" node scripts/_teste-reavivados.cjs
 const path = require('path'), Module = require('module'), assert = require('assert');
 process.env.RADAR_DB = 'postgres://falso'; delete process.env.RADAR_DB_DATABASE_URL;
@@ -12,7 +13,18 @@ class Cliente {
   async query(s, p) { const r = await pg.query(s, p); return { rows: r.rows, rowCount: r.affectedRows || r.rows.length }; }
 }
 const original = Module._load;
-Module._load = function (n, ...r) { return n === 'pg' ? { Client: Cliente } : original.call(this, n, ...r); };
+// serviço de push falso: guarda o que saiu e falha com o código pedido para cada endereço
+const saiu = [], falhas = new Map();
+Module._load = function (n, ...r) {
+  if (n === 'pg') return { Client: Cliente };
+  const m = original.call(this, n, ...r);
+  return n !== 'web-push' ? m : { generateVAPIDKeys: m.generateVAPIDKeys, async sendNotification(s, corpo, op) {
+    await new Promise(ok => setTimeout(ok, 1));
+    if (falhas.has(s.endpoint)) throw Object.assign(new Error('x'), { statusCode: falhas.get(s.endpoint) });
+    saiu.push({ endpoint: s.endpoint, corpo: JSON.parse(corpo), op });
+  } };
+};
+delete process.env.CRON_SECRET; delete process.env.VAPID_PUBLIC; delete process.env.VAPID_PRIVATE;
 const h = require(path.join(__dirname, '..', 'api', '_lib', 'reavivados.js'));
 
 async function api(acao, dados = {}, o = {}) {
@@ -22,6 +34,16 @@ async function api(acao, dados = {}, o = {}) {
   if (o.admin) headers['x-radar-admin'] = o.admin;
   await h({ method: o.method || 'POST', query: {}, headers, body: Object.assign({}, dados, { acao }) }, res);
   return res;
+}
+const crypto = require('crypto');
+const insc = (nome, host = 'fcm.googleapis.com') => { const e = crypto.createECDH('prime256v1'); e.generateKeys();
+  return { endpoint: `https://${host}/fcm/send/${nome}`, keys: { p256dh: e.getPublicKey('base64url'), auth: crypto.randomBytes(16).toString('base64url') } }; };
+const relogio = Date.now;
+async function lembrar(quando = '2027-03-10T06:10:00-03:00', auth) {
+  Date.now = () => Date.parse(quando); saiu.length = 0;
+  const res = { code: 0, h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+  try { await h.lembrete({ method: 'GET', query: {}, headers: auth ? { authorization: auth } : {} }, res); } finally { Date.now = relogio; }
+  return { code: res.code, body: res.body, para: saiu.map(s => s.endpoint.split('/').pop()).sort(), textos: saiu.map(s => s.corpo) };
 }
 const cad = (nome, fone, senha, x, o) => api('cadastrar', Object.assign({ nome, fone, senha, modelo: 1, aceite: true }, x), o);
 const marca = (dia, lido = true, modelo = 1, idade = 0) => ({ modelo, dia, lido, idade });
@@ -166,6 +188,115 @@ t('excluir exige a senha, apaga tudo e não toca nos outros', async () => {
   assert.equal((await api('ler', {}, { token: B.token })).code, 401);
   assert.equal((await api('ler', {}, { token: A.token })).body.leitor.marcas[1].length, 2);
   const de_novo = await cad('Beto de novo', '98900000002', '8264'); assert.deepEqual(de_novo.body.leitor.marcas, { 1: [], 2: [] });
+});
+// ── lembrete diário ──
+const C = {};
+const inscrever = (k, nome) => api('aviso-aparelho', { inscricao: C[k + '_i'] = insc(nome || k) }, { token: C[k].token });
+t('aviso: só quem marcou o quadradinho; data e versão gravadas', async () => {
+  C.sim = (await cad('Sim Teste', '98955550001', '7391', { aviso: true, modelo: 2 })).body;
+  C.nao = (await cad('Não Teste', '98955550002', '7391')).body;
+  C.txt = (await cad('Texto Teste', '98955550003', '7391', { aviso: 'true' })).body;
+  assert.deepEqual([C.sim.leitor.aviso, C.nao.leitor.aviso, C.txt.leitor.aviso, C.sim.leitor.ligado], [true, false, false, false]);
+  const r = (await pg.query(`select aviso_em, aviso_versao from reavivados_leitores where id = $1`, [C.sim.leitor.id])).rows[0];
+  assert(r.aviso_em && r.aviso_versao);
+  await pg.query(`update reavivados_leitores set aviso = null where id = $1`, [C.txt.leitor.id]);   // cadastro antigo
+  assert.equal((await api('ler', {}, { token: C.txt.token })).body.leitor.aviso, null);
+});
+t('aviso: inscrição só com sessão e aceite; "ligado" só no aparelho confirmado', async () => {
+  assert.equal((await api('aviso-aparelho', { inscricao: insc('x') })).code, 401);
+  assert.equal((await inscrever('nao')).code, 409);
+  const r = await inscrever('sim'); assert.equal(r.code, 200); assert.equal(r.body.leitor.ligado, true);
+  C.sim2 = (await api('entrar', { fone: '98955550001', senha: '7391' })).body;
+  assert.equal(C.sim2.leitor.ligado, false); assert.equal(C.sim2.leitor.aviso, true);
+});
+t('aviso: endereço de push estranho é recusado (SSRF)', async () => {
+  const bons = ['updates.push.services.mozilla.com', 'web.push.apple.com', 'wns2-bl2p.notify.windows.com'];
+  const manda = i => api('aviso-aparelho', { inscricao: i }, { token: C.sim2.token });
+  for (const b of bons) assert.equal((await manda(insc('bom', b))).code, 200, b);
+  const k = insc('x').keys;
+  for (const e of ['http://fcm.googleapis.com/a', 'https://127.0.0.1/a', 'https://localhost/a', 'https://169.254.169.254/a', 'https://fcm.googleapis.com.mal.com/a',
+    'https://mal.com/fcm.googleapis.com', 'https://fcm.googleapis.com:8080/a', 'https://a:b@fcm.googleapis.com/a', 'https://malnotify.windows.com/a', 'https://push.apple.com.mal.com/', 'file:///etc/passwd', '', null, 'x'.repeat(1200)]) {
+    assert.equal((await manda({ endpoint: e, keys: k })).code, 400, String(e));
+  }
+  for (const i of [null, {}, { endpoint: insc('x').endpoint }, { endpoint: insc('x').endpoint, keys: { p256dh: 'AAAA', auth: k.auth } }, { endpoint: insc('x').endpoint, keys: { p256dh: k.p256dh, auth: 'AA' } }]) assert.equal((await manda(i)).code, 400);
+  await api('sair', {}, { token: C.sim2.token });
+});
+t('aviso: chave privada nunca sai, e a pública é sempre a mesma', async () => {
+  const r = await Promise.all([1, 2, 3].map(() => api('aviso-chave', {}, { token: C.sim.token })));
+  assert.equal(new Set(r.map(x => x.body.chave)).size, 1); assert.deepEqual(Object.keys(r[0].body).sort(), ['chave', 'ok']);
+  assert.equal(Buffer.from(r[0].body.chave, 'base64url').length, 65);
+  assert.equal((await api('aviso-chave')).code, 401);
+});
+t('lembrete: manda a leitura certa do plano da pessoa, uma vez só por dia', async () => {
+  const a = await lembrar(); assert.equal(a.code, 200); assert.deepEqual(a.para, ['sim']);
+  const PL = JSON.parse(/var PL=(\{.*\});/.exec(require('fs').readFileSync(path.join(__dirname, '../public/reavivados-2027/index.html'), 'utf8'))[1]);
+  assert.deepEqual(PL, require('../api/_lib/reavivados-leituras.json'));       // página e servidor com o mesmo plano
+  assert(a.textos[0].body.startsWith(PL[2][68] + '.')); assert.equal(a.textos[0].url, '/reavivados-2027/');
+  assert.deepEqual((await lembrar()).para, []);
+  const r = await Promise.all([lembrar('2027-03-11T06:10:00-03:00'), lembrar('2027-03-11T06:10:00-03:00')]);
+  assert.equal(r[0].code + r[1].code, 400); assert.equal(saiu.length, 1);         // duas execuções juntas: um envio
+});
+t('lembrete: quem já marcou hoje no plano dela não recebe; marca do outro plano não conta', async () => {
+  await api('marcar', { lista: [marca('2027-03-12', true, 2)] }, { token: C.sim.token });
+  assert.deepEqual((await lembrar('2027-03-12T06:10:00-03:00')).para, []);
+  await api('marcar', { lista: [marca('2027-03-13', true, 1)] }, { token: C.sim.token });
+  assert.deepEqual((await lembrar('2027-03-13T06:10:00-03:00')).para, ['sim']);
+  await api('marcar', { lista: [marca('2027-03-14', true, 2), marca('2027-03-14', false, 2)] }, { token: C.sim.token });
+  assert.deepEqual((await lembrar('2027-03-14T06:10:00-03:00')).para, ['sim']);
+});
+t('lembrete: desligar apaga a inscrição e o aceite, em todos os aparelhos', async () => {
+  const r = await api('aviso', { aceito: false }, { token: C.sim.token });
+  assert.deepEqual([r.body.leitor.aviso, r.body.leitor.ligado], [false, false]);
+  assert.equal((await pg.query('select 1 from reavivados_inscricoes')).rows.length, 0);
+  assert.deepEqual((await lembrar('2027-03-15T06:10:00-03:00')).para, []);
+  assert.equal((await inscrever('sim')).code, 409);
+  assert.equal((await api('aviso', { aceito: 'sim' }, { token: C.sim.token })).code, 400);
+  await api('aviso', { aceito: true }, { token: C.sim.token }); await inscrever('sim');
+});
+t('lembrete: duas pessoas no mesmo aparelho, só a última recebe; sair corta', async () => {
+  await api('aviso', { aceito: true }, { token: C.nao.token });
+  const mesma = C.sim_i; assert.equal((await api('aviso-aparelho', { inscricao: mesma }, { token: C.nao.token })).body.leitor.ligado, true);
+  assert.equal((await api('ler', {}, { token: C.sim.token })).body.leitor.ligado, false);
+  const r = await lembrar('2027-03-16T06:10:00-03:00'); assert.equal(r.para.length, 1);
+  assert(r.textos[0].body.includes(' e '));                                      // plano 1, da pessoa nova, e não o sequencial
+  await api('sair', {}, { token: C.nao.token });
+  assert.deepEqual((await lembrar('2027-03-17T06:10:00-03:00')).para, []);
+});
+t('lembrete: inscrição vencida é apagada; falha passageira tenta de novo sem repetir quem recebeu', async () => {
+  await inscrever('sim', 'vence'); falhas.set(C.sim_i.endpoint, 410);
+  assert.deepEqual((await lembrar('2027-03-18T06:10:00-03:00')).para, []);
+  assert.equal((await api('ler', {}, { token: C.sim.token })).body.leitor.ligado, false);
+  await inscrever('sim', 'passa'); C.sim3 = (await api('entrar', { fone: '98955550001', senha: '7391' })).body;
+  falhas.set(C.sim_i.endpoint, 500); const ce = console.error; console.error = () => {};
+  try { assert.deepEqual((await lembrar('2027-03-19T06:10:00-03:00')).para, []); } finally { console.error = ce; }
+  falhas.clear(); assert.deepEqual((await lembrar('2027-03-19T06:40:00-03:00')).para, ['passa']);
+  assert.deepEqual((await lembrar('2027-03-19T07:00:00-03:00')).para, []);
+  await inscrever('sim3', 'dois'); falhas.set(C.sim_i.endpoint, 500); console.error = () => {};
+  try { assert.deepEqual((await lembrar('2027-03-20T06:10:00-03:00')).para, ['dois']); } finally { console.error = ce; }
+  falhas.clear(); assert.deepEqual((await lembrar('2027-03-20T07:10:00-03:00')).para, []);   // um aparelho já recebeu
+});
+t('lembrete: rota sem autorização', async () => {
+  for (const q of ['2027-03-21T05:59:00-03:00', '2027-03-21T10:00:00-03:00', '2027-03-21T23:00:00-03:00']) { const r = await lembrar(q); assert(r.body.fora_do_horario); assert.equal(r.para.length, 0); }
+  assert((await lembrar('2028-01-01T06:10:00-03:00')).body.fora_do_ano);
+  process.env.CRON_SECRET = 'segredo-cron';
+  try {
+    for (const a of [undefined, 'Bearer errado', 'segredo-cron']) { const r = await lembrar('2027-03-21T06:10:00-03:00', a); assert.equal(r.code, 403); assert.equal(r.para.length, 0); }
+    const r = await lembrar('2027-03-21T06:10:00-03:00', 'Bearer segredo-cron'); assert.equal(r.body.enviados, 2);
+  } finally { delete process.env.CRON_SECRET; }
+  assert.deepEqual((await lembrar('2027-03-22T06:10:00-03:00')).body, { ok: true });   // sem segredo não conta nada
+});
+t('lembrete: 250 pessoas em lotes, cada uma uma vez', async () => {
+  await pg.query(`insert into reavivados_leitores(id,fone,nome,senha_hash,senha_sal,aceite_versao,aviso) select 'm'||g,'m'||g,'x','x','x','x',true from generate_series(1,250) g`);
+  await pg.query(`insert into reavivados_sessoes(token_hash,leitor_id,expira) select 't'||g,'m'||g,now()+interval '400 days' from generate_series(1,250) g`);
+  await pg.query(`insert into reavivados_inscricoes(endpoint,p256dh,auth,sessao) select 'https://fcm.googleapis.com/m'||g,'x','x','t'||g from generate_series(1,250) g`);
+  const r = await lembrar('2027-03-23T06:10:00-03:00'); assert.equal(r.para.length, 252); assert.equal(new Set(r.para).size, 252);
+  await pg.query(`delete from reavivados_leitores where fone like 'm%'`);
+});
+t('painel: mostra aceite e notificação ativa, sem endereço; excluir apaga a inscrição', async () => {
+  const r = await api('admin-listar', {}, ADM), s = r.body.itens.find(i => i.id === C.sim.leitor.id), n = r.body.itens.find(i => i.id === C.nao.leitor.id);
+  assert.deepEqual([s.aviso, s.aparelhos, n.aviso, n.aparelhos], [true, 2, true, 0]); assert(!/endpoint|p256dh|googleapis/.test(JSON.stringify(r.body)));
+  await api('excluir', { senha: '7391' }, { token: C.sim.token });
+  assert.equal((await pg.query('select 1 from reavivados_inscricoes')).rows.length, 0);
 });
 t('GET é recusado, ação estranha é recusada e nada vai para cache', async () => {
   const g = await api('ler', {}, { method: 'GET', token: A.token }); assert.equal(g.code, 405); assert.equal(g.headers['Cache-Control'], 'no-store');

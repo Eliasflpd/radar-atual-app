@@ -664,26 +664,34 @@ function carregarReav(){
     REAV=d.itens||[];
     var ativos=REAV.filter(function(l){return l.ultima&&Date.now()-new Date(l.ultima)<7*864e5;}).length;
     var ped=REAV.filter(function(l){return l.pediu_senha;}).length;
+    var par=REAV.filter(function(l){return paradoReav(l)>=3;}).length, avi=REAV.filter(function(l){return l.aviso;}).length;
     h+='<p class="legenda">Leitores do projeto do Pr. Adenilson Lira. O contato é só para a organização: não repasse a outras pessoas.</p>'
       +'<div class="numeros"><div class="num"><b>'+REAV.length+'</b><span>'+(REAV.length===1?'leitor':'leitores')+'</span></div>'
       +'<div class="num t"><b>'+ativos+'</b><span>marcaram leitura nos últimos 7 dias</span></div>'
-      +'<div class="num g"><b>'+ped+'</b><span>'+(ped===1?'pediu':'pediram')+' nova senha</span></div></div>';
+      +'<div class="num g"><b>'+ped+'</b><span>'+(ped===1?'pediu':'pediram')+' nova senha</span></div>'
+      +'<div class="num t"><b>'+avi+'</b><span>aceitaram avisos</span></div><div class="num g"><b>'+par+'</b><span>sem marcar há 3 dias ou mais</span></div></div>';
     if(!REAV.length){ box.innerHTML=h+'<div class="vazio">Ninguém se cadastrou ainda.</div></div>'; return; }
-    h+='<input class="busca" id="reav-busca" aria-label="Procurar leitor" placeholder="🔎 Procurar por nome ou telefone…" oninput="filtrarReav()"><div class="pessoas" id="reav-lista">'
+    h+='<input class="busca" id="reav-busca" aria-label="Procurar leitor" placeholder="🔎 Procurar por nome ou telefone…" oninput="filtrarReav()"><label style="display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem;cursor:pointer"><input type="checkbox" id="reav-parados" onchange="filtrarReav()" style="width:20px;height:20px"> Só quem está sem marcar há 3 dias ou mais</label><div class="pessoas" id="reav-lista">'
       +REAV.slice().sort(function(a,b){return (b.pediu_senha?1:0)-(a.pediu_senha?1:0);}).map(function(l){
         var n=Number(l.modelo)===2?l.lidos_2:l.lidos_1, o=Number(l.modelo)===2?l.lidos_1:l.lidos_2;
-        return '<div class="pes" data-b="'+esc((l.nome+' '+l.fone+' '+foneReav(l.fone).replace(/\D/g,'')).toLowerCase())+'"><div class="av">'+esc(ini(l.nome))+'</div>'
-          +'<div class="meio"><div class="nm">'+esc(l.nome)+'</div><div class="det" style="white-space:normal">'+esc(foneReav(l.fone))+' · '+planoReav(l.modelo)+' · entrou '+dt(l.criado_em)+(o?' · '+o+' no outro plano':'')+'</div></div>'
+        var par=paradoReav(l), av=l.aviso?(l.aparelhos?'🔔 aceita avisos, notificação ativa':'🔔 aceita avisos, sem notificação ativa'):l.aviso===false?'não aceita avisos':'ainda não respondeu sobre avisos';
+        return '<div class="pes" data-p="'+(par>=3?1:0)+'" data-b="'+esc((l.nome+' '+l.fone+' '+foneReav(l.fone).replace(/\D/g,'')).toLowerCase())+'"><div class="av">'+esc(ini(l.nome))+'</div>'
+          +'<div class="meio"><div class="nm">'+esc(l.nome)+'</div><div class="det" style="white-space:normal">'+esc(foneReav(l.fone))+' · '+planoReav(l.modelo)+' · entrou '+dt(l.criado_em)+(o?' · '+o+' no outro plano':'')+'<br>'+av+(par>=3?' · <b style="color:var(--vinho)">'+par+' dias sem marcar</b>':'')+'</div></div>'
           +'<div class="lado">'+(l.pediu_senha?'<span class="tag sumiu">pediu nova senha</span>':l.provisoria?'<span class="tag nada">com senha provisória</span>':'<span class="tag '+(n?'ok':'nada')+'">'+n+(n===1?' dia lido':' dias lidos')+'</span>')
           +'<div style="color:var(--cinza);margin-top:3px">'+(l.pediu_senha||l.provisoria?n+(n===1?' dia':' dias')+' · ':'')+'última: '+dt(l.ultima)+'</div>'
-          +'<button type="button" class="btn" style="width:auto;min-width:0;min-height:40px;padding:7px 14px;font-size:.8rem;margin:5px 0 0;display:inline-block" onclick="liberarReav(\''+esc(l.id)+'\')">Nova senha</button></div></div>'; }).join('')
+          +'<button type="button" class="btn" style="width:auto;min-width:0;min-height:40px;padding:7px 14px;font-size:.8rem;margin:5px 0 0;display:inline-block" onclick="liberarReav(\''+esc(l.id)+'\')">Nova senha</button>'
+          +(l.aviso?'<a class="btn" style="width:auto;min-width:0;min-height:40px;padding:7px 14px;font-size:.8rem;margin:5px 0 0 6px;display:inline-flex;align-items:center;text-decoration:none;background:#1c6b45;color:#fff" target="_blank" rel="noopener noreferrer" href="'+esc(zapReav(l))+'">Lembrar no WhatsApp</a>':'')+'</div></div>'; }).join('')
       +'</div><button class="btn ouro" type="button" onclick="copiarReav(this)">📋 Copiar lista</button><button class="btn navy" type="button" onclick="csvReav()">Baixar planilha (CSV)</button></div>';
     box.innerHTML=h;
   });
 }
+// dias desde a última marca (ou desde a entrada, para quem ainda não marcou)
+function paradoReav(l){ var t=new Date(l.ultima||l.criado_em).getTime(); return t?Math.floor((Date.now()-t)/864e5):0; }
+function zapReav(l){ return 'https://wa.me/'+String(l.fone).replace(/\D/g,'')+'?text='+encodeURIComponent('A paz do Senhor, '+l.nome.split(' ')[0]+'! Passando com carinho para lembrar da leitura da Bíblia no Projeto Reavivados pela Palavra. Se ficou algum dia para trás, não tem problema: continue no seu ritmo.\n\nhttps://radar-atual.vercel.app/reavivados-2027/\n\nSe não quiser mais receber lembretes, é só me avisar.'); }
 function filtrarReav(){
+  var so=document.getElementById('reav-parados').checked;
   var t=(document.getElementById('reav-busca').value||'').toLowerCase().trim(), num=t.replace(/[\s()+-]/g,'');
-  document.querySelectorAll('#reav-lista .pes').forEach(function(e){ var b=e.getAttribute('data-b'); e.style.display=!t||b.indexOf(t)>=0||(/^\d+$/.test(num)&&b.indexOf(num)>=0)?'':'none'; });
+  document.querySelectorAll('#reav-lista .pes').forEach(function(e){ var b=e.getAttribute('data-b'); e.style.display=(!so||e.getAttribute('data-p')==='1')&&(!t||b.indexOf(t)>=0||(/^\d+$/.test(num)&&b.indexOf(num)>=0))?'':'none'; });
 }
 function liberarReav(id){
   var l=REAV.filter(function(x){return x.id===id;})[0]; if(!l) return;
@@ -694,7 +702,7 @@ function liberarReav(id){
     carregarReav();
   });
 }
-function linhasReav(){ return REAV.map(function(l){ return [l.nome,foneReav(l.fone),planoReav(l.modelo),Number(l.modelo)===2?l.lidos_2:l.lidos_1,dt(l.ultima),dt(l.criado_em)]; }); }
+function linhasReav(){ return REAV.map(function(l){ return [l.nome,foneReav(l.fone),planoReav(l.modelo),Number(l.modelo)===2?l.lidos_2:l.lidos_1,dt(l.ultima),dt(l.criado_em),l.aviso?'Sim':l.aviso===false?'Não':'Não respondeu',l.aparelhos?'Sim':'Não']; }); }
 function copiarReav(b){
   var t='Plano Reavivados 2027: '+REAV.length+' leitores\n\n'+linhasReav().map(function(l){return l[0]+' · '+l[1]+' · '+l[2]+' · '+l[3]+' dias lidos';}).join('\n');
   var certo=function(){ b.textContent='✅ Copiado!'; setTimeout(function(){b.textContent='📋 Copiar lista';},1800); };
@@ -703,7 +711,7 @@ function copiarReav(b){
 // Aspas em tudo e apóstrofo na frente de = + - @: um nome não pode virar fórmula na planilha.
 function celulaCsv(v){ v=String(v==null?'':v); if(/^[\s]*[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
 function csvReav(){
-  var t='\ufeff'+[['Nome','WhatsApp','Plano','Dias lidos','Última leitura','Entrou em']].concat(linhasReav()).map(function(l){return l.map(celulaCsv).join(';');}).join('\r\n');
+  var t='\ufeff'+[['Nome','WhatsApp','Plano','Dias lidos','Última leitura','Entrou em','Aceita avisos','Notificação ativa']].concat(linhasReav()).map(function(l){return l.map(celulaCsv).join(';');}).join('\r\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})); a.download='leitores-reavivados-2027.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 
