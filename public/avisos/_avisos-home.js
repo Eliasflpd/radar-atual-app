@@ -27,7 +27,7 @@
   function montar(lista){
     var box=document.getElementById('nh-avisos'); if(!box) return;
     var h=new Date();h.setHours(0,0,0,0);
-    lista=(lista||[]).filter(function(a){return dia(a.fim||a.inicio)>=h;})
+    lista=(lista||[]).filter(function(a){return !a.destaque&&dia(a.fim||a.inicio)>=h;}   /* destaque = já tem faixa própria na home */)
       .sort(function(x,y){return dia(x.inicio)-dia(y.inicio);});
     if(!lista.length){box.hidden=true;return;}
     box.innerHTML='<div class="av-rot"><i></i>AVISOS<i></i></div>'+lista.map(function(a){
