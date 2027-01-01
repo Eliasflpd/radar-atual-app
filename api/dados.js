@@ -615,6 +615,8 @@ const HANDLERS = {
   // FOTO E PERFIL DOS PASTORES DO PROJETO SILAS: envio público (fila de aprovação) e
   // admin com RADAR_ADMIN_TOKEN. Ver api/_lib/fotos-pastor.js.
   'fotos-pastor': require('./_lib/fotos-pastor.js'),
+  // PLANO REAVIVADOS 2027: cada leitor com a própria conta e as próprias marcas. Ver api/_lib/reavivados.js.
+  reavivados:   require('./_lib/reavivados.js'),
   uso:          uso,
   pregado:      pregado,
   musicas:      musicas,
