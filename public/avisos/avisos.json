@@ -3,6 +3,7 @@
   "avisos": [
     {
       "id": "reavivados-2027",
+      "destaque": true,
       "inicio": "2027-01-01",
       "fim": "2027-12-31",
       "selo": "LER A BÍBLIA",

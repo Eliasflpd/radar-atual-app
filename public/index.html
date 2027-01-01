@@ -93,6 +93,12 @@
 
       <button class="nh-busca" onclick="location.href='/biblioteca/busca/'"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Busque na Bíblia, nas lições e nos estudos</span></button>
 
+      <!-- DESTAQUE do plano Reavivados 2027 (01/01/2027, pedido do Elias: "coloque em destaque, com uma animação"). Some sozinho em 2028. -->
+      <a id="nh-reav" class="nh-reav" href="/reavivados-2027/"><span class="nh-reav-luz" aria-hidden="true"></span>
+        <span class="nh-reav-txt"><small>Plano de Leitura da Bíblia 2027</small><b>Reavivados pela Palavra</b><em>Pr. Adenilson Lira</em><i class="nh-reav-btn">Começar a ler <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></i></span>
+        <img src="/reavivados-2027/pr-adenilson-v1.webp" alt=""></a>
+      <script>if(new Date().getFullYear()>2027)document.getElementById('nh-reav').hidden=true;</script>
+
       <!-- AVISOS POR DATAS (05/12/2026, pedido do Elias): faixa azul e dourada; dados em /avisos/avisos.json -->
       <div id="nh-avisos" class="nh-avisos" hidden></div>
 
